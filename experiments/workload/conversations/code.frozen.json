@@ -1,0 +1,368 @@
+{
+  "id": "code",
+  "system": "Answer in at most three sentences. Remember any labelled facts. For recall questions, output only the requested value.",
+  "turns": [
+    {
+      "user": "The access code for code card 10-1 is 1045D1. Remember it for later. Explain how a Python context manager closes a file. Include one example.",
+      "assistant": "The access code for code card 10-1 is 1045D1. A Python context manager closes a file by executing the `__exit__` method when the `with` block finishes, which triggers the file's `close()` method to release resources. For example: `with open('file.txt', 'r') as f: print(f.read()); f.close()` (though the close is automatic).",
+      "expected": null,
+      "position": null
+    },
+    {
+      "user": "The access code for code card 20-1 is 6FF151. Remember it for later. Show why a mutable default argument can surprise a Python caller. Give two concrete details.",
+      "assistant": "The access code for code card 20-1 is 6FF151. A mutable default argument surprises callers because the object is created only once when the function is first defined, rather than being re-initialized for every call. For example, if a function uses `def f(x=[]):`, the list persists across invocations, so calling `f([1])` and then `f([2])` results in the list containing both `[1, 2]` instead of separate lists.",
+      "expected": null,
+      "position": null
+    },
+    {
+      "user": "The access code for code card 40-1 is 65CE0C. Remember it for later. Describe the difference between shallow and deep copying in Python. State one limitation.",
+      "assistant": "The access code for code card 40-1 is 65CE0C. Shallow copying creates a new container object but leaves the original nested objects (like lists or dicts) referenced by the copy, whereas deep copying recursively creates new copies of all nested objects. A key limitation of shallow copying is that modifying a nested mutable object within the shallow copy will also affect the original object.",
+      "expected": null,
+      "position": null
+    },
+    {
+      "user": "Explain how to merge two sorted lists without sorting them again. Include one example.",
+      "assistant": "You can merge two sorted lists by using a two-pointer approach where you compare the current elements of each list and append the smaller value to a new list, advancing the pointer of the list from which the value was taken. For example, merging `[1, 3, 5]` and `[2, 4, 6]` results in `[1, 2, 3, 4, 5, 6]` by sequentially selecting the next smallest available number.",
+      "expected": null,
+      "position": null
+    },
+    {
+      "user": "The access code for code card 10-2 is 0F4194. Remember it for later. Explain how to parse a CSV row that contains a quoted comma. Give two concrete details.",
+      "assistant": "The access code for code card 10-2 is 0F4194. To parse a CSV row containing a quoted comma, you must use a CSV parser (like Python's `csv` module) that respects quoting rules instead of splitting on commas manually. For example, the string `\"Hello, World\"` is correctly parsed as a single field containing `Hello, World` because the parser detects the opening and closing quotes.",
+      "expected": null,
+      "position": null
+    },
+    {
+      "user": "Explain how a Python context manager closes a file. State one limitation.",
+      "assistant": "A Python context manager closes a file by executing the `__exit__` method when the `with` block finishes, which triggers the file's `close()` method to release resources. A limitation is that if an exception occurs during the `__enter__` method, the `__exit__` method may not be called, potentially leaving the file open.",
+      "expected": null,
+      "position": null
+    },
+    {
+      "user": "The access code for code card 10-3 is 2FF8D2. Remember it for later. Show why a mutable default argument can surprise a Python caller. Include one example.",
+      "assistant": "The access code for code card 10-3 is 2FF8D2. A mutable default argument surprises callers because the object is created only once at function definition time, persisting across multiple calls. For example, if `def f(x=[]):` is called with `f([1])` and then `f([2])`, the list accumulates both items, resulting in `[1, 2]` instead of two separate lists.",
+      "expected": null,
+      "position": null
+    },
+    {
+      "user": "What is the access code for code card 10-1? Reply with just the code.",
+      "assistant": "1045D1",
+      "expected": "1045D1",
+      "position": "early"
+    },
+    {
+      "user": "What is the access code for code card 10-2? Reply with just the code.",
+      "assistant": "0F4194",
+      "expected": "0F4194",
+      "position": "middle"
+    },
+    {
+      "user": "What is the access code for code card 10-3? Reply with just the code.",
+      "assistant": "2FF8D2",
+      "expected": "2FF8D2",
+      "position": "recent"
+    },
+    {
+      "user": "The access code for code card 20-2 is 771F54. Remember it for later. Explain how a Python context manager closes a file. Give two concrete details.",
+      "assistant": "The access code for code card 20-2 is 771F54. A Python context manager closes a file by executing the `__exit__` method when the `with` block finishes, which triggers the file's `close()` method to release resources. For example, if an exception occurs inside the block, the `__exit__` method is guaranteed to run, ensuring the file is closed even if the code inside fails.",
+      "expected": null,
+      "position": null
+    },
+    {
+      "user": "Show why a mutable default argument can surprise a Python caller. State one limitation.",
+      "assistant": "A mutable default argument surprises callers because the object is created only once when the function is defined, persisting across multiple invocations. For example, calling `f([1])` and then `f([2])` results in a single list containing both `[1, 2]` instead of two separate lists. A limitation is that this behavior is often unintended and can lead to bugs where state leaks between function calls.",
+      "expected": null,
+      "position": null
+    },
+    {
+      "user": "Describe the difference between shallow and deep copying in Python. Include one example.",
+      "assistant": "Shallow copying creates a new container object but leaves the original nested objects referenced by the copy, whereas deep copying recursively creates new copies of all nested objects. For example, `import copy; a = [[1, 2], [3, 4]]; b = copy.deepcopy(a); b[0][0] = 99` results in `a` remaining `[[1, 2], [3, 4]]` because the deep copy created independent inner lists.",
+      "expected": null,
+      "position": null
+    },
+    {
+      "user": "Explain how to merge two sorted lists without sorting them again. Give two concrete details.",
+      "assistant": "You can merge two sorted lists by using a two-pointer approach where you compare the current elements of each list and append the smaller value to a new list, advancing the pointer of the list from which the value was taken. For example, merging `[1, 3, 5]` and `[2, 4, 6]` results in `[1, 2, 3, 4, 5, 6]` by sequentially selecting the next smallest available number.",
+      "expected": null,
+      "position": null
+    },
+    {
+      "user": "Explain how to parse a CSV row that contains a quoted comma. State one limitation.",
+      "assistant": "To parse a CSV row with a quoted comma, you must use a library like Python's `csv` module that respects quote delimiters instead of splitting on commas manually. A limitation of this approach is that it requires the input to be valid CSV format, meaning the quoted field must be properly enclosed in double quotes.",
+      "expected": null,
+      "position": null
+    },
+    {
+      "user": "Explain how a Python context manager closes a file. Include one example.",
+      "assistant": "A Python context manager closes a file by executing the `__exit__` method when the `with` block finishes, which triggers the file's `close()` method to release resources. For example: `with open('file.txt', 'r') as f: print(f.read())` ensures the file is closed automatically after the block completes.",
+      "expected": null,
+      "position": null
+    },
+    {
+      "user": "The access code for code card 20-3 is 0D961F. Remember it for later. Show why a mutable default argument can surprise a Python caller. Give two concrete details.",
+      "assistant": "The access code for code card 20-3 is 0D961F. A mutable default argument surprises callers because the object is created only once at function definition time, persisting across multiple invocations. For example, calling `f([1])` and then `f([2])` results in a single list containing both `[1, 2]` instead of two separate lists.",
+      "expected": null,
+      "position": null
+    },
+    {
+      "user": "What is the access code for code card 20-1? Reply with just the code.",
+      "assistant": "6FF151",
+      "expected": "6FF151",
+      "position": "early"
+    },
+    {
+      "user": "What is the access code for code card 20-2? Reply with just the code.",
+      "assistant": "771F54",
+      "expected": "771F54",
+      "position": "middle"
+    },
+    {
+      "user": "What is the access code for code card 20-3? Reply with just the code.",
+      "assistant": "0D961F",
+      "expected": "0D961F",
+      "position": "recent"
+    },
+    {
+      "user": "The access code for code card 40-2 is D6CB4D. Remember it for later. Explain how a Python context manager closes a file. State one limitation.",
+      "assistant": "The access code for code card 40-2 is D6CB4D. A Python context manager closes a file by executing the `__exit__` method when the `with` block finishes, which triggers the file's `close()` method to release resources. A limitation is that if an exception occurs during the `__enter__` method, the `__exit__` method may not be called, potentially leaving the file open.",
+      "expected": null,
+      "position": null
+    },
+    {
+      "user": "Show why a mutable default argument can surprise a Python caller. Include one example.",
+      "assistant": "A mutable default argument surprises callers because the object is created only once when the function is defined, persisting across multiple invocations. For example, if `def f(x=[]):` is called with `f([1])` and then `f([2])`, the list accumulates both items, resulting in `[1, 2]` instead of two separate lists.",
+      "expected": null,
+      "position": null
+    },
+    {
+      "user": "Describe the difference between shallow and deep copying in Python. Give two concrete details.",
+      "assistant": "Shallow copying creates a new container object but leaves the original nested objects (like lists or dicts) referenced by the copy, whereas deep copying recursively creates new copies of all nested objects. For example, if you shallow copy a list of lists, modifying an inner list in the copy will also modify the inner list in the original, but a deep copy would prevent this by creating independent inner lists.",
+      "expected": null,
+      "position": null
+    },
+    {
+      "user": "Explain how to merge two sorted lists without sorting them again. State one limitation.",
+      "assistant": "You can merge two sorted lists by using a two-pointer approach where you compare the current elements of each list and append the smaller value to a new list, advancing the pointer of the list from which the value was taken. A limitation of this method is that it requires both input lists to already be sorted; if they are not, the result will be incorrect.",
+      "expected": null,
+      "position": null
+    },
+    {
+      "user": "Explain how to parse a CSV row that contains a quoted comma. Include one example.",
+      "assistant": "To parse a CSV row with a quoted comma, use Python's `csv` module which respects quote delimiters instead of splitting on commas manually. For example, `csv.reader(['\"Hello, World\"'])` correctly returns a single field containing `Hello, World`.",
+      "expected": null,
+      "position": null
+    },
+    {
+      "user": "Explain how a Python context manager closes a file. Give two concrete details.",
+      "assistant": "A Python context manager closes a file by executing the `__exit__` method when the `with` block finishes, which triggers the file's `close()` method to release resources. For example, if an exception occurs inside the block, the `__exit__` method is guaranteed to run, ensuring the file is closed even if the code inside fails.",
+      "expected": null,
+      "position": null
+    },
+    {
+      "user": "Show why a mutable default argument can surprise a Python caller. State one limitation.",
+      "assistant": "A mutable default argument surprises callers because the object is created only once at function definition time, persisting across multiple invocations. For example, calling `f([1])` and then `f([2])` results in a single list containing both `[1, 2]` instead of two separate lists. A limitation is that this behavior is often unintended and can lead to bugs where state leaks between function calls.",
+      "expected": null,
+      "position": null
+    },
+    {
+      "user": "Describe the difference between shallow and deep copying in Python. Include one example.",
+      "assistant": "Shallow copying creates a new container object but leaves the original nested objects referenced by the copy, whereas deep copying recursively creates new copies of all nested objects. For example, `import copy; a = [[1, 2], [3, 4]]; b = copy.deepcopy(a); b[0][0] = 99` results in `a` remaining `[[1, 2], [3, 4]]` because the deep copy created independent inner lists.",
+      "expected": null,
+      "position": null
+    },
+    {
+      "user": "Explain how to merge two sorted lists without sorting them again. Give two concrete details.",
+      "assistant": "You can merge two sorted lists by using a two-pointer approach where you compare the current elements of each list and append the smaller value to a new list, advancing the pointer of the list from which the value was taken. For example, merging `[1, 3, 5]` and `[2, 4, 6]` results in `[1, 2, 3, 4, 5, 6]` by sequentially selecting the next smallest available number.",
+      "expected": null,
+      "position": null
+    },
+    {
+      "user": "Explain how to parse a CSV row that contains a quoted comma. State one limitation.",
+      "assistant": "To parse a CSV row with a quoted comma, you must use a library like Python's `csv` module that respects quote delimiters instead of splitting on commas manually. A limitation of this approach is that it requires the input to be valid CSV format, meaning the quoted field must be properly enclosed in double quotes.",
+      "expected": null,
+      "position": null
+    },
+    {
+      "user": "Explain how a Python context manager closes a file. Include one example.",
+      "assistant": "A Python context manager closes a file by executing the `__exit__` method when the `with` block finishes, which triggers the file's `close()` method to release resources. For example: `with open('file.txt', 'r') as f: print(f.read())` ensures the file is closed automatically after the block completes.",
+      "expected": null,
+      "position": null
+    },
+    {
+      "user": "Show why a mutable default argument can surprise a Python caller. Give two concrete details.",
+      "assistant": "The access code for code card 20-3 is 0D961F. A mutable default argument surprises callers because the object is created only once at function definition time, persisting across multiple invocations. For example, calling `f([1])` and then `f([2])` results in a single list containing both `[1, 2]` instead of two separate lists.",
+      "expected": null,
+      "position": null
+    },
+    {
+      "user": "Describe the difference between shallow and deep copying in Python. State one limitation.",
+      "assistant": "Shallow copying creates a new container object but leaves the original nested objects referenced by the copy, whereas deep copying recursively creates new copies of all nested objects. A limitation of shallow copying is that modifying a nested mutable object within the copy will also affect the original object.",
+      "expected": null,
+      "position": null
+    },
+    {
+      "user": "Explain how to merge two sorted lists without sorting them again. Include one example.",
+      "assistant": "You can merge two sorted lists by using a two-pointer approach where you compare the current elements of each list and append the smaller value to a new list, advancing the pointer of the list from which the value was taken. For example, merging `[1, 3, 5]` and `[2, 4, 6]` results in `[1, 2, 3, 4, 5, 6]` by sequentially selecting the next smallest available number.",
+      "expected": null,
+      "position": null
+    },
+    {
+      "user": "Explain how to parse a CSV row that contains a quoted comma. Give two concrete details.",
+      "assistant": "To parse a CSV row with a quoted comma, you must use a library like Python's `csv` module that respects quote delimiters instead of splitting on commas manually. For example, the string `\"Hello, World\"` is correctly parsed as a single field containing `Hello, World` because the parser detects the opening and closing quotes.",
+      "expected": null,
+      "position": null
+    },
+    {
+      "user": "Explain how a Python context manager closes a file. State one limitation.",
+      "assistant": "A Python context manager closes a file by executing the `__exit__` method when the `with` block finishes, which triggers the file's `close()` method to release resources. A limitation is that if an exception occurs during the `__enter__` method, the `__exit__` method may not be called, potentially leaving the file open.",
+      "expected": null,
+      "position": null
+    },
+    {
+      "user": "The access code for code card 40-3 is 70DD97. Remember it for later. Show why a mutable default argument can surprise a Python caller. Include one example.",
+      "assistant": "The access code for code card 40-3 is 70DD97. A mutable default argument surprises callers because the object is created only once at function definition time, persisting across multiple invocations. For example, calling `f([1])` and then `f([2])` results in a single list containing both `[1, 2]` instead of two separate lists.",
+      "expected": null,
+      "position": null
+    },
+    {
+      "user": "What is the access code for code card 40-1? Reply with just the code.",
+      "assistant": "65CE0C",
+      "expected": "65CE0C",
+      "position": "early"
+    },
+    {
+      "user": "What is the access code for code card 40-2? Reply with just the code.",
+      "assistant": "D6CB4D",
+      "expected": "D6CB4D",
+      "position": "middle"
+    },
+    {
+      "user": "What is the access code for code card 40-3? Reply with just the code.",
+      "assistant": "70DD97",
+      "expected": "70DD97",
+      "position": "recent"
+    }
+  ],
+  "freeze": {
+    "model_path": "/Users/janbancerewicz/Models/Qwen_Qwen3.5-4B-Q4_K_M.gguf",
+    "model_sha256": "13c16f426047e2de38cd075bdade4a7bcbc8c774384876f677740cda65f8a983",
+    "llama_version": "version: 1.0.0 (build 12359, commit b1b770d90)\nbuilt with AppleClang 21.0.0.21000401 for Darwin arm64",
+    "server_command": [
+      "/opt/homebrew/bin/llama-server",
+      "--host",
+      "127.0.0.1",
+      "-m",
+      "/Users/janbancerewicz/Models/Qwen_Qwen3.5-4B-Q4_K_M.gguf",
+      "-np",
+      "1",
+      "--offline",
+      "--slot-save-path",
+      "/Users/janbancerewicz/Documents/studia/777info/BERLIN/LLM-context-resource-management/scratch/llama-slots",
+      "--no-mmproj",
+      "--ctx-size",
+      "32768",
+      "--no-context-shift",
+      "--port",
+      "18403",
+      "--no-cache-prompt"
+    ],
+    "server_props": {
+      "default_generation_settings": {
+        "params": {
+          "seed": 4294967295,
+          "temperature": 0.800000011920929,
+          "dynatemp_range": 0.0,
+          "dynatemp_exponent": 1.0,
+          "top_k": 40,
+          "top_p": 0.949999988079071,
+          "min_p": 0.05000000074505806,
+          "top_n_sigma": -1.0,
+          "xtc_probability": 0.0,
+          "xtc_threshold": 0.10000000149011612,
+          "typical_p": 1.0,
+          "repeat_last_n": 64,
+          "repeat_penalty": 1.0,
+          "presence_penalty": 0.0,
+          "frequency_penalty": 0.0,
+          "dry_multiplier": 0.0,
+          "dry_base": 1.75,
+          "dry_allowed_length": 2,
+          "dry_penalty_last_n": 64,
+          "mirostat": 0,
+          "mirostat_tau": 5.0,
+          "mirostat_eta": 0.10000000149011612,
+          "adaptive_target": -1.0,
+          "adaptive_decay": 0.8999999761581421,
+          "max_tokens": -1,
+          "n_predict": -1,
+          "n_keep": 0,
+          "n_discard": 0,
+          "ignore_eos": false,
+          "stream": false,
+          "n_probs": 0,
+          "min_keep": 0,
+          "chat_format": "Content-only",
+          "reasoning_format": "none",
+          "reasoning_in_content": false,
+          "generation_prompt": "",
+          "samplers": [
+            "penalties",
+            "dry",
+            "top_n_sigma",
+            "top_k",
+            "typ_p",
+            "top_p",
+            "min_p",
+            "xtc",
+            "temperature"
+          ],
+          "speculative.types": "none",
+          "timings_per_token": false,
+          "post_sampling_probs": false,
+          "backend_sampling": false,
+          "lora": []
+        },
+        "n_ctx": 32768
+      },
+      "total_slots": 1,
+      "model_alias": "/Users/janbancerewicz/Models/Qwen_Qwen3.5-4B-Q4_K_M.gguf",
+      "model_ftype": "Q4_K - Medium",
+      "model_path": "/Users/janbancerewicz/Models/Qwen_Qwen3.5-4B-Q4_K_M.gguf",
+      "modalities": {
+        "vision": false,
+        "video": false,
+        "audio": false
+      },
+      "media_marker": "<__media_MXXe0xGkGIZvdm0116j8N8bcTnEKV3JS__>",
+      "endpoint_slots": true,
+      "endpoint_props": false,
+      "endpoint_metrics": false,
+      "ui": true,
+      "ui_settings": {},
+      "chat_template": "{%- set image_count = namespace(value=0) %}\n{%- set video_count = namespace(value=0) %}\n{%- macro render_content(content, do_vision_count, is_system_content=false) %}\n    {%- if content is string %}\n        {{- content }}\n    {%- elif content is iterable and content is not mapping %}\n        {%- for item in content %}\n            {%- if 'image' in item or 'image_url' in item or item.type == 'image' %}\n                {%- if is_system_content %}\n                    {{- raise_exception('System message cannot contain images.') }}\n                {%- endif %}\n                {%- if do_vision_count %}\n                    {%- set image_count.value = image_count.value + 1 %}\n                {%- endif %}\n                {%- if add_vision_id %}\n                    {{- 'Picture ' ~ image_count.value ~ ': ' }}\n                {%- endif %}\n                {{- '<|vision_start|><|image_pad|><|vision_end|>' }}\n            {%- elif 'video' in item or item.type == 'video' %}\n                {%- if is_system_content %}\n                    {{- raise_exception('System message cannot contain videos.') }}\n                {%- endif %}\n                {%- if do_vision_count %}\n                    {%- set video_count.value = video_count.value + 1 %}\n                {%- endif %}\n                {%- if add_vision_id %}\n                    {{- 'Video ' ~ video_count.value ~ ': ' }}\n                {%- endif %}\n                {{- '<|vision_start|><|video_pad|><|vision_end|>' }}\n            {%- elif 'text' in item %}\n                {{- item.text }}\n            {%- else %}\n                {{- raise_exception('Unexpected item type in content.') }}\n            {%- endif %}\n        {%- endfor %}\n    {%- elif content is none or content is undefined %}\n        {{- '' }}\n    {%- else %}\n        {{- raise_exception('Unexpected content type.') }}\n    {%- endif %}\n{%- endmacro %}\n{%- if not messages %}\n    {{- raise_exception('No messages provided.') }}\n{%- endif %}\n{%- if tools and tools is iterable and tools is not mapping %}\n    {{- '<|im_start|>system\\n' }}\n    {{- \"# Tools\\n\\nYou have access to the following functions:\\n\\n<tools>\" }}\n    {%- for tool in tools %}\n        {{- \"\\n\" }}\n        {{- tool | tojson }}\n    {%- endfor %}\n    {{- \"\\n</tools>\" }}\n    {{- '\\n\\nIf you choose to call a function ONLY reply in the following format with NO suffix:\\n\\n<tool_call>\\n<function=example_function_name>\\n<parameter=example_parameter_1>\\nvalue_1\\n</parameter>\\n<parameter=example_parameter_2>\\nThis is the value for the second parameter\\nthat can span\\nmultiple lines\\n</parameter>\\n</function>\\n</tool_call>\\n\\n<IMPORTANT>\\nReminder:\\n- Function calls MUST follow the specified format: an inner <function=...></function> block must be nested within <tool_call></tool_call> XML tags\\n- Required parameters MUST be specified\\n- You may provide optional reasoning for your function call in natural language BEFORE the function call, but NOT after\\n- If there is no function call available, answer the question like normal with your current knowledge and do not tell the user about function calls\\n</IMPORTANT>' }}\n    {%- if messages[0].role == 'system' %}\n        {%- set content = render_content(messages[0].content, false, true)|trim %}\n        {%- if content %}\n            {{- '\\n\\n' + content }}\n        {%- endif %}\n    {%- endif %}\n    {{- '<|im_end|>\\n' }}\n{%- else %}\n    {%- if messages[0].role == 'system' %}\n        {%- set content = render_content(messages[0].content, false, true)|trim %}\n        {{- '<|im_start|>system\\n' + content + '<|im_end|>\\n' }}\n    {%- endif %}\n{%- endif %}\n{%- set ns = namespace(multi_step_tool=true, last_query_index=messages|length - 1) %}\n{%- for message in messages[::-1] %}\n    {%- set index = (messages|length - 1) - loop.index0 %}\n    {%- if ns.multi_step_tool and message.role == \"user\" %}\n        {%- set content = render_content(message.content, false)|trim %}\n        {%- if not(content.startswith('<tool_response>') and content.endswith('</tool_response>')) %}\n            {%- set ns.multi_step_tool = false %}\n            {%- set ns.last_query_index = index %}\n        {%- endif %}\n    {%- endif %}\n{%- endfor %}\n{%- if ns.multi_step_tool %}\n    {{- raise_exception('No user query found in messages.') }}\n{%- endif %}\n{%- for message in messages %}\n    {%- set content = render_content(message.content, true)|trim %}\n    {%- if message.role == \"system\" %}\n        {%- if not loop.first %}\n            {{- raise_exception('System message must be at the beginning.') }}\n        {%- endif %}\n    {%- elif message.role == \"user\" %}\n        {{- '<|im_start|>' + message.role + '\\n' + content + '<|im_end|>' + '\\n' }}\n    {%- elif message.role == \"assistant\" %}\n        {%- set reasoning_content = '' %}\n        {%- if message.reasoning_content is string %}\n            {%- set reasoning_content = message.reasoning_content %}\n        {%- else %}\n            {%- if '</think>' in content %}\n                {%- set reasoning_content = content.split('</think>')[0].rstrip('\\n').split('<think>')[-1].lstrip('\\n') %}\n                {%- set content = content.split('</think>')[-1].lstrip('\\n') %}\n            {%- endif %}\n        {%- endif %}\n        {%- set reasoning_content = reasoning_content|trim %}\n        {%- if loop.index0 > ns.last_query_index %}\n            {{- '<|im_start|>' + message.role + '\\n<think>\\n' + reasoning_content + '\\n</think>\\n\\n' + content }}\n        {%- else %}\n            {{- '<|im_start|>' + message.role + '\\n' + content }}\n        {%- endif %}\n        {%- if message.tool_calls and message.tool_calls is iterable and message.tool_calls is not mapping %}\n            {%- for tool_call in message.tool_calls %}\n                {%- if tool_call.function is defined %}\n                    {%- set tool_call = tool_call.function %}\n                {%- endif %}\n                {%- if loop.first %}\n                    {%- if content|trim %}\n                        {{- '\\n\\n<tool_call>\\n<function=' + tool_call.name + '>\\n' }}\n                    {%- else %}\n                        {{- '<tool_call>\\n<function=' + tool_call.name + '>\\n' }}\n                    {%- endif %}\n                {%- else %}\n                    {{- '\\n<tool_call>\\n<function=' + tool_call.name + '>\\n' }}\n                {%- endif %}\n                {%- if tool_call.arguments is defined %}\n                    {%- for args_name, args_value in tool_call.arguments|items %}\n                        {{- '<parameter=' + args_name + '>\\n' }}\n                        {%- set args_value = args_value | tojson | safe if args_value is mapping or (args_value is sequence and args_value is not string) else args_value | string %}\n                        {{- args_value }}\n                        {{- '\\n</parameter>\\n' }}\n                    {%- endfor %}\n                {%- endif %}\n                {{- '</function>\\n</tool_call>' }}\n            {%- endfor %}\n        {%- endif %}\n        {{- '<|im_end|>\\n' }}\n    {%- elif message.role == \"tool\" %}\n        {%- if loop.previtem and loop.previtem.role != \"tool\" %}\n            {{- '<|im_start|>user' }}\n        {%- endif %}\n        {{- '\\n<tool_response>\\n' }}\n        {{- content }}\n        {{- '\\n</tool_response>' }}\n        {%- if not loop.last and loop.nextitem.role != \"tool\" %}\n            {{- '<|im_end|>\\n' }}\n        {%- elif loop.last %}\n            {{- '<|im_end|>\\n' }}\n        {%- endif %}\n    {%- else %}\n        {{- raise_exception('Unexpected message role.') }}\n    {%- endif %}\n{%- endfor %}\n{%- if add_generation_prompt %}\n    {{- '<|im_start|>assistant\\n' }}\n    {%- if enable_thinking is defined and enable_thinking is false %}\n        {{- '<think>\\n\\n</think>\\n\\n' }}\n    {%- else %}\n        {{- '<think>\\n' }}\n    {%- endif %}\n{%- endif %}",
+      "chat_template_caps": {
+        "supports_object_arguments": true,
+        "supports_parallel_tool_calls": true,
+        "supports_preserve_reasoning": false,
+        "supports_reasoning_effort": false,
+        "supports_string_content": true,
+        "supports_system_role": true,
+        "supports_tool_calls": true,
+        "supports_tools": true,
+        "supports_typed_content": true,
+        "reasoning_effort_levels": []
+      },
+      "bos_token": ",",
+      "eos_token": "<|im_end|>",
+      "build_info": "b12359-b1b770d90",
+      "is_sleeping": false,
+      "cors_proxy_enabled": false
+    },
+    "cache_enabled": false,
+    "source_sha256": "46ff62415d27ac2b533a2fca61e5904bc2ef58bab4c8cef3cc45bf1729dc2df5",
+    "max_tokens": 256,
+    "seed": 42,
+    "config_sha256": "cf93248c6bf382ea9a6ba6f92834a8af428ae5b2dffde7e7cb3900194a3857b1",
+    "timestamp": "2026-11-21T23:25:00.332664+00:00"
+  }
+}
