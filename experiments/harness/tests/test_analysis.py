@@ -1,0 +1,40 @@
+import unittest
+
+from experiments.harness.analysis import adjusted_energy, cumulative_energy, first_crossing, spread
+
+
+class AnalysisTests(unittest.TestCase):
+    def test_idle_subtraction_preserves_raw_and_signed_values(self):
+        record = {"energy_j": 1, "wall_s": 2, "started_unix_s": 10, "ended_unix_s": 12}
+        self.assertEqual(adjusted_energy(record, 0.75), -0.5)
+        self.assertEqual(record["energy_j"], 1)
+
+    def test_median_and_iqr(self):
+        self.assertEqual(spread([9, 1, 5, 3, 7]), {"n": 5, "median": 5, "q1": 3, "q3": 7, "iqr": 4})
+        self.assertEqual(spread([2])["iqr"], 0)
+        with self.assertRaises(ValueError):
+            spread([])
+
+    def test_cumulative_counts_summary_before_answer(self):
+        run = {"metadata": {"idle": {"raw_watts": 1}, "condition": {"turns": 2}}, "records": [
+            {"turn": 1, "kind": "turn", "energy_j": 2, "wall_s": 1},
+            {"turn": 2, "kind": "summary", "energy_j": 4, "wall_s": 1},
+            {"turn": 2, "kind": "turn", "energy_j": 3, "wall_s": 1},
+        ]}
+        self.assertEqual(cumulative_energy(run), [1, 6])
+
+    def test_crossing(self):
+        self.assertEqual(first_crossing([1, 3, 4, 5], [1, 2, 4, 6]), 4)
+        self.assertEqual(first_crossing([1, 2, 3], [1, 2, 3]), None)
+        self.assertEqual(first_crossing([1, 4], [2, 3]), 1)
+        with self.assertRaises(ValueError):
+            first_crossing([1], [2, 3])
+
+    def test_summary_payback_must_follow_summary_and_persist_to_horizon(self):
+        from experiments.rq4_summary_breakeven.analyze import sustained_payback
+
+        reference = [5, 10, 15, 20, 25]
+        self.assertEqual(sustained_payback([4, 9, 16, 19, 24], reference, 2), 4)
+        self.assertEqual(sustained_payback([4, 9, 14, 19, 24], reference, 3), 3)
+        self.assertIsNone(sustained_payback([4, 9, 14, 19, 26], reference, 2))
+        self.assertIsNone(sustained_payback([4, 9, 14, 19, 24], reference, None))
