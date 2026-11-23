@@ -22,8 +22,7 @@ def sustained_payback(candidate, baseline, eligible_turn):
     return start
 
 
-def main():
-    runs, target = analysis_cli(SOURCE, EXPERIMENT)
+def render(runs, target):
     groups = grouped_runs(runs)
     curves, crossings = [], []
     cohorts = sorted({length for length, _, _, mode in groups if mode == "energy"})
@@ -74,4 +73,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    render(*analysis_cli(SOURCE, EXPERIMENT))

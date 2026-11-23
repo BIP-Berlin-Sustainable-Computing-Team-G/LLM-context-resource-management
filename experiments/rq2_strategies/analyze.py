@@ -7,8 +7,7 @@ from experiments.harness.analysis import (
 EXPERIMENT = "rq2_strategies"
 
 
-def main():
-    runs, target = analysis_cli(EXPERIMENT, EXPERIMENT)
+def render(runs, target):
     metrics = strategy_metrics(runs)
     fields = ["length", "strategy", "cache", "correct", "graded", "accuracy", "quality_runs"]
     rows = [{
@@ -49,4 +48,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    render(*analysis_cli(EXPERIMENT, EXPERIMENT))

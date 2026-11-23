@@ -153,3 +153,7 @@ collection commands. The simulator uses a local HTTP mock and a fake energy
 meter. RQ2 exercises its full matrix with one conversation and one
 repetition per mode. Pass `--dry-run` to any analysis command to read and write
 entirely within `scratch/dry-run/`.
+
+From the repository root, run `python -m figures.generate` to publish the RQ2
+and RQ4 PNGs and source CSV tables under `figures/<invocation>/` from a
+complete real RQ2 collection. Use `--invocation ID` to select a collection.
