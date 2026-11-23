@@ -38,3 +38,16 @@ class AnalysisTests(unittest.TestCase):
         self.assertEqual(sustained_payback([4, 9, 14, 19, 24], reference, 3), 3)
         self.assertIsNone(sustained_payback([4, 9, 14, 19, 26], reference, 2))
         self.assertIsNone(sustained_payback([4, 9, 14, 19, 24], reference, None))
+
+    def test_figures_reject_simulated_measurements(self):
+        import tempfile
+        import json
+        from pathlib import Path
+        from figures.generate import generate
+
+        with tempfile.TemporaryDirectory() as directory:
+            raw = Path(directory)
+            (raw / "mock.json").write_text(json.dumps({"metadata": {"dry_run": True}}))
+            with self.assertRaisesRegex(ValueError, "provenance"):
+                generate(raw, raw / "figures", None)
+            self.assertFalse((raw / "figures").exists())
