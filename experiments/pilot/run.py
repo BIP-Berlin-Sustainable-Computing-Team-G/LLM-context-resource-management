@@ -26,6 +26,20 @@ def relative_spread(values):
     return stdev(values) / average if average > 0 and len(values) >= 2 else float("inf")
 
 
+def meter_check(idle, active_watts, criteria):
+    observed_ms = median(idle["sample_elapsed_s"]) * 1000
+    expected_ms = criteria["expected_interval_ms"]
+    idle_drift = abs(idle["first_half_watts"] - idle["second_half_watts"])
+    drift_fraction = idle_drift / active_watts if active_watts > 0 else float("inf")
+    passed = (abs(observed_ms - expected_ms) / expected_ms <= criteria["maximum_interval_error_fraction"]
+              and drift_fraction <= criteria["maximum_idle_drift_fraction"])
+    return passed, (
+        f"{observed_ms:.2f} ms, idle {idle['raw_watts']:.3f} W, "
+        f"idle sample CV {relative_spread(idle['power_samples_w']):.3f}, "
+        f"idle drift / adjusted active power = {drift_fraction:.3f}"
+    )
+
+
 def inference_checks(turns, settings, criteria, cache):
     checks = {}
     if cache:
@@ -129,17 +143,11 @@ def pilot(config_path, dry_run, *, power_policy=None):
         with closing(runs):
             for result in runs:
                 meta = result["metadata"]
-                totals[meta["cache_enabled"]].append(cumulative_energy(result)[-1])
-                if meta["condition_index"] == 1 and not dry_run:
-                    idle = meta["idle"]
-                    observed_ms = median(idle["sample_elapsed_s"]) * 1000
-                    idle_cv = relative_spread(idle["power_samples_w"])
-                    ok = (
-                        abs(observed_ms - settings.interval_ms) / settings.interval_ms
-                        <= criteria["maximum_interval_error_fraction"]
-                        and idle_cv <= criteria["maximum_idle_cv"]
-                    )
-                    idle_checks.append((ok, observed_ms, idle["raw_watts"], idle_cv))
+                adjusted_j = cumulative_energy(result)[-1]
+                totals[meta["cache_enabled"]].append(adjusted_j)
+                if not dry_run:
+                    active_seconds = sum(row["wall_s"] for row in result["records"])
+                    idle_checks.append(meter_check(meta["idle"], adjusted_j / active_seconds, criteria))
     except (OSError, ValueError, RuntimeError) as error:
         checks[3] = (False, str(error))
         checks[5] = (False, "Incomplete measured pilot repetitions")
@@ -148,9 +156,8 @@ def pilot(config_path, dry_run, *, power_policy=None):
             checks[3] = (True, "Simulated meter and tracker path")
             checks[5] = (True, f"Simulated schedule collected {repetitions} repetitions per arm")
         else:
-            checks[3] = (all(check[0] for check in idle_checks), " | ".join(
-                f"{ms:.2f} ms, {watts:.3f} W, idle CV {cv:.3f}"
-                for _, ms, watts, cv in idle_checks
+            checks[3] = (all(passed for passed, _ in idle_checks), " | ".join(
+                detail for _, detail in idle_checks
             ) + ("; CodeCarbon selected Apple powermetrics" if settings.codecarbon_enabled else
                  "; primary powermetrics sampler only"))
             cv = {cache: relative_spread(values) for cache, values in totals.items()}

@@ -7,6 +7,20 @@ from experiments.rq2_strategies import run
 
 
 class PipelineTests(unittest.TestCase):
+    def test_pilot_calibrates_cadence_and_checks_idle_drift_against_active_power(self):
+        from experiments.pilot import run as pilot_run
+
+        self.assertTrue(hasattr(pilot_run, "meter_check"))
+        criteria = {"expected_interval_ms": 132, "maximum_interval_error_fraction": 0.30,
+                    "maximum_idle_drift_fraction": 0.20}
+        idle = {"sample_elapsed_s": [0.131, 0.132, 0.133], "raw_watts": 5,
+                "power_samples_w": [1, 5, 9], "first_half_watts": 4, "second_half_watts": 6}
+        ok, detail = pilot_run.meter_check(idle, 20, criteria)
+        self.assertTrue(ok)
+        self.assertIn("0.100", detail)
+        self.assertFalse(pilot_run.meter_check({**idle, "second_half_watts": 9}, 20, criteria)[0])
+        self.assertFalse(pilot_run.meter_check({**idle, "sample_elapsed_s": [0.19]}, 20, criteria)[0])
+
     def test_requires_exact_ac_charge_and_no_charging(self):
         self.assertTrue(hasattr(run, "check_power_state"))
         ac = "Now drawing from 'AC Power'\n -InternalBattery-0\t80%; AC attached; not charging present: true"

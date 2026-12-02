@@ -290,7 +290,6 @@ def collect_runs(blocks, by_id, hashes, server, verified, settings, shared, dest
     resumed_after = skip if skip else None
     with ExitStack() as process:
         for block_index, block in enumerate(blocks, 1):
-            idle = None
             order = [asdict(condition) for condition in block]
             for index, condition in enumerate(block, 1):
                 if skip:
@@ -312,10 +311,6 @@ def collect_runs(blocks, by_id, hashes, server, verified, settings, shared, dest
                                          turns=min(settings.warmup_turns, len(warmup_conversation.turns)))
                         replay(client, FakeMeter(settings.interval_ms), CodeCarbonRun("DEU", 15, dry_run=True),
                                warmup_conversation, warmup, settings, seed, {})
-                if not dry_run and not unmetered:
-                    time.sleep(settings.cooldown_seconds)
-                if idle is None and not unmetered:
-                    idle = idle_baseline(meter, settings.idle_seconds, dry_run=dry_run)
                 tracker = CodeCarbonRun(
                     settings.codecarbon_country, settings.codecarbon_interval_seconds,
                     dry_run=dry_run or unmetered or not settings.codecarbon_enabled,
@@ -325,6 +320,9 @@ def collect_runs(blocks, by_id, hashes, server, verified, settings, shared, dest
                     violations = validate_power_measurement(power_state, power_state, *power_policy)
                     if violations:
                         raise RuntimeError(violations[0])
+                if not dry_run and not unmetered:
+                    time.sleep(max(0, settings.cooldown_seconds - settings.idle_seconds))
+                idle = None if unmetered else idle_baseline(meter, settings.idle_seconds, dry_run=dry_run)
                 result = replay(client, meter, tracker, by_id[condition.conversation],
                                 condition, settings, seed, counts or {})
                 power_after = environment_power()
