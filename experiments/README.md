@@ -15,7 +15,8 @@ python -m unittest discover -s experiments -t .
 ```
 
 The harness uses the Python standard library for replay, recording, and tests.
-Matplotlib renders figures. CodeCarbon supplies the secondary run energy total.
+Matplotlib renders figures. CodeCarbon remains available for an explicitly
+configured secondary measurement.
 
 Use llama.cpp **b12359** (commit `b1b770d90`). The checked configuration points
 at `/opt/homebrew/bin/llama-server`. To build from a separate checkout of the
@@ -33,37 +34,50 @@ by SHA256. Place the file in `~/Models/`, or update `server.model_path` across
 both configs. The harness checks the digest before loading the model. Keep the shared flags and measurement settings aligned across the
 pilot and RQ2 configs. The two server commands differ by `--no-cache-prompt` alone.
 
-Keep the Mac on AC with a full battery, use the same power mode, and close
-unrelated apps. Real measurement requires non-interactive access to
-`powermetrics` under sudo for the harness and CodeCarbon. If the existing sudo
-policy permits it, authenticate in the terminal with `sudo -v` before running
-the pilot or a collection. Make sure access remains valid for the block duration.
-The commands below launch Python as the regular user.
+## Collect RQ2 and RQ4 on the M5 Pro
 
-## Run on the configured M5 Pro
-
-The virtual environment, pinned server and model are installed on the project Mac.
-The repository contains four frozen 40-turn conversations. From the repository
-root, activate the environment and authenticate in the same terminal:
+Run this from the repository root in an interactive Mac terminal. The
+checked-in configuration uses a fully charged battery, AC power and a
+consistent power mode. Close unrelated apps before the pilot.
 
 ```sh
-source .venv/bin/activate
-python -m unittest discover -s experiments -t .
-sudo -v
+/usr/bin/caffeinate -im .venv/bin/python -u -m experiments.rq2_strategies.run --pipeline
 ```
 
-The harness starts and stops the server itself. Run the pilot first and review
-its five statuses. Investigate any FAIL before starting the main collections.
-If the pilot supports the configured five energy repetitions, RQ2 writes 480 energy and 96 quality run files.
-RQ4 reads the same RQ2 dataset.
+For the explicitly agreed 80% variant, append `--battery-percent 80` while the
+Mac holds 80% on AC without charging. Record the charge level as a protocol
+deviation when interpreting results. The pipeline checks the selected
+condition before and after each measured conversation and records both
+snapshots. Enter the local sudo password at the Terminal prompt. The model
+and Python harness run as the regular user. The pipeline keeps the terminal's
+sudo session available to the sampler.
+
+The command verifies the installed model and server, probes the actual plist
+schema, runs the five pilot checks and starts the measured collection when
+they pass. The configured matrix has 480 fixed-length energy runs and 96
+natural-answer quality runs. Cool-downs alone take 144 minutes. Keep the
+terminal open until it prints the invocation's figures. If a stage fails,
+the operation directory printed at startup contains its diagnostic files.
+Completed JSONs stay in `experiments/results/raw/` under their invocation ID.
+For an interruption that leaves a valid prefix, rerun with `--resume ID` from
+the same clean code revision, config, model and power settings. The pipeline
+reruns the pilot. The next measured run starts with a fresh idle baseline.
+The analysis requires a complete invocation.
+
+### Collect quality independently
+
+This path runs the same frozen workloads and natural-answer conditions on
+the actual model with no privileged sampler. Quality-only data has its own
+experiment ID and empty energy fields.
 
 ```sh
-python -m experiments.pilot.run --config experiments/pilot/config.toml
-python -m experiments.rq2_strategies.run --config experiments/rq2_strategies/config.toml
-
-python -m experiments.rq2_strategies.analyze
-python -m experiments.rq4_summary_breakeven.analyze
+.venv/bin/python -u -m experiments.rq2_strategies.run --quality-only
+.venv/bin/python -m figures.generate --quality-only --invocation ID
 ```
+
+Append `--conversation code --turns 10` to the collection command to check
+eight strategy × cache combinations on one workload and length. Both
+arguments can be repeated to select a larger subset.
 
 To reproduce the reference replies for a new workload, run
 `python -m experiments.workload.freeze --config experiments/rq2_strategies/config.toml`. The shipped
@@ -73,13 +87,14 @@ Review and commit those frozen files before collecting the main runs. Complete
 files can be reused when freezing resumes with the same provenance. To regenerate
 drafts with the original seed in a fresh directory, run
 `python -m experiments.workload.generate --seed 42 --output /path/to/new-directory`.
-The current workload uses the four scripted conversations. The protocol also calls for a LoCoMo subset for external quality evaluation. Its loader is a stub.
+The primary matrix uses the four scripted conversations. External validation
+on LoCoMo remains pending, so report recall within these scripted workloads.
 
 The RQ2 collection runs one seeded randomized block per repetition.
 Each block contains the scheduled conditions and starts with an idle measurement
 after the first warm-up and cool-down. The harness discards a short warm-up on
 each server launch, erases slot 0 before every replay, and records the command,
-run order, timing fields, sampling interval, and raw energy. Batch summary
+run order, timing fields, sampling interval, parsed power samples and raw energy. Batch summary
 counts message content tokens using the model tokenizer before measurement.
 It summarizes the older backlog when it exceeds 512 tokens, keeping the last
 five completed turns and any unsummarized backlog verbatim. Rolling summary
@@ -93,7 +108,8 @@ team check for differences in prompts that include live summary text.
 
 - **llama-server.** Confirm cache-on `cache_n` is close to the previous
   `prompt_n + cache_n` from turn 2 onward and the first turn after erase has no
-  reuse. Confirm zero reuse with cache off. Check fixed answer lengths and the
+  reuse. Confirm zero reuse with cache off. Both arms use `--cache-ram 0`
+  to prevent persisted prompt snapshots from surviving between replays. Check fixed answer lengths and the
   absence of thinking for full-history and summary prompts. Investigate
   `--ctx-checkpoints` and `--checkpoint-min-step` if Qwen3.5 rollback loses
   reuse. The client retains missing timing fields as JSON `null` and warns.
@@ -112,48 +128,88 @@ team check for differences in prompts that include live summary text.
   termination. The local `man powermetrics` and `powermetrics -h` were checked
   on macOS 26.6.2 on 2026-11-20. The parser was tested with a hand-written
   fixture.
-- **CodeCarbon.** Version 3.2.8 can select Apple's powermetrics backend. CodeCarbon
-  3.3 prioritizes a CPU-load estimate on Apple Silicon. The harness uses the documented text format for the pinned version's Apple parser.
-  Confirm the parser reads this macOS version's output,
-  both the CPU and GPU energy fields are positive under load, and its own
-  sampler can coexist with the harness sampler without disrupting cadence or
-  materially affecting idle-adjusted energy. Its machine total includes a RAM
-  estimate and is stored separately from the request-level CPU + GPU + ANE
-  measurements. [CodeCarbon 3.2.8 backend selector](https://github.com/mlco2/codecarbon/blob/v3.2.8/codecarbon/core/resource_tracker.py),
-  [CodeCarbon 3.3 methodology](https://docs.codecarbon.io/3.3/explanation/methodology/),
-  checked 2026-11-20.
+- **Secondary power estimate.** The current pilot and RQ2 defaults keep
+  CodeCarbon disabled. Its additional probes sample CPU and GPU during the
+  primary window, and its final GPU observation can fall after inference.
+  Using one sampler leaves the reported quantity as CPU + GPU + ANE SoC
+  energy. It covers the host during each request and excludes wall-plug energy.
 - **Variance and defaults.** The pilot uses three repetitions per cache arm,
   a 90% minimum reused-prefix fraction, 30% tolerance on median sample spacing,
   and a 20% ceiling on both idle-power and adjusted-energy coefficients of
   variation. Review these provisional thresholds, batch budget, summary prompt,
   cool-down, and energy repetition count before collecting the main runs.
 
-## Read the outputs
+## Regenerate and interpret the outputs
 
-Each invocation writes immutable JSON files directly to
-`experiments/results/raw/<experiment>/`. Derived CSVs and PNGs go to
-`experiments/results/derived/<experiment>/<invocation>/`. If multiple invocations
-exist, pass `--invocation ID` to select one. The analysis checks that its
-invocation is complete. The idle subtraction is
-`raw joules − idle watts × request duration`. Negative adjusted values are
-retained. Error bars or shaded bands show the first and third quartiles.
+From the repository root, render a measured collection directly from its
+immutable JSONs. The model and sampler can be offline.
 
-| Analysis | Outputs |
+```sh
+.venv/bin/python -m figures.generate --invocation ID
+```
+
+Use `--raw-dir` to point at a copied raw collection and `--output` to choose
+its figure and table destination. The generator verifies the seeded condition
+order, matching provenance and completeness. It writes the following files
+under `figures/<invocation>/`.
+
+| Evidence | What it contains |
 | --- | --- |
-| RQ2 | Total conversation energy (including summaries), pooled exact-match accuracy and accuracy by fact position. Energy runs use 64-token answers. Quality runs use natural stopping with a 256-token cap. |
-| RQ4 | Median cumulative energy curves within each length cohort, including all summary calls. T* is the first integer turn with strictly lower median energy than cached full history. A crossing at turn 1 and no crossing get explicit statuses. The extra sustained_payback column requires that all runs have incurred a summary call and the median stays cheaper through the end of the cohort. A blank value means the data do not establish sustained payback. The longest cohort defines the observed horizon for a follow-up. |
+| `rq2_strategies/strategies.csv` | Median idle-adjusted conversation energy and quartiles, including summaries. Pooled exact-match accuracy, probe counts and accuracy spread across conversations. |
+| `rq2_strategies/accuracy_by_position.csv`, `probes.csv` | Accuracy by early, middle or recent source fact. Each scored answer, expected value and summary count at the probe. |
+| `rq2_strategies/energy_t*.png`, `accuracy_t*.png` | RQ2 comparisons at 10, 20 and 40 turns. Energy error bars are quartiles. |
+| `rq4_summary_breakeven/cumulative.csv`, `breakeven_t*.png` | Median cumulative energy by turn and length cohort. Shading spans quartiles. Markers show sustained payback. |
+| `rq4_summary_breakeven/breakeven.csv` | First observed crossing, first crossing after all runs have summarized, sustained payback, summary-call counts and energy, and final median energy difference from cached full history. |
+| `rq2_quality/` | For a quality-only invocation, aggregate accuracy, per-position and per-probe tables, and accuracy PNGs for the selected lengths. |
 
-The 10-, 20-, and 40-turn prefixes have three, six, and nine recall probes.
-Normalization applies Unicode NFKC, case folding, removal of boundary
-punctuation and whitespace, and collapse of internal whitespace. The grade
-requires equality of the entire normalized answer.
+The idle subtraction is `raw joules − idle watts × request duration`. Keep
+negative adjusted values. The RQ4 comparison uses cached full history as the
+reference for both cache settings of each summary strategy. A first crossing
+can precede summarization. Sustained payback requires every included run to
+have made a summary call and the candidate median to remain below the
+reference through that cohort's final turn. A blank entry leaves payback
+unestablished within the observed horizon.
 
-For a simulator smoke test, append `--dry-run` to the pilot and RQ2
-collection commands. The simulator uses a local HTTP mock and a fake energy
-meter. RQ2 exercises its full matrix with one conversation and one
-repetition per mode. Pass `--dry-run` to any analysis command to read and write
-entirely within `scratch/dry-run/`.
+The 10-, 20-, and 40-turn prefixes contain three, six, and nine recall probes.
+Exact match applies Unicode NFKC, case folding, removal of boundary
+punctuation and whitespace, and collapse of internal whitespace. The entire
+normalized answer must match. Energy runs use fixed 64-token answers and
+natural capped summaries. Quality runs use natural answers with a 256-token
+cap. Report these as separate measurements on the same conditions.
 
-From the repository root, run `python -m figures.generate` to publish the RQ2
-and RQ4 PNGs and source CSV tables under `figures/<invocation>/` from a
-complete real RQ2 collection. Use `--invocation ID` to select a collection.
+To smoke test the whole pipeline without sudo or model weights, append
+`--dry-run` to the pipeline command. It executes 48 conditions on one mock
+workload with fake energy and writes all outputs under `scratch/dry-run/`.
+
+## Material for the report
+
+- Course requirements and scope are in the [brief](../BIP-note-topic-requirements.txt).
+- The hypotheses and interpretation boundaries are in [research questions](../notes/research-questions.md) and [implementation notes](../notes/implementation.md).
+- The [paper summaries](../papers/) support the introduction and discussion.
+- The [frozen conversations](workload/conversations/) and raw run metadata
+  identify the workload, build, model digest, settings and seed for each run.
+- [Poster figures](../poster/) contain Phase 1 calculations and hypotheses.
+  Use the experimental figures above for measured claims.
+
+### Verified on the project Mac
+
+The targeted quality check on 2026-12-02 produced
+[eight immutable run JSONs](results/raw/rq2_quality/) and
+[the regenerated tables and figure](../figures/85f7cb73edd64ec7963d751707b9dbda/rq2_quality/).
+It used the `code` conversation, 10 turns, every strategy and both cache settings
+on an Apple M5 Pro with 48 GiB of unified memory, macOS 27.2.1, llama.cpp build
+12359 and the pinned Qwen3.5-4B model. Code and configuration provenance are
+recorded in each JSON. All eight first requests reported zero reused tokens.
+Full and batch scored 3/3 in both cache arms. Batch made zero summary calls
+in this cohort. Window and rolling scored 2/3 in both arms. Window missed
+the early fact. Rolling made nine summary calls and missed the recent fact.
+
+Rebuild these outputs with:
+
+```sh
+.venv/bin/python -m figures.generate --quality-only --invocation 85f7cb73edd64ec7963d751707b9dbda
+```
+
+This check supports examples of model behaviour at one workload and length.
+Energy and RQ4 require a complete authenticated collection. Record the
+tested horizon, sample dispersion and protocol deviations in the report.

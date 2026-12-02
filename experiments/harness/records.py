@@ -27,10 +27,17 @@ def command_output(*args):
         return None
 
 
+def experiment_git_dirty(root="."):
+    return bool(command_output(
+        "git", "-C", str(root), "status", "--porcelain", "--", ".",
+        ":(exclude)experiments/results", ":(glob,exclude)figures/*/**",
+    ))
+
+
 def environment():
     return {
         "git_commit": command_output("git", "rev-parse", "HEAD"),
-        "git_dirty": bool(command_output("git", "status", "--porcelain")),
+        "git_dirty": experiment_git_dirty(),
         "macos_version": platform.mac_ver()[0] or None,
         "macos_build": command_output("sw_vers", "-buildVersion"),
         "architecture": platform.machine(),

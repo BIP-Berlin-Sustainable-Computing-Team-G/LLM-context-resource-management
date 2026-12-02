@@ -1,5 +1,6 @@
 import json
 from pathlib import Path
+import subprocess
 import tempfile
 import unittest
 
@@ -9,6 +10,21 @@ from experiments.workload.generate import generate
 
 
 class WorkloadTests(unittest.TestCase):
+    def test_artifacts_do_not_mark_experiment_code_dirty(self):
+        from experiments.harness import records
+
+        self.assertTrue(hasattr(records, "experiment_git_dirty"))
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            subprocess.run(["git", "init", "-q", directory], check=True)
+            (root / "experiments/results").mkdir(parents=True)
+            (root / "experiments/results/raw.json").touch()
+            (root / "figures/run-id").mkdir(parents=True)
+            (root / "figures/run-id/plot.png").touch()
+            self.assertFalse(records.experiment_git_dirty(root))
+            (root / "figures/generate.py").touch()
+            self.assertTrue(records.experiment_git_dirty(root))
+
     def test_normalized_exact_match(self):
         self.assertEqual(normalize("  ＯＲＢＩＴ\u00a0  Blue. "), "orbit blue")
         self.assertTrue(grade('“Pin-07”.', "pin-07"))

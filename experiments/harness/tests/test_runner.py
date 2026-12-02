@@ -1,4 +1,6 @@
 import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from experiments.harness.context_strategies import Message
 from experiments.harness.energy import CodeCarbonRun, FakeMeter
@@ -10,6 +12,32 @@ from experiments.harness.workload import Conversation, Turn
 
 
 class RunnerTests(unittest.TestCase):
+    def test_resume_rejects_noncontiguous_or_invalid_results(self):
+        from experiments.harness import runner
+        from experiments.harness.records import write_json
+
+        self.assertTrue(hasattr(runner, "resume_positions"))
+        with TemporaryDirectory() as output:
+            root = Path(output)
+            run_id = "a" * 32
+            first = Condition("full", True, 10, "quality", "code", 1)
+            second = Condition("batch", True, 10, "quality", "code", 1)
+            shared = {"invocation_id": run_id, "git_dirty": False, "git_commit": "test", "config": {}}
+            side = {"model_sha256": "test-model", "llama_version": "test-server"}
+            args = (root, [[first, second]], {"code": "frozen"}, shared, side, None)
+            base = {**shared, **side, "block": 1, "workload_sha256": "frozen",
+                    "expected_battery_percent": None}
+            write_json(root / f"{run_id}-01-002.json", {"metadata": {
+                **base, "condition": vars(second), "condition_index": 2, "measurement_mismatches": [],
+            }})
+            with self.assertRaisesRegex(ValueError, "contiguous"):
+                runner.resume_positions(*args)
+            write_json(root / f"{run_id}-01-001.json", {"metadata": {
+                **base, "condition": vars(first), "condition_index": 1,
+                "measurement_mismatches": ["fixed length mismatch"],
+            }})
+            with self.assertRaisesRegex(ValueError, "failed measurement"):
+                runner.resume_positions(*args)
     def test_quality_smoke_records_selected_design(self):
         from experiments.harness import runner
 
