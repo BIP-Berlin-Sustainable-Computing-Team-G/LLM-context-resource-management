@@ -1,7 +1,7 @@
 """Find observed summary break-even turns against cached full history."""
 
 from experiments.harness.analysis import (
-    SPREAD_FIELDS, analysis_cli, cumulative_energy, first_crossing, grouped_runs, plot_axes,
+    SPREAD_FIELDS, adjusted_energy, analysis_cli, cumulative_energy, first_crossing, grouped_runs, plot_axes,
     save_plot, spread, write_csv,
 )
 
@@ -20,6 +20,32 @@ def sustained_payback(candidate, baseline, eligible_turn):
         elif start is None:
             start = turn
     return start
+
+
+def summary_cost_and_payback(group, medians, reference):
+    t_star = first_crossing(medians, reference)
+    status = "no_crossing" if t_star is None else ("already_below_at_t1" if t_star == 1 else "crossed")
+    summaries = [[row for row in run["records"] if row["kind"] == "summary"] for run in group]
+    eligible = max(rows[0]["turn"] for rows in summaries) if all(summaries) else None
+    after_summary = None
+    if eligible is not None:
+        offset = first_crossing(medians[eligible - 1:], reference[eligible - 1:])
+        if offset is not None:
+            after_summary = eligible - 1 + offset
+    costs = spread(
+        sum(adjusted_energy(row, run["metadata"]["idle"]["raw_watts"]) for row in rows)
+        for run, rows in zip(group, summaries)
+    )
+    return {
+        "t_star": t_star, "status": status, "all_runs_summarized_by": eligible,
+        "first_crossing_after_summary": after_summary,
+        "sustained_payback": sustained_payback(medians, reference, eligible),
+        "runs_with_summary": sum(map(bool, summaries)), "runs": len(group),
+        "summary_calls_median": spread(map(len, summaries))["median"],
+        "summary_energy_median_j": costs["median"],
+        "summary_energy_q1_j": costs["q1"], "summary_energy_q3_j": costs["q3"],
+        "final_delta_j": medians[-1] - reference[-1],
+    }
 
 
 def render(runs, target):
@@ -47,25 +73,20 @@ def render(runs, target):
             if reference is None:
                 reference = medians
                 continue
-            t_star = first_crossing(medians, reference)
-            status = "no_crossing" if t_star is None else ("already_below_at_t1" if t_star == 1 else "crossed")
-            first_summaries = [
-                next((r["turn"] for r in run["records"] if r["kind"] == "summary"), None)
-                for run in group
-            ]
-            eligible = None if None in first_summaries else max(first_summaries)
-            crossings.append({
-                **keys, "t_star": t_star, "status": status, "all_runs_summarized_by": eligible,
-                "sustained_payback": sustained_payback(medians, reference, eligible),
-            })
-            if t_star is not None:
-                ax.scatter(t_star, medians[t_star - 1], color=line.get_color(), zorder=3)
-        ax.set(xlabel="Turn", ylabel="Cumulative energy (J)", title=f"T = {length} cohort")
+            outcome = summary_cost_and_payback(group, medians, reference)
+            crossings.append({**keys, **outcome})
+            payback = outcome["sustained_payback"]
+            if payback is not None:
+                ax.scatter(payback, medians[payback - 1], color=line.get_color(), zorder=3)
+        ax.set(xlabel="Turn", ylabel="Idle-adjusted cumulative energy (J)", title=f"RQ4 · {length} turns")
         ax.legend(fontsize="small")
         save_plot(fig, target / f"breakeven_t{length}.png")
     write_csv(target / "cumulative.csv", curves, ["length", "strategy", "cache", "turn", *SPREAD_FIELDS])
     write_csv(target / "breakeven.csv", crossings, ["length", "strategy", "cache", "t_star", "status",
-                                               "all_runs_summarized_by", "sustained_payback"])
+                                               "all_runs_summarized_by", "first_crossing_after_summary",
+                                               "sustained_payback", "runs_with_summary", "runs",
+                                               "summary_calls_median", "summary_energy_median_j",
+                                               "summary_energy_q1_j", "summary_energy_q3_j", "final_delta_j"])
     for row in crossings:
         if not runs[0]["metadata"]["dry_run"] and row["length"] == cohorts[-1] and row["status"] == "no_crossing":
             print(f"No crossing through T={row['length']} for {row['strategy']} (cache={row['cache']}). "

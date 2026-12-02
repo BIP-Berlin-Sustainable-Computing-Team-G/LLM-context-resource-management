@@ -8,6 +8,7 @@ from itertools import product
 import json
 from pathlib import Path
 import random
+import re
 import time
 import tomllib
 from uuid import uuid4
@@ -35,6 +36,7 @@ class Settings:
     powermetrics_extra_flags: tuple[str, ...] = ()
     codecarbon_country: str = "DEU"
     codecarbon_interval_seconds: float = 15
+    codecarbon_enabled: bool = True
     warmup_turns: int = 3
 
     def __post_init__(self):
@@ -135,7 +137,8 @@ def replay(client, meter: EnergyMeter, tracker, conversation, condition, setting
                 history.extend((Message("user", turn.user), Message("assistant", turn.assistant)))
     for record in records:
         record["energy_j"] = meter.energy(record["started_unix_s"], record["ended_unix_s"])
-    return {"started_at": started, "codecarbon": tracker.total, "records": records}
+    return {"started_at": started, "codecarbon": tracker.total, "records": records,
+            "power_samples": [asdict(sample) for sample in meter.samples]}
 
 
 def load_config(path):
@@ -169,14 +172,16 @@ def output_path(experiment, configured, dry_run):
     return result
 
 
-def run_block(config_path, experiment, dry_run, *, quality_only=False):
+def run_block(config_path, experiment, dry_run, *, quality_only=False, power_policy=None):
     config, config_hash = load_config(config_path)
     settings = Settings(**config["measurement"])
     server = ServerConfig.from_dict(config["server"])
     run = config["experiment"]
+    configured_output = Path(run["output_dir"])
     if quality_only:
         experiment = "rq2_quality"
-    destination = output_path(experiment, Path(run["output_dir"]).with_name(experiment), dry_run)
+        configured_output = configured_output.with_name(experiment)
+    destination = output_path(experiment, configured_output, dry_run)
     verified = None if dry_run else server.verify()
     workload = Path(run["workload_dir"])
     if dry_run:
@@ -204,7 +209,7 @@ def run_block(config_path, experiment, dry_run, *, quality_only=False):
         repetitions = {"quality": repetitions["quality"]}
         # Preserve the source TOML hash and record the actual matrix for analysis.
         config = {**config, "experiment": {**run, "repetitions": repetitions,
-                                             "output_dir": str(Path(run["output_dir"]).with_name(experiment))}}
+                                             "output_dir": str(configured_output)}}
     if dry_run:
         repetitions = dict.fromkeys(repetitions, 1)
 
@@ -218,12 +223,13 @@ def run_block(config_path, experiment, dry_run, *, quality_only=False):
     }
     print(f"Invocation {invocation_id}: {sum(map(len, blocks))} runs ({experiment})", flush=True)
     for _ in collect_runs(blocks, by_id, hashes, server, verified, settings, shared, destination,
-                          unmetered=quality_only):
+                          unmetered=quality_only, power_policy=power_policy):
         pass
     return invocation_id
 
 
-def collect_runs(blocks, by_id, hashes, server, verified, settings, shared, destination, *, unmetered=False):
+def collect_runs(blocks, by_id, hashes, server, verified, settings, shared, destination,
+                 *, unmetered=False, power_policy=None):
     """Run one collection schedule and yield each complete, published record."""
     dry_run = shared["dry_run"]
     seed = shared["seed"]
@@ -257,18 +263,27 @@ def collect_runs(blocks, by_id, hashes, server, verified, settings, shared, dest
                 if idle is None and not unmetered:
                     idle = idle_baseline(meter, settings.idle_seconds, dry_run=dry_run)
                 tracker = CodeCarbonRun(
-                    settings.codecarbon_country, settings.codecarbon_interval_seconds, dry_run=dry_run or unmetered,
+                    settings.codecarbon_country, settings.codecarbon_interval_seconds,
+                    dry_run=dry_run or unmetered or not settings.codecarbon_enabled,
                 )
                 power_state = environment_power()
+                if power_policy:
+                    violations = validate_power_measurement(power_state, power_state, *power_policy)
+                    if violations:
+                        raise RuntimeError(violations[0])
                 result = replay(client, meter, tracker, by_id[condition.conversation],
                                 condition, settings, seed, counts or {})
+                power_after = environment_power()
                 mismatches = validate_measurement(result["records"], condition)
+                if power_policy:
+                    mismatches.extend(validate_power_measurement(power_state, power_after, *power_policy))
                 metadata = {
                     **shared, **server_metadata, **power_state, "condition": asdict(condition),
                     "workload_sha256": hashes[condition.conversation], "block": block_index,
                     "condition_index": index, "condition_order": order, "idle": idle,
                     "powermetrics_command": getattr(meter, "command", None),
                     "powermetrics_sample_count": len(meter.samples),
+                    "power_after": power_after, "expected_battery_percent": power_policy[0] if power_policy else None,
                     "measurement_mismatches": mismatches,
                 }
                 file = destination / f"{invocation_id}-{block_index:02d}-{index:03d}.json"
@@ -299,6 +314,24 @@ def validate_measurement(records, condition):
 def environment_power():
     return {"power_state": command_output("pmset", "-g", "batt"),
             "power_mode": command_output("pmset", "-g", "custom")}
+
+
+def check_power_state(state, battery_percent):
+    if not state or "Now drawing from 'AC Power'" not in state:
+        raise ValueError(f"Connect the Mac to AC power. pmset: {state}")
+    if not re.search(rf"\b{battery_percent}%;\s*AC attached;\s*(?:not charging|charged)\b", state):
+        raise ValueError(f"Expected a stable {battery_percent}% battery with AC attached. pmset: {state}")
+
+
+def validate_power_measurement(start, end, battery_percent, power_mode):
+    for snapshot in (start, end):
+        try:
+            check_power_state(snapshot["power_state"], battery_percent)
+        except ValueError as error:
+            return [str(error)]
+        if snapshot["power_mode"] is None or snapshot["power_mode"] != power_mode:
+            return ["Mac power settings changed during the experiment"]
+    return []
 
 
 def run_cli(experiment):

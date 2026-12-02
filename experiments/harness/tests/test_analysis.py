@@ -65,3 +65,45 @@ class AnalysisTests(unittest.TestCase):
         [result] = analysis.quality_metrics([run])
         self.assertEqual((result["correct"], result["graded"], result["accuracy"]), (1, 2, 0.5))
         self.assertEqual(result["positions"], {"early": [1, 1], "middle": [0, 0], "recent": [0, 1]})
+
+    def test_quality_report_contains_every_probe_and_summary_count(self):
+        import csv
+        import tempfile
+        from pathlib import Path
+        from experiments.rq2_strategies import analyze
+
+        self.assertTrue(hasattr(analyze, "render_quality"))
+        with tempfile.TemporaryDirectory() as output:
+            target = Path(output)
+            run = {"metadata": {"condition": {"turns": 10, "strategy": "rolling", "cache": True,
+                                             "mode": "quality", "conversation": "demo", "repetition": 1}},
+                   "records": [
+                       {"kind": "summary", "turn": 2},
+                       {"kind": "turn", "turn": 2, "graded": True, "grade": False, "fact_position": "early",
+                        "expected": "code1", "text": "code2"},
+                   ]}
+            analyze.render_quality([run], target)
+            with (target / "probes.csv").open(newline="") as file:
+                [probe] = csv.DictReader(file)
+            self.assertEqual((probe["conversation"], probe["expected"], probe["answer"], probe["correct"]),
+                             ("demo", "code1", "code2", "False"))
+            self.assertEqual(probe["summary_calls_before_probe"], "1")
+            self.assertTrue((target / "accuracy_t10.png").exists())
+            self.assertFalse((target / "energy_t10.png").exists())
+
+    def test_rq4_quantifies_summary_overhead_and_qualifies_early_crossing(self):
+        from experiments.rq4_summary_breakeven import analyze
+
+        self.assertTrue(hasattr(analyze, "summary_cost_and_payback"))
+        run = {"metadata": {"idle": {"raw_watts": 1}, "condition": {"turns": 3}}, "records": [
+            {"turn": 1, "kind": "turn", "energy_j": 2, "wall_s": 1},
+            {"turn": 2, "kind": "summary", "energy_j": 3, "wall_s": 1},
+            {"turn": 2, "kind": "turn", "energy_j": 3, "wall_s": 1},
+            {"turn": 3, "kind": "turn", "energy_j": 2, "wall_s": 1},
+        ]}
+        result = analyze.summary_cost_and_payback([run], [1, 5, 6], [2, 4, 7])
+        self.assertEqual(result["t_star"], 1)
+        self.assertEqual(result["first_crossing_after_summary"], 3)
+        self.assertEqual(result["sustained_payback"], 3)
+        self.assertEqual(result["summary_energy_median_j"], 2)
+        self.assertEqual(result["final_delta_j"], -1)

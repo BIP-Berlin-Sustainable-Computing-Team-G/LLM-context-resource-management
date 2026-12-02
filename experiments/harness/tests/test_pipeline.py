@@ -39,3 +39,15 @@ class PipelineTests(unittest.TestCase):
                 with self.assertRaisesRegex(RuntimeError, "Pilot"):
                     run.run_pipeline(dry_run=True, log_dir=log)
             self.assertIn("cache failed", (log / "pilot.json").read_text())
+
+    def test_power_transition_is_a_measurement_failure(self):
+        from experiments.harness import runner
+
+        self.assertTrue(hasattr(runner, "validate_power_measurement"))
+        start = {"power_state": "Now drawing from 'AC Power'\n 80%; AC attached; not charging",
+                 "power_mode": "AC Power: powermode 0"}
+        end = {**start, "power_mode": "AC Power: powermode 1"}
+        self.assertEqual(runner.validate_power_measurement(start, start, 80, start["power_mode"]), [])
+        self.assertTrue(runner.validate_power_measurement(start, end, 80, start["power_mode"]))
+        self.assertTrue(runner.validate_power_measurement(start, {**start, "power_state": "Battery Power"},
+                                                         80, start["power_mode"]))

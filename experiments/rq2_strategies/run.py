@@ -3,27 +3,19 @@
 import argparse
 from contextlib import contextmanager, nullcontext
 from pathlib import Path
-import re
 import subprocess
 from tempfile import mkdtemp
 from threading import Event, Thread
 
-from experiments.harness.energy import PowermetricsMeter, parse_powermetrics
+from experiments.harness.energy import PowermetricsMeter, decode_powermetrics
 from experiments.harness.records import write_json
-from experiments.harness.runner import environment_power, load_config, run_block
+from experiments.harness.runner import check_power_state, environment_power, load_config, run_block
 from experiments.pilot.run import pilot
 from figures.generate import generate
 
 CONFIG = Path("experiments/rq2_strategies/config.toml")
 PILOT_CONFIG = Path("experiments/pilot/config.toml")
 EXPERIMENT = "rq2_strategies"
-
-
-def check_power_state(state, battery_percent):
-    if not state or "Now drawing from 'AC Power'" not in state:
-        raise ValueError(f"Connect the Mac to AC power. pmset: {state}")
-    if not re.search(rf"\b{battery_percent}%;\s*AC attached;\s*(?:not charging|charged)\b", state):
-        raise ValueError(f"Expected a stable {battery_percent}% battery with AC attached. pmset: {state}")
 
 
 def check_pilot_config(pilot_config, main_config):
@@ -60,6 +52,7 @@ def run_pipeline(*, config=CONFIG, pilot_config=PILOT_CONFIG, dry_run=False,
     power = environment_power()
     if not dry_run:
         check_power_state(power["power_state"], battery_percent)
+    power_policy = None if dry_run else (battery_percent, power["power_mode"])
 
     with nullcontext() if dry_run else sudo_session():
         if not dry_run:
@@ -67,12 +60,12 @@ def run_pipeline(*, config=CONFIG, pilot_config=PILOT_CONFIG, dry_run=False,
             meter = PowermetricsMeter(settings["interval_ms"], settings.get("powermetrics_extra_flags", ()))
             probe = subprocess.check_output([*meter.command, "-n", "12"], timeout=15)
             (log_dir / "powermetrics-probe.plist").write_bytes(probe)
-            samples = parse_powermetrics(probe)
+            samples = decode_powermetrics(probe)
             if len(samples) != 12:
                 raise RuntimeError(f"Expected 12 powermetrics samples, got {len(samples)}")
             print(f"powermetrics access confirmed, {len(samples)} samples parsed", flush=True)
 
-        checks = pilot(pilot_config, dry_run)
+        checks = pilot(pilot_config, dry_run, power_policy=power_policy)
         write_json(log_dir / "pilot.json", {
             "dry_run": dry_run, "expected_battery_percent": battery_percent,
             "power": power, "checks": checks,
@@ -83,7 +76,7 @@ def run_pipeline(*, config=CONFIG, pilot_config=PILOT_CONFIG, dry_run=False,
             raise RuntimeError(f"Pilot failed. See {log_dir / 'pilot.json'}")
         if not dry_run:
             check_power_state(environment_power()["power_state"], battery_percent)
-        invocation = run_block(config, EXPERIMENT, dry_run)
+        invocation = run_block(config, EXPERIMENT, dry_run, power_policy=power_policy)
     if dry_run:
         root = Path("scratch/dry-run")
         generate(root / EXPERIMENT, root / "figures", invocation, dry_run=True)
