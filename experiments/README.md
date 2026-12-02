@@ -229,3 +229,14 @@ off, and fixed 64-token answers. Adjusted-energy CV was 0.044 with cache and
 The three block idle means were 5.094, 6.881 and 3.312 W. The procedure above
 uses a paired idle measurement and the observed cadence for the next pilot.
 Pilot runs use full history and serve as measurement validation.
+
+### Calibrated powered pilot
+
+The [calibrated check outcomes](results/operations/rq2-rq4-ga8mp61c/pilot.json)
+and six raw runs with invocation ID `888afc0145aa40a6ae28951926a1936b`
+record a passing pilot at stable 80% charge on AC. The observed sample
+medians ranged from 132.24 to 135.23 ms. The largest within-window idle
+drift was 8.3% of adjusted active power, against a 20% limit. Adjusted-energy
+CV was 5.2% with cache and 10.4% without. Cache, answer length and summary
+request checks passed. This pilot qualified the setup for the main RQ2
+and RQ4 collection.
