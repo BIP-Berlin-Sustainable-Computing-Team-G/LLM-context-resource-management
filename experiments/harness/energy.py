@@ -240,12 +240,15 @@ def idle_baseline(meter: EnergyMeter, seconds, *, dry_run=False):
             time.sleep(seconds)
         end = start + seconds if dry_run else time.time()
     raw_watts = meter.energy(start, end) / (end - start)
+    midpoint = (start + end) / 2
     power_samples = [
         sample.watts for sample in meter.samples if sample.end > start and sample.start < end
     ]
     return {
         "raw_watts": raw_watts,
         "duration_s": end - start,
+        "first_half_watts": meter.energy(start, midpoint) / (midpoint - start),
+        "second_half_watts": meter.energy(midpoint, end) / (end - midpoint),
         "power_samples_w": power_samples,
         "sample_elapsed_s": [sample.end - sample.start for sample in meter.samples],
     }
