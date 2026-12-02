@@ -13,7 +13,7 @@ import tomllib
 from uuid import uuid4
 
 from experiments.harness.context_strategies import BatchSummaryStrategy, Message, STRATEGIES
-from experiments.harness.energy import CodeCarbonRun, EnergyMeter, FakeMeter, PowermetricsMeter, idle_baseline
+from experiments.harness.energy import CodeCarbonRun, EnergyMeter, FakeMeter, PowermetricsMeter, Unmetered, idle_baseline
 from experiments.harness.records import command_output, environment, sha256, timestamp, write_json
 from experiments.harness.server import ServerConfig, running_server
 from experiments.harness.workload import grade, load_conversation, load_frozen_set
@@ -169,12 +169,14 @@ def output_path(experiment, configured, dry_run):
     return result
 
 
-def run_block(config_path, experiment, dry_run):
+def run_block(config_path, experiment, dry_run, *, quality_only=False):
     config, config_hash = load_config(config_path)
     settings = Settings(**config["measurement"])
     server = ServerConfig.from_dict(config["server"])
     run = config["experiment"]
-    destination = output_path(experiment, run["output_dir"], dry_run)
+    if quality_only:
+        experiment = "rq2_quality"
+    destination = output_path(experiment, Path(run["output_dir"]).with_name(experiment), dry_run)
     verified = None if dry_run else server.verify()
     workload = Path(run["workload_dir"])
     if dry_run:
@@ -198,6 +200,11 @@ def run_block(config_path, experiment, dry_run):
     if (set(repetitions) - {"energy", "quality"} or repetitions.get("energy", 0) < 5
             or any(count < 1 for count in repetitions.values())):
         raise ValueError("Expected at least five energy repetitions and positive counts for other modes")
+    if quality_only:
+        repetitions = {"quality": repetitions["quality"]}
+        # Preserve the source TOML hash and record the actual matrix for analysis.
+        config = {**config, "experiment": {**run, "repetitions": repetitions,
+                                             "output_dir": str(Path(run["output_dir"]).with_name(experiment))}}
     if dry_run:
         repetitions = dict.fromkeys(repetitions, 1)
 
@@ -209,16 +216,19 @@ def run_block(config_path, experiment, dry_run):
         "sampling_interval_ms": settings.interval_ms, "experiment": experiment,
         "dry_run": dry_run, "schema_version": 1, "workload_order": list(by_id),
     }
-    for _ in collect_runs(blocks, by_id, hashes, server, verified, settings, shared, destination):
+    print(f"Invocation {invocation_id}: {sum(map(len, blocks))} runs ({experiment})", flush=True)
+    for _ in collect_runs(blocks, by_id, hashes, server, verified, settings, shared, destination,
+                          unmetered=quality_only):
         pass
+    return invocation_id
 
 
-def collect_runs(blocks, by_id, hashes, server, verified, settings, shared, destination):
+def collect_runs(blocks, by_id, hashes, server, verified, settings, shared, destination, *, unmetered=False):
     """Run one collection schedule and yield each complete, published record."""
     dry_run = shared["dry_run"]
     seed = shared["seed"]
     invocation_id = shared["invocation_id"]
-    meter = make_meter(settings, dry_run)
+    meter = Unmetered(settings.interval_ms) if unmetered else make_meter(settings, dry_run)
     counts = None
     cache = None
     with ExitStack() as process:
@@ -236,17 +246,18 @@ def collect_runs(blocks, by_id, hashes, server, verified, settings, shared, dest
                         raise RuntimeError("Launched server cache configuration differs from condition")
                     if counts is None and any(c.strategy == "batch" for c in block):
                         counts = token_counts(client, by_id.values())
-                    warmup = replace(condition, strategy="full", mode="energy", turns=settings.warmup_turns)
-                    warmup_conversation = by_id[condition.conversation]
-                    warmup = replace(warmup, turns=min(warmup.turns, len(warmup_conversation.turns)))
-                    replay(client, FakeMeter(settings.interval_ms), CodeCarbonRun("DEU", 15, dry_run=True),
-                           warmup_conversation, warmup, settings, seed, {})
-                if not dry_run:
+                    if not unmetered:
+                        warmup_conversation = by_id[condition.conversation]
+                        warmup = replace(condition, strategy="full", mode="energy",
+                                         turns=min(settings.warmup_turns, len(warmup_conversation.turns)))
+                        replay(client, FakeMeter(settings.interval_ms), CodeCarbonRun("DEU", 15, dry_run=True),
+                               warmup_conversation, warmup, settings, seed, {})
+                if not dry_run and not unmetered:
                     time.sleep(settings.cooldown_seconds)
-                if idle is None:
+                if idle is None and not unmetered:
                     idle = idle_baseline(meter, settings.idle_seconds, dry_run=dry_run)
                 tracker = CodeCarbonRun(
-                    settings.codecarbon_country, settings.codecarbon_interval_seconds, dry_run=dry_run,
+                    settings.codecarbon_country, settings.codecarbon_interval_seconds, dry_run=dry_run or unmetered,
                 )
                 power_state = environment_power()
                 result = replay(client, meter, tracker, by_id[condition.conversation],
@@ -273,10 +284,12 @@ def validate_measurement(records, condition):
     for index, record in enumerate(records):
         timings = record["timings"]
         cache_count = timings["cache_n"]
-        if cache_count is not None and cache_count != 0 and (index == 0 or not condition.cache):
+        if cache_count is None:
+            mismatches.append(f"Missing cache_n at turn {record['turn']}")
+        elif cache_count != 0 and (index == 0 or not condition.cache):
             mismatches.append(f"Unexpected cache_n={cache_count} at turn {record['turn']}")
         predicted = timings["predicted_n"]
-        if record["ignore_eos"] and predicted is not None and predicted != record["max_tokens"]:
+        if record["ignore_eos"] and predicted != record["max_tokens"]:
             mismatches.append(f"Unexpected predicted_n={predicted} at turn {record['turn']}")
         if record["reasoning"] or "<think>" in record["text"]:
             mismatches.append(f"Thinking output at turn {record['turn']}")
@@ -292,5 +305,7 @@ def run_cli(experiment):
     parser = argparse.ArgumentParser(description=f"Run {experiment}")
     parser.add_argument("--config", type=Path, required=True)
     parser.add_argument("--dry-run", action="store_true")
+    if experiment == "rq2_strategies":
+        parser.add_argument("--quality-only", action="store_true", help="Run natural answers without energy sampling")
     args = parser.parse_args()
-    run_block(args.config, experiment, args.dry_run)
+    run_block(args.config, experiment, args.dry_run, quality_only=getattr(args, "quality_only", False))

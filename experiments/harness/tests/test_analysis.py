@@ -51,3 +51,17 @@ class AnalysisTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "provenance"):
                 generate(raw, raw / "figures", None)
             self.assertFalse((raw / "figures").exists())
+
+    def test_quality_can_be_aggregated_without_energy(self):
+        from experiments.harness import analysis
+
+        self.assertTrue(hasattr(analysis, "quality_metrics"))
+        run = {"metadata": {"condition": {"turns": 10, "strategy": "full", "cache": True,
+                                         "mode": "quality", "conversation": "demo"}},
+               "records": [
+                   {"kind": "turn", "graded": True, "grade": True, "fact_position": "early"},
+                   {"kind": "turn", "graded": True, "grade": False, "fact_position": "recent"},
+               ]}
+        [result] = analysis.quality_metrics([run])
+        self.assertEqual((result["correct"], result["graded"], result["accuracy"]), (1, 2, 0.5))
+        self.assertEqual(result["positions"], {"early": [1, 1], "middle": [0, 0], "recent": [0, 1]})

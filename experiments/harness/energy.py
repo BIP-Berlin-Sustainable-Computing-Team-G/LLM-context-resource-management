@@ -87,7 +87,22 @@ class EnergyMeter(Protocol):
     samples: list[PowerSample]
 
     def capture(self) -> ContextManager: ...
-    def energy(self, start: float, end: float) -> float: ...
+    def energy(self, start: float, end: float) -> float | None: ...
+
+
+class Unmetered:
+    """Keep energy null for real inference performed without a power sampler."""
+
+    def __init__(self, interval_ms=None):
+        self.interval_ms = interval_ms
+        self.samples = []
+
+    @contextmanager
+    def capture(self):
+        yield
+
+    def energy(self, start, end):
+        return None
 
 
 class PowermetricsMeter:

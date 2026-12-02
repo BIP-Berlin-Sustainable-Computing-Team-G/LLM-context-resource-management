@@ -160,20 +160,11 @@ def save_plot(fig, path):
 SPREAD_FIELDS = ("n", "median", "q1", "q3", "iqr")
 
 
-def strategy_metrics(runs):
-    """Join energy and natural-quality arms at the strategy/cache/length level."""
-    groups = grouped_runs(runs)
+def quality_metrics(runs):
     metrics = []
-    for length, strategy, cache, mode in sorted(groups):
-        if mode != "energy":
+    for (length, strategy, cache, mode), quality_runs in sorted(grouped_runs(runs).items()):
+        if mode != "quality":
             continue
-        energy_runs = groups[length, strategy, cache, mode]
-        quality_runs = groups.get((length, strategy, cache, "quality"), [])
-        if not quality_runs:
-            raise ValueError(f"Missing natural-quality runs for {strategy}, cache={cache}, T={length}")
-        energy_ids = {r["metadata"]["condition"]["conversation"] for r in energy_runs}
-        if energy_ids != {r["metadata"]["condition"]["conversation"] for r in quality_runs}:
-            raise ValueError("Energy and quality run different conversation sets")
         counts = {position: [0, 0] for position in ("early", "middle", "recent")}
         per_run_accuracy = []
         for run in quality_runs:
@@ -189,9 +180,26 @@ def strategy_metrics(runs):
         graded = sum(count[1] for count in counts.values())
         metrics.append({
             "length": length, "strategy": strategy, "cache": cache,
-            "energy": spread(cumulative_energy(run)[-1] for run in energy_runs),
             "accuracy": correct / graded, "correct": correct, "graded": graded,
             "quality_runs": len(quality_runs), "accuracy_spread": spread(per_run_accuracy),
             "positions": counts,
         })
+    return metrics
+
+
+def strategy_metrics(runs):
+    """Join energy and natural-quality arms at the strategy/cache/length level."""
+    groups = grouped_runs(runs)
+    metrics = quality_metrics(runs)
+    expected = {(length, strategy, cache) for length, strategy, cache, mode in groups if mode == "energy"}
+    if {(row["length"], row["strategy"], row["cache"]) for row in metrics} != expected:
+        raise ValueError("Energy and quality must cover the same strategy, cache and length conditions")
+    for row in metrics:
+        key = row["length"], row["strategy"], row["cache"]
+        energy_runs = groups[*key, "energy"]
+        energy_ids = {run["metadata"]["condition"]["conversation"] for run in energy_runs}
+        quality_ids = {run["metadata"]["condition"]["conversation"] for run in groups[*key, "quality"]}
+        if energy_ids != quality_ids:
+            raise ValueError("Energy and quality run different conversation sets")
+        row["energy"] = spread(cumulative_energy(run)[-1] for run in energy_runs)
     return metrics

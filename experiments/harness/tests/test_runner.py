@@ -3,13 +3,32 @@ import unittest
 from experiments.harness.context_strategies import Message
 from experiments.harness.energy import CodeCarbonRun, FakeMeter
 from experiments.harness.llama_client import LlamaClient
-from experiments.harness.runner import Condition, Settings, make_schedule, replay
+from experiments.harness.runner import Condition, Settings, make_schedule, replay, validate_measurement
 from experiments.harness.server import ServerConfig
 from experiments.harness.tests.mock_llama_server import MockLlama
 from experiments.harness.workload import Conversation, Turn
 
 
 class RunnerTests(unittest.TestCase):
+    def test_missing_cache_timing_invalidates_run(self):
+        condition = Condition("full", True, 1, "energy", "demo", 1)
+        rows = [{"turn": 1, "timings": {"cache_n": None, "predicted_n": 64},
+                 "ignore_eos": True, "max_tokens": 64, "reasoning": None, "text": "answer"}]
+        self.assertIn("Missing cache_n at turn 1", validate_measurement(rows, condition))
+
+    def test_unmetered_replay_keeps_grade_without_energy(self):
+        from experiments.harness import energy
+
+        self.assertTrue(hasattr(energy, "Unmetered"))
+        client = LlamaClient("http://mock", opener=MockLlama(True))
+        conversation = Conversation("demo", "System", (Turn("alpha", "frozen", "mock reply", "early"),))
+        condition = Condition("full", True, 1, "quality", "demo", 1)
+        with_meter = replay(client, energy.Unmetered(), CodeCarbonRun("DEU", 15, dry_run=True),
+                            conversation, condition, Settings(), 42, {})
+        self.assertIs(with_meter["records"][0]["grade"], True)
+        self.assertIsNone(with_meter["records"][0]["energy_j"])
+        self.assertIsNone(with_meter["codecarbon"])
+
     def test_replay_uses_frozen_history_and_measures_summaries(self):
         mock = MockLlama(cache=True)
         client = LlamaClient("http://mock", opener=mock)
