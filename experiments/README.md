@@ -2,6 +2,8 @@
 
 The harness replays scripted conversations against one local llama-server slot.
 The protocol is in [notes/implementation.md](../notes/implementation.md).
+The [reduced RQ2/RQ4 design](rq2_strategies/reduced.md) reuses the measured data
+from the stopped collection and needs at most three additional runs.
 
 ## Set up on the Mac
 
