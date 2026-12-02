@@ -1,0 +1,33 @@
+[server]
+binary = "/opt/homebrew/bin/llama-server"
+build = 12359
+model_path = "~/Models/Qwen_Qwen3.5-4B-Q4_K_M.gguf"
+model_sha256 = "13c16f426047e2de38cd075bdade4a7bcbc8c774384876f677740cda65f8a983"
+port = 18403
+flags = ["--no-mmproj", "--ctx-size", "32768", "--no-context-shift", "--cache-ram", "0"]
+cache_on_flags = []
+cache_off_flags = ["--no-cache-prompt"]
+
+[measurement]
+max_tokens = 64
+quality_max_tokens = 256
+summary_max_tokens = 256
+summary_prompt = "Update the conversation summary using the supplied previous summary and new turns. Preserve exact names, codes, values, and their labels. Return only the updated summary."
+batch_token_budget = 512
+cooldown_seconds = 15
+idle_seconds = 10
+interval_ms = 100
+powermetrics_extra_flags = []
+codecarbon_country = "DEU"
+codecarbon_interval_seconds = 15
+codecarbon_enabled = false
+warmup_turns = 3
+
+[experiment]
+cache = [true, false]
+seed = 42
+workload_dir = "experiments/workload/conversations"
+strategies = ["full", "window", "batch", "rolling"]
+turns = [10, 20, 40]
+repetitions = {energy = 5, quality = 1}
+output_dir = "experiments/results/raw/rq2_strategies"
