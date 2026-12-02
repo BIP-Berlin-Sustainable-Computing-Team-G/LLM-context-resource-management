@@ -61,7 +61,7 @@ the operation directory printed at startup contains its diagnostic files.
 Completed JSONs stay in `experiments/results/raw/` under their invocation ID.
 For an interruption that leaves a valid prefix, rerun with `--resume ID` from
 the same clean code revision, config, model and power settings. The pipeline
-reruns the pilot. The next measured run starts with a fresh idle baseline.
+reruns the pilot. Every new measured run starts with its own idle baseline.
 The analysis requires a complete invocation.
 
 ### Collect quality independently
@@ -91,8 +91,9 @@ The primary matrix uses the four scripted conversations. External validation
 on LoCoMo remains pending, so report recall within these scripted workloads.
 
 The RQ2 collection runs one seeded randomized block per repetition.
-Each block contains the scheduled conditions and starts with an idle measurement
-after the first warm-up and cool-down. The harness discards a short warm-up on
+Each block contains the scheduled conditions. Every measured replay gets an
+idle reading during the last ten seconds of its cool-down. The harness
+discards a short warm-up on
 each server launch, erases slot 0 before every replay, and records the command,
 run order, timing fields, sampling interval, parsed power samples and raw energy. Batch summary
 counts message content tokens using the model tokenizer before measurement.
@@ -133,11 +134,14 @@ team check for differences in prompts that include live summary text.
   primary window, and its final GPU observation can fall after inference.
   Using one sampler leaves the reported quantity as CPU + GPU + ANE SoC
   energy. It covers the host during each request and excludes wall-plug energy.
-- **Variance and defaults.** The pilot uses three repetitions per cache arm,
-  a 90% minimum reused-prefix fraction, 30% tolerance on median sample spacing,
-  and a 20% ceiling on both idle-power and adjusted-energy coefficients of
-  variation. Review these provisional thresholds, batch budget, summary prompt,
-  cool-down, and energy repetition count before collecting the main runs.
+- **Cadence and variance.** The configuration requests 100 ms samples. On
+  this M5 Pro, the first powered pilot observed medians between 131.74 and
+  133.16 ms, so the calibrated pilot checks against 132 ms with 30% tolerance.
+  It records instantaneous idle CV and checks how far the first and second
+  half-window idle means differ relative to adjusted active power. The
+  pilot gates that drift and the between-run adjusted-energy CV at 20%.
+  It also checks 90% minimum prefix reuse across three repetitions per cache
+  arm. Review a failed pilot before collecting the main runs.
 
 ## Regenerate and interpret the outputs
 
@@ -213,3 +217,15 @@ Rebuild these outputs with:
 This check supports examples of model behaviour at one workload and length.
 Energy and RQ4 require a complete authenticated collection. Record the
 tested horizon, sample dispersion and protocol deviations in the report.
+
+### First powered pilot
+
+The [six pilot runs](results/raw/pilot/) and
+[check outcomes](results/operations/rq2-rq4-v236ojs7/pilot.json) record the
+first powered pilot at 80% battery and on AC on 2026-12-02. It verified a
+minimum cache reuse fraction of 0.949 from turn 2, zero reuse with cache
+off, and fixed 64-token answers. Adjusted-energy CV was 0.044 with cache and
+0.061 without. The initial cadence and idle checks rejected that pilot.
+The three block idle means were 5.094, 6.881 and 3.312 W. The procedure above
+uses a paired idle measurement and the observed cadence for the next pilot.
+Pilot runs use full history and serve as measurement validation.

@@ -55,7 +55,7 @@ conversation file → strategy (harness) → llama-server (cache on | off) → a
   parsed sampling intervals used to integrate request energy.
 - ≥ 5 repetitions per energy condition, random order, warm-up discarded, slot
   cache erased between runs (`POST /slots/0?action=erase`), idle baseline
-  subtracted.
+  subtracted from a paired idle sample captured just before each run.
 - Mac on AC power, battery full, other apps closed, same power mode, cool-down
   between runs. The measurement owner approved a stable 80% charge on AC as
   a deviation on the measurement Mac. The pipeline records the selected charge.
