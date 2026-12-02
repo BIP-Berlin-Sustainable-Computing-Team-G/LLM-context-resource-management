@@ -1,7 +1,7 @@
 from pathlib import Path
 import unittest
 
-from experiments.harness.energy import FakeMeter, integrate, parse_powermetrics
+from experiments.harness.energy import FakeMeter, idle_baseline, integrate, parse_powermetrics
 
 FIXTURE = Path(__file__).parent / "fixtures/powermetrics.plist"
 
@@ -35,6 +35,11 @@ class EnergyTests(unittest.TestCase):
 
     def test_fake_meter(self):
         self.assertEqual(FakeMeter(100).energy(10, 11), 5)
+
+    def test_idle_uses_equal_duration_halves(self):
+        baseline = idle_baseline(FakeMeter(100), 10, dry_run=True)
+        self.assertEqual(baseline["first_half_watts"], 5)
+        self.assertEqual(baseline["second_half_watts"], 5)
 
     def test_codecarbon_reads_supported_text_format(self):
         import tempfile
