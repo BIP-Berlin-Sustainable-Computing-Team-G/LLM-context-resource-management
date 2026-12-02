@@ -1,0 +1,5297 @@
+{
+  "metadata": {
+    "git_commit": "904f88a05c72a53630250591d9d66ee238b04aa4",
+    "git_dirty": false,
+    "macos_version": "27.2.1",
+    "macos_build": "26B131",
+    "architecture": "arm64",
+    "chip": "Apple M5 Pro",
+    "memory_bytes": "51539607552",
+    "power_state": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=24379491)\t80%; AC attached; not charging present: true",
+    "power_mode": "Battery Power:\n Sleep On Power Button 1\n powermode            1\n standby              1\n ttyskeepawake        1\n hibernatemode        3\n powernap             1\n hibernatefile        /var/vm/sleepimage\n displaysleep         2\n womp                 0\n networkoversleep     0\n sleep                1\n lessbright           1\n tcpkeepalive         1\n disksleep            10\nAC Power:\n Sleep On Power Button 1\n powermode            0\n standby              1\n ttyskeepawake        1\n hibernatemode        3\n powernap             1\n hibernatefile        /var/vm/sleepimage\n displaysleep         20\n womp                 1\n networkoversleep     0\n sleep                1\n tcpkeepalive         1\n disksleep            10",
+    "python": "3.14.0",
+    "packages": {
+      "Authlib": "1.9.10",
+      "Pygments": "2.21.0",
+      "RapidFuzz": "3.14.6",
+      "annotated-doc": "0.0.7",
+      "annotated-types": "0.8.0",
+      "arrow": "1.4.0",
+      "certifi": "2026.10.23",
+      "cffi": "2.1.1",
+      "charset-normalizer": "3.5.2",
+      "click": "8.5.1",
+      "codecarbon": "3.2.8",
+      "contourpy": "1.4.0",
+      "cryptography": "50.0.2",
+      "cycler": "0.12.1",
+      "fonttools": "4.68.0",
+      "idna": "3.20",
+      "joserfc": "1.8.0",
+      "kiwisolver": "1.5.1",
+      "markdown-it-py": "4.3.0",
+      "matplotlib": "3.11.2",
+      "mdurl": "0.1.2",
+      "numpy": "2.5.5",
+      "nvidia-ml-py": "13.615.71",
+      "packaging": "26.3",
+      "pandas": "3.1.1",
+      "pillow": "13.0.0",
+      "pip": "25.2",
+      "prometheus_client": "0.26.0",
+      "prompt_toolkit": "3.0.53",
+      "psutil": "7.2.2",
+      "py-cpuinfo": "9.0.0",
+      "pycountry": "26.2.16",
+      "pycparser": "3.12",
+      "pydantic": "2.14.4",
+      "pydantic_core": "2.50.5",
+      "pyparsing": "3.3.3",
+      "python-dateutil": "4.0.0",
+      "questionary": "2.1.1",
+      "requests": "2.34.2",
+      "rich": "15.0.0",
+      "shellingham": "1.5.4",
+      "typer": "0.29.2",
+      "typing-inspection": "0.4.5",
+      "typing_extensions": "4.16.0",
+      "tzdata": "2026.6",
+      "urllib3": "2.8.0",
+      "wcwidth": "0.9.4"
+    },
+    "invocation_id": "7b406851854d4102b9cf2012f938606e",
+    "config_path": "experiments/rq2_strategies/config.toml",
+    "config_sha256": "213e3ec4b6285531ef89aa3a1d5efcf0dabad1cf2ac1dd8bc8af7636696aef85",
+    "config": {
+      "server": {
+        "binary": "/opt/homebrew/bin/llama-server",
+        "build": 12359,
+        "model_path": "~/Models/Qwen_Qwen3.5-4B-Q4_K_M.gguf",
+        "model_sha256": "13c16f426047e2de38cd075bdade4a7bcbc8c774384876f677740cda65f8a983",
+        "port": 18403,
+        "flags": [
+          "--no-mmproj",
+          "--ctx-size",
+          "32768",
+          "--no-context-shift",
+          "--cache-ram",
+          "0"
+        ],
+        "cache_on_flags": [],
+        "cache_off_flags": [
+          "--no-cache-prompt"
+        ]
+      },
+      "measurement": {
+        "max_tokens": 64,
+        "quality_max_tokens": 256,
+        "summary_max_tokens": 256,
+        "summary_prompt": "Update the conversation summary using the supplied previous summary and new turns. Preserve exact names, codes, values, and their labels. Return only the updated summary.",
+        "batch_token_budget": 512,
+        "cooldown_seconds": 15,
+        "idle_seconds": 10,
+        "interval_ms": 100,
+        "powermetrics_extra_flags": [],
+        "codecarbon_country": "DEU",
+        "codecarbon_interval_seconds": 15,
+        "codecarbon_enabled": false,
+        "warmup_turns": 3
+      },
+      "experiment": {
+        "cache": [
+          true,
+          false
+        ],
+        "seed": 42,
+        "workload_dir": "experiments/workload/conversations",
+        "strategies": [
+          "full",
+          "window",
+          "batch",
+          "rolling"
+        ],
+        "turns": [
+          10,
+          20,
+          40
+        ],
+        "repetitions": {
+          "energy": 5,
+          "quality": 1
+        },
+        "output_dir": "experiments/results/raw/rq2_strategies"
+      }
+    },
+    "seed": 42,
+    "sampling_interval_ms": 100,
+    "experiment": "rq2_strategies",
+    "dry_run": false,
+    "schema_version": 1,
+    "workload_order": [
+      "code",
+      "reasoning",
+      "text",
+      "tokenization"
+    ],
+    "model_path": "/Users/janbancerewicz/Models/Qwen_Qwen3.5-4B-Q4_K_M.gguf",
+    "model_sha256": "13c16f426047e2de38cd075bdade4a7bcbc8c774384876f677740cda65f8a983",
+    "llama_version": "version: 1.0.0 (build 12359, commit b1b770d90)\nbuilt with AppleClang 21.0.0.21000401 for Darwin arm64",
+    "server_command": [
+      "/opt/homebrew/bin/llama-server",
+      "--host",
+      "127.0.0.1",
+      "-m",
+      "/Users/janbancerewicz/Models/Qwen_Qwen3.5-4B-Q4_K_M.gguf",
+      "-np",
+      "1",
+      "--offline",
+      "--slot-save-path",
+      "/Users/janbancerewicz/Documents/studia/777info/BERLIN/LLM-context-resource-management/scratch/llama-slots",
+      "--no-mmproj",
+      "--ctx-size",
+      "32768",
+      "--no-context-shift",
+      "--cache-ram",
+      "0",
+      "--port",
+      "18403",
+      "--no-cache-prompt"
+    ],
+    "server_props": {
+      "default_generation_settings": {
+        "params": {
+          "seed": 4294967295,
+          "temperature": 0.800000011920929,
+          "dynatemp_range": 0.0,
+          "dynatemp_exponent": 1.0,
+          "top_k": 40,
+          "top_p": 0.949999988079071,
+          "min_p": 0.05000000074505806,
+          "top_n_sigma": -1.0,
+          "xtc_probability": 0.0,
+          "xtc_threshold": 0.10000000149011612,
+          "typical_p": 1.0,
+          "repeat_last_n": 64,
+          "repeat_penalty": 1.0,
+          "presence_penalty": 0.0,
+          "frequency_penalty": 0.0,
+          "dry_multiplier": 0.0,
+          "dry_base": 1.75,
+          "dry_allowed_length": 2,
+          "dry_penalty_last_n": 64,
+          "mirostat": 0,
+          "mirostat_tau": 5.0,
+          "mirostat_eta": 0.10000000149011612,
+          "adaptive_target": -1.0,
+          "adaptive_decay": 0.8999999761581421,
+          "max_tokens": -1,
+          "n_predict": -1,
+          "n_keep": 0,
+          "n_discard": 0,
+          "ignore_eos": false,
+          "stream": false,
+          "n_probs": 0,
+          "min_keep": 0,
+          "chat_format": "Content-only",
+          "reasoning_format": "none",
+          "reasoning_in_content": false,
+          "generation_prompt": "",
+          "samplers": [
+            "penalties",
+            "dry",
+            "top_n_sigma",
+            "top_k",
+            "typ_p",
+            "top_p",
+            "min_p",
+            "xtc",
+            "temperature"
+          ],
+          "speculative.types": "none",
+          "timings_per_token": false,
+          "post_sampling_probs": false,
+          "backend_sampling": false,
+          "lora": []
+        },
+        "n_ctx": 32768
+      },
+      "total_slots": 1,
+      "model_alias": "/Users/janbancerewicz/Models/Qwen_Qwen3.5-4B-Q4_K_M.gguf",
+      "model_ftype": "Q4_K - Medium",
+      "model_path": "/Users/janbancerewicz/Models/Qwen_Qwen3.5-4B-Q4_K_M.gguf",
+      "modalities": {
+        "vision": false,
+        "video": false,
+        "audio": false
+      },
+      "media_marker": "<__media_p7NJeoJngwRKJt1XhEcCNn9IQqDkJp6R__>",
+      "endpoint_slots": true,
+      "endpoint_props": false,
+      "endpoint_metrics": false,
+      "ui": true,
+      "ui_settings": {},
+      "chat_template": "{%- set image_count = namespace(value=0) %}\n{%- set video_count = namespace(value=0) %}\n{%- macro render_content(content, do_vision_count, is_system_content=false) %}\n    {%- if content is string %}\n        {{- content }}\n    {%- elif content is iterable and content is not mapping %}\n        {%- for item in content %}\n            {%- if 'image' in item or 'image_url' in item or item.type == 'image' %}\n                {%- if is_system_content %}\n                    {{- raise_exception('System message cannot contain images.') }}\n                {%- endif %}\n                {%- if do_vision_count %}\n                    {%- set image_count.value = image_count.value + 1 %}\n                {%- endif %}\n                {%- if add_vision_id %}\n                    {{- 'Picture ' ~ image_count.value ~ ': ' }}\n                {%- endif %}\n                {{- '<|vision_start|><|image_pad|><|vision_end|>' }}\n            {%- elif 'video' in item or item.type == 'video' %}\n                {%- if is_system_content %}\n                    {{- raise_exception('System message cannot contain videos.') }}\n                {%- endif %}\n                {%- if do_vision_count %}\n                    {%- set video_count.value = video_count.value + 1 %}\n                {%- endif %}\n                {%- if add_vision_id %}\n                    {{- 'Video ' ~ video_count.value ~ ': ' }}\n                {%- endif %}\n                {{- '<|vision_start|><|video_pad|><|vision_end|>' }}\n            {%- elif 'text' in item %}\n                {{- item.text }}\n            {%- else %}\n                {{- raise_exception('Unexpected item type in content.') }}\n            {%- endif %}\n        {%- endfor %}\n    {%- elif content is none or content is undefined %}\n        {{- '' }}\n    {%- else %}\n        {{- raise_exception('Unexpected content type.') }}\n    {%- endif %}\n{%- endmacro %}\n{%- if not messages %}\n    {{- raise_exception('No messages provided.') }}\n{%- endif %}\n{%- if tools and tools is iterable and tools is not mapping %}\n    {{- '<|im_start|>system\\n' }}\n    {{- \"# Tools\\n\\nYou have access to the following functions:\\n\\n<tools>\" }}\n    {%- for tool in tools %}\n        {{- \"\\n\" }}\n        {{- tool | tojson }}\n    {%- endfor %}\n    {{- \"\\n</tools>\" }}\n    {{- '\\n\\nIf you choose to call a function ONLY reply in the following format with NO suffix:\\n\\n<tool_call>\\n<function=example_function_name>\\n<parameter=example_parameter_1>\\nvalue_1\\n</parameter>\\n<parameter=example_parameter_2>\\nThis is the value for the second parameter\\nthat can span\\nmultiple lines\\n</parameter>\\n</function>\\n</tool_call>\\n\\n<IMPORTANT>\\nReminder:\\n- Function calls MUST follow the specified format: an inner <function=...></function> block must be nested within <tool_call></tool_call> XML tags\\n- Required parameters MUST be specified\\n- You may provide optional reasoning for your function call in natural language BEFORE the function call, but NOT after\\n- If there is no function call available, answer the question like normal with your current knowledge and do not tell the user about function calls\\n</IMPORTANT>' }}\n    {%- if messages[0].role == 'system' %}\n        {%- set content = render_content(messages[0].content, false, true)|trim %}\n        {%- if content %}\n            {{- '\\n\\n' + content }}\n        {%- endif %}\n    {%- endif %}\n    {{- '<|im_end|>\\n' }}\n{%- else %}\n    {%- if messages[0].role == 'system' %}\n        {%- set content = render_content(messages[0].content, false, true)|trim %}\n        {{- '<|im_start|>system\\n' + content + '<|im_end|>\\n' }}\n    {%- endif %}\n{%- endif %}\n{%- set ns = namespace(multi_step_tool=true, last_query_index=messages|length - 1) %}\n{%- for message in messages[::-1] %}\n    {%- set index = (messages|length - 1) - loop.index0 %}\n    {%- if ns.multi_step_tool and message.role == \"user\" %}\n        {%- set content = render_content(message.content, false)|trim %}\n        {%- if not(content.startswith('<tool_response>') and content.endswith('</tool_response>')) %}\n            {%- set ns.multi_step_tool = false %}\n            {%- set ns.last_query_index = index %}\n        {%- endif %}\n    {%- endif %}\n{%- endfor %}\n{%- if ns.multi_step_tool %}\n    {{- raise_exception('No user query found in messages.') }}\n{%- endif %}\n{%- for message in messages %}\n    {%- set content = render_content(message.content, true)|trim %}\n    {%- if message.role == \"system\" %}\n        {%- if not loop.first %}\n            {{- raise_exception('System message must be at the beginning.') }}\n        {%- endif %}\n    {%- elif message.role == \"user\" %}\n        {{- '<|im_start|>' + message.role + '\\n' + content + '<|im_end|>' + '\\n' }}\n    {%- elif message.role == \"assistant\" %}\n        {%- set reasoning_content = '' %}\n        {%- if message.reasoning_content is string %}\n            {%- set reasoning_content = message.reasoning_content %}\n        {%- else %}\n            {%- if '</think>' in content %}\n                {%- set reasoning_content = content.split('</think>')[0].rstrip('\\n').split('<think>')[-1].lstrip('\\n') %}\n                {%- set content = content.split('</think>')[-1].lstrip('\\n') %}\n            {%- endif %}\n        {%- endif %}\n        {%- set reasoning_content = reasoning_content|trim %}\n        {%- if loop.index0 > ns.last_query_index %}\n            {{- '<|im_start|>' + message.role + '\\n<think>\\n' + reasoning_content + '\\n</think>\\n\\n' + content }}\n        {%- else %}\n            {{- '<|im_start|>' + message.role + '\\n' + content }}\n        {%- endif %}\n        {%- if message.tool_calls and message.tool_calls is iterable and message.tool_calls is not mapping %}\n            {%- for tool_call in message.tool_calls %}\n                {%- if tool_call.function is defined %}\n                    {%- set tool_call = tool_call.function %}\n                {%- endif %}\n                {%- if loop.first %}\n                    {%- if content|trim %}\n                        {{- '\\n\\n<tool_call>\\n<function=' + tool_call.name + '>\\n' }}\n                    {%- else %}\n                        {{- '<tool_call>\\n<function=' + tool_call.name + '>\\n' }}\n                    {%- endif %}\n                {%- else %}\n                    {{- '\\n<tool_call>\\n<function=' + tool_call.name + '>\\n' }}\n                {%- endif %}\n                {%- if tool_call.arguments is defined %}\n                    {%- for args_name, args_value in tool_call.arguments|items %}\n                        {{- '<parameter=' + args_name + '>\\n' }}\n                        {%- set args_value = args_value | tojson | safe if args_value is mapping or (args_value is sequence and args_value is not string) else args_value | string %}\n                        {{- args_value }}\n                        {{- '\\n</parameter>\\n' }}\n                    {%- endfor %}\n                {%- endif %}\n                {{- '</function>\\n</tool_call>' }}\n            {%- endfor %}\n        {%- endif %}\n        {{- '<|im_end|>\\n' }}\n    {%- elif message.role == \"tool\" %}\n        {%- if loop.previtem and loop.previtem.role != \"tool\" %}\n            {{- '<|im_start|>user' }}\n        {%- endif %}\n        {{- '\\n<tool_response>\\n' }}\n        {{- content }}\n        {{- '\\n</tool_response>' }}\n        {%- if not loop.last and loop.nextitem.role != \"tool\" %}\n            {{- '<|im_end|>\\n' }}\n        {%- elif loop.last %}\n            {{- '<|im_end|>\\n' }}\n        {%- endif %}\n    {%- else %}\n        {{- raise_exception('Unexpected message role.') }}\n    {%- endif %}\n{%- endfor %}\n{%- if add_generation_prompt %}\n    {{- '<|im_start|>assistant\\n' }}\n    {%- if enable_thinking is defined and enable_thinking is false %}\n        {{- '<think>\\n\\n</think>\\n\\n' }}\n    {%- else %}\n        {{- '<think>\\n' }}\n    {%- endif %}\n{%- endif %}",
+      "chat_template_caps": {
+        "supports_object_arguments": true,
+        "supports_parallel_tool_calls": true,
+        "supports_preserve_reasoning": false,
+        "supports_reasoning_effort": false,
+        "supports_string_content": true,
+        "supports_system_role": true,
+        "supports_tool_calls": true,
+        "supports_tools": true,
+        "supports_typed_content": true,
+        "reasoning_effort_levels": []
+      },
+      "bos_token": ",",
+      "eos_token": "<|im_end|>",
+      "build_info": "b12359-b1b770d90",
+      "is_sleeping": false,
+      "cors_proxy_enabled": false
+    },
+    "cache_enabled": false,
+    "condition": {
+      "strategy": "window",
+      "cache": false,
+      "turns": 40,
+      "mode": "energy",
+      "conversation": "text",
+      "repetition": 1
+    },
+    "workload_sha256": "19826adb8617552e4b902eaa6d2df06c622ea3e5fe8ccee0cded76add48c32d8",
+    "block": 1,
+    "condition_index": 49,
+    "condition_order": [
+      {
+        "strategy": "rolling",
+        "cache": false,
+        "turns": 10,
+        "mode": "energy",
+        "conversation": "code",
+        "repetition": 1
+      },
+      {
+        "strategy": "full",
+        "cache": false,
+        "turns": 40,
+        "mode": "energy",
+        "conversation": "text",
+        "repetition": 1
+      },
+      {
+        "strategy": "full",
+        "cache": true,
+        "turns": 10,
+        "mode": "energy",
+        "conversation": "text",
+        "repetition": 1
+      },
+      {
+        "strategy": "rolling",
+        "cache": true,
+        "turns": 20,
+        "mode": "energy",
+        "conversation": "code",
+        "repetition": 1
+      },
+      {
+        "strategy": "rolling",
+        "cache": true,
+        "turns": 40,
+        "mode": "quality",
+        "conversation": "tokenization",
+        "repetition": 1
+      },
+      {
+        "strategy": "full",
+        "cache": true,
+        "turns": 20,
+        "mode": "quality",
+        "conversation": "code",
+        "repetition": 1
+      },
+      {
+        "strategy": "window",
+        "cache": false,
+        "turns": 10,
+        "mode": "quality",
+        "conversation": "text",
+        "repetition": 1
+      },
+      {
+        "strategy": "full",
+        "cache": true,
+        "turns": 20,
+        "mode": "quality",
+        "conversation": "reasoning",
+        "repetition": 1
+      },
+      {
+        "strategy": "batch",
+        "cache": false,
+        "turns": 10,
+        "mode": "energy",
+        "conversation": "code",
+        "repetition": 1
+      },
+      {
+        "strategy": "window",
+        "cache": true,
+        "turns": 40,
+        "mode": "quality",
+        "conversation": "reasoning",
+        "repetition": 1
+      },
+      {
+        "strategy": "full",
+        "cache": true,
+        "turns": 10,
+        "mode": "energy",
+        "conversation": "tokenization",
+        "repetition": 1
+      },
+      {
+        "strategy": "rolling",
+        "cache": false,
+        "turns": 20,
+        "mode": "quality",
+        "conversation": "reasoning",
+        "repetition": 1
+      },
+      {
+        "strategy": "full",
+        "cache": false,
+        "turns": 10,
+        "mode": "quality",
+        "conversation": "text",
+        "repetition": 1
+      },
+      {
+        "strategy": "rolling",
+        "cache": true,
+        "turns": 40,
+        "mode": "energy",
+        "conversation": "reasoning",
+        "repetition": 1
+      },
+      {
+        "strategy": "rolling",
+        "cache": true,
+        "turns": 40,
+        "mode": "quality",
+        "conversation": "reasoning",
+        "repetition": 1
+      },
+      {
+        "strategy": "full",
+        "cache": true,
+        "turns": 20,
+        "mode": "quality",
+        "conversation": "tokenization",
+        "repetition": 1
+      },
+      {
+        "strategy": "rolling",
+        "cache": true,
+        "turns": 20,
+        "mode": "energy",
+        "conversation": "tokenization",
+        "repetition": 1
+      },
+      {
+        "strategy": "full",
+        "cache": false,
+        "turns": 20,
+        "mode": "quality",
+        "conversation": "code",
+        "repetition": 1
+      },
+      {
+        "strategy": "batch",
+        "cache": false,
+        "turns": 20,
+        "mode": "energy",
+        "conversation": "tokenization",
+        "repetition": 1
+      },
+      {
+        "strategy": "full",
+        "cache": false,
+        "turns": 40,
+        "mode": "quality",
+        "conversation": "code",
+        "repetition": 1
+      },
+      {
+        "strategy": "full",
+        "cache": true,
+        "turns": 10,
+        "mode": "quality",
+        "conversation": "reasoning",
+        "repetition": 1
+      },
+      {
+        "strategy": "window",
+        "cache": true,
+        "turns": 10,
+        "mode": "quality",
+        "conversation": "reasoning",
+        "repetition": 1
+      },
+      {
+        "strategy": "batch",
+        "cache": true,
+        "turns": 10,
+        "mode": "quality",
+        "conversation": "reasoning",
+        "repetition": 1
+      },
+      {
+        "strategy": "window",
+        "cache": false,
+        "turns": 10,
+        "mode": "quality",
+        "conversation": "tokenization",
+        "repetition": 1
+      },
+      {
+        "strategy": "window",
+        "cache": true,
+        "turns": 40,
+        "mode": "energy",
+        "conversation": "code",
+        "repetition": 1
+      },
+      {
+        "strategy": "window",
+        "cache": false,
+        "turns": 10,
+        "mode": "energy",
+        "conversation": "reasoning",
+        "repetition": 1
+      },
+      {
+        "strategy": "full",
+        "cache": false,
+        "turns": 20,
+        "mode": "quality",
+        "conversation": "reasoning",
+        "repetition": 1
+      },
+      {
+        "strategy": "batch",
+        "cache": false,
+        "turns": 10,
+        "mode": "energy",
+        "conversation": "tokenization",
+        "repetition": 1
+      },
+      {
+        "strategy": "batch",
+        "cache": false,
+        "turns": 20,
+        "mode": "energy",
+        "conversation": "code",
+        "repetition": 1
+      },
+      {
+        "strategy": "batch",
+        "cache": true,
+        "turns": 40,
+        "mode": "energy",
+        "conversation": "tokenization",
+        "repetition": 1
+      },
+      {
+        "strategy": "rolling",
+        "cache": true,
+        "turns": 20,
+        "mode": "quality",
+        "conversation": "code",
+        "repetition": 1
+      },
+      {
+        "strategy": "window",
+        "cache": true,
+        "turns": 40,
+        "mode": "energy",
+        "conversation": "text",
+        "repetition": 1
+      },
+      {
+        "strategy": "batch",
+        "cache": false,
+        "turns": 10,
+        "mode": "quality",
+        "conversation": "code",
+        "repetition": 1
+      },
+      {
+        "strategy": "rolling",
+        "cache": true,
+        "turns": 10,
+        "mode": "energy",
+        "conversation": "tokenization",
+        "repetition": 1
+      },
+      {
+        "strategy": "full",
+        "cache": false,
+        "turns": 20,
+        "mode": "energy",
+        "conversation": "code",
+        "repetition": 1
+      },
+      {
+        "strategy": "window",
+        "cache": true,
+        "turns": 10,
+        "mode": "quality",
+        "conversation": "code",
+        "repetition": 1
+      },
+      {
+        "strategy": "rolling",
+        "cache": false,
+        "turns": 40,
+        "mode": "energy",
+        "conversation": "tokenization",
+        "repetition": 1
+      },
+      {
+        "strategy": "batch",
+        "cache": false,
+        "turns": 40,
+        "mode": "quality",
+        "conversation": "code",
+        "repetition": 1
+      },
+      {
+        "strategy": "full",
+        "cache": true,
+        "turns": 20,
+        "mode": "energy",
+        "conversation": "text",
+        "repetition": 1
+      },
+      {
+        "strategy": "window",
+        "cache": true,
+        "turns": 20,
+        "mode": "quality",
+        "conversation": "code",
+        "repetition": 1
+      },
+      {
+        "strategy": "window",
+        "cache": false,
+        "turns": 20,
+        "mode": "quality",
+        "conversation": "code",
+        "repetition": 1
+      },
+      {
+        "strategy": "batch",
+        "cache": false,
+        "turns": 10,
+        "mode": "quality",
+        "conversation": "reasoning",
+        "repetition": 1
+      },
+      {
+        "strategy": "batch",
+        "cache": true,
+        "turns": 40,
+        "mode": "energy",
+        "conversation": "reasoning",
+        "repetition": 1
+      },
+      {
+        "strategy": "batch",
+        "cache": true,
+        "turns": 10,
+        "mode": "quality",
+        "conversation": "code",
+        "repetition": 1
+      },
+      {
+        "strategy": "rolling",
+        "cache": false,
+        "turns": 40,
+        "mode": "quality",
+        "conversation": "code",
+        "repetition": 1
+      },
+      {
+        "strategy": "batch",
+        "cache": true,
+        "turns": 20,
+        "mode": "quality",
+        "conversation": "tokenization",
+        "repetition": 1
+      },
+      {
+        "strategy": "batch",
+        "cache": false,
+        "turns": 40,
+        "mode": "energy",
+        "conversation": "text",
+        "repetition": 1
+      },
+      {
+        "strategy": "batch",
+        "cache": true,
+        "turns": 10,
+        "mode": "energy",
+        "conversation": "tokenization",
+        "repetition": 1
+      },
+      {
+        "strategy": "window",
+        "cache": false,
+        "turns": 40,
+        "mode": "energy",
+        "conversation": "text",
+        "repetition": 1
+      },
+      {
+        "strategy": "window",
+        "cache": true,
+        "turns": 20,
+        "mode": "quality",
+        "conversation": "reasoning",
+        "repetition": 1
+      },
+      {
+        "strategy": "full",
+        "cache": true,
+        "turns": 10,
+        "mode": "energy",
+        "conversation": "code",
+        "repetition": 1
+      },
+      {
+        "strategy": "rolling",
+        "cache": false,
+        "turns": 40,
+        "mode": "energy",
+        "conversation": "reasoning",
+        "repetition": 1
+      },
+      {
+        "strategy": "full",
+        "cache": true,
+        "turns": 40,
+        "mode": "energy",
+        "conversation": "code",
+        "repetition": 1
+      },
+      {
+        "strategy": "window",
+        "cache": false,
+        "turns": 10,
+        "mode": "quality",
+        "conversation": "code",
+        "repetition": 1
+      },
+      {
+        "strategy": "batch",
+        "cache": false,
+        "turns": 20,
+        "mode": "energy",
+        "conversation": "text",
+        "repetition": 1
+      },
+      {
+        "strategy": "rolling",
+        "cache": true,
+        "turns": 20,
+        "mode": "quality",
+        "conversation": "tokenization",
+        "repetition": 1
+      },
+      {
+        "strategy": "rolling",
+        "cache": false,
+        "turns": 40,
+        "mode": "energy",
+        "conversation": "text",
+        "repetition": 1
+      },
+      {
+        "strategy": "rolling",
+        "cache": false,
+        "turns": 40,
+        "mode": "quality",
+        "conversation": "tokenization",
+        "repetition": 1
+      },
+      {
+        "strategy": "batch",
+        "cache": false,
+        "turns": 40,
+        "mode": "quality",
+        "conversation": "text",
+        "repetition": 1
+      },
+      {
+        "strategy": "full",
+        "cache": false,
+        "turns": 20,
+        "mode": "quality",
+        "conversation": "text",
+        "repetition": 1
+      },
+      {
+        "strategy": "batch",
+        "cache": true,
+        "turns": 20,
+        "mode": "energy",
+        "conversation": "code",
+        "repetition": 1
+      },
+      {
+        "strategy": "full",
+        "cache": false,
+        "turns": 40,
+        "mode": "energy",
+        "conversation": "tokenization",
+        "repetition": 1
+      },
+      {
+        "strategy": "batch",
+        "cache": false,
+        "turns": 10,
+        "mode": "energy",
+        "conversation": "text",
+        "repetition": 1
+      },
+      {
+        "strategy": "batch",
+        "cache": true,
+        "turns": 20,
+        "mode": "quality",
+        "conversation": "reasoning",
+        "repetition": 1
+      },
+      {
+        "strategy": "full",
+        "cache": true,
+        "turns": 40,
+        "mode": "energy",
+        "conversation": "tokenization",
+        "repetition": 1
+      },
+      {
+        "strategy": "full",
+        "cache": true,
+        "turns": 20,
+        "mode": "quality",
+        "conversation": "text",
+        "repetition": 1
+      },
+      {
+        "strategy": "rolling",
+        "cache": false,
+        "turns": 10,
+        "mode": "energy",
+        "conversation": "tokenization",
+        "repetition": 1
+      },
+      {
+        "strategy": "batch",
+        "cache": false,
+        "turns": 40,
+        "mode": "energy",
+        "conversation": "code",
+        "repetition": 1
+      },
+      {
+        "strategy": "rolling",
+        "cache": false,
+        "turns": 10,
+        "mode": "quality",
+        "conversation": "code",
+        "repetition": 1
+      },
+      {
+        "strategy": "window",
+        "cache": true,
+        "turns": 40,
+        "mode": "energy",
+        "conversation": "reasoning",
+        "repetition": 1
+      },
+      {
+        "strategy": "window",
+        "cache": false,
+        "turns": 20,
+        "mode": "energy",
+        "conversation": "code",
+        "repetition": 1
+      },
+      {
+        "strategy": "batch",
+        "cache": true,
+        "turns": 10,
+        "mode": "quality",
+        "conversation": "text",
+        "repetition": 1
+      },
+      {
+        "strategy": "full",
+        "cache": false,
+        "turns": 40,
+        "mode": "quality",
+        "conversation": "text",
+        "repetition": 1
+      },
+      {
+        "strategy": "window",
+        "cache": false,
+        "turns": 40,
+        "mode": "quality",
+        "conversation": "text",
+        "repetition": 1
+      },
+      {
+        "strategy": "window",
+        "cache": true,
+        "turns": 10,
+        "mode": "quality",
+        "conversation": "text",
+        "repetition": 1
+      },
+      {
+        "strategy": "batch",
+        "cache": false,
+        "turns": 20,
+        "mode": "quality",
+        "conversation": "text",
+        "repetition": 1
+      },
+      {
+        "strategy": "batch",
+        "cache": true,
+        "turns": 20,
+        "mode": "energy",
+        "conversation": "reasoning",
+        "repetition": 1
+      },
+      {
+        "strategy": "batch",
+        "cache": true,
+        "turns": 40,
+        "mode": "energy",
+        "conversation": "code",
+        "repetition": 1
+      },
+      {
+        "strategy": "batch",
+        "cache": true,
+        "turns": 10,
+        "mode": "quality",
+        "conversation": "tokenization",
+        "repetition": 1
+      },
+      {
+        "strategy": "batch",
+        "cache": true,
+        "turns": 20,
+        "mode": "quality",
+        "conversation": "text",
+        "repetition": 1
+      },
+      {
+        "strategy": "rolling",
+        "cache": true,
+        "turns": 10,
+        "mode": "energy",
+        "conversation": "code",
+        "repetition": 1
+      },
+      {
+        "strategy": "full",
+        "cache": false,
+        "turns": 20,
+        "mode": "energy",
+        "conversation": "reasoning",
+        "repetition": 1
+      },
+      {
+        "strategy": "full",
+        "cache": true,
+        "turns": 40,
+        "mode": "energy",
+        "conversation": "text",
+        "repetition": 1
+      },
+      {
+        "strategy": "batch",
+        "cache": false,
+        "turns": 20,
+        "mode": "quality",
+        "conversation": "tokenization",
+        "repetition": 1
+      },
+      {
+        "strategy": "rolling",
+        "cache": true,
+        "turns": 10,
+        "mode": "energy",
+        "conversation": "reasoning",
+        "repetition": 1
+      },
+      {
+        "strategy": "rolling",
+        "cache": false,
+        "turns": 10,
+        "mode": "energy",
+        "conversation": "reasoning",
+        "repetition": 1
+      },
+      {
+        "strategy": "window",
+        "cache": true,
+        "turns": 20,
+        "mode": "quality",
+        "conversation": "tokenization",
+        "repetition": 1
+      },
+      {
+        "strategy": "window",
+        "cache": false,
+        "turns": 20,
+        "mode": "energy",
+        "conversation": "tokenization",
+        "repetition": 1
+      },
+      {
+        "strategy": "rolling",
+        "cache": true,
+        "turns": 10,
+        "mode": "quality",
+        "conversation": "reasoning",
+        "repetition": 1
+      },
+      {
+        "strategy": "window",
+        "cache": false,
+        "turns": 40,
+        "mode": "quality",
+        "conversation": "tokenization",
+        "repetition": 1
+      },
+      {
+        "strategy": "window",
+        "cache": false,
+        "turns": 10,
+        "mode": "energy",
+        "conversation": "code",
+        "repetition": 1
+      },
+      {
+        "strategy": "full",
+        "cache": false,
+        "turns": 10,
+        "mode": "energy",
+        "conversation": "tokenization",
+        "repetition": 1
+      },
+      {
+        "strategy": "rolling",
+        "cache": false,
+        "turns": 20,
+        "mode": "energy",
+        "conversation": "text",
+        "repetition": 1
+      },
+      {
+        "strategy": "batch",
+        "cache": true,
+        "turns": 20,
+        "mode": "energy",
+        "conversation": "text",
+        "repetition": 1
+      },
+      {
+        "strategy": "window",
+        "cache": true,
+        "turns": 10,
+        "mode": "energy",
+        "conversation": "tokenization",
+        "repetition": 1
+      },
+      {
+        "strategy": "rolling",
+        "cache": true,
+        "turns": 40,
+        "mode": "energy",
+        "conversation": "code",
+        "repetition": 1
+      },
+      {
+        "strategy": "full",
+        "cache": true,
+        "turns": 10,
+        "mode": "quality",
+        "conversation": "code",
+        "repetition": 1
+      },
+      {
+        "strategy": "full",
+        "cache": false,
+        "turns": 10,
+        "mode": "quality",
+        "conversation": "reasoning",
+        "repetition": 1
+      },
+      {
+        "strategy": "rolling",
+        "cache": false,
+        "turns": 20,
+        "mode": "energy",
+        "conversation": "reasoning",
+        "repetition": 1
+      },
+      {
+        "strategy": "batch",
+        "cache": true,
+        "turns": 10,
+        "mode": "energy",
+        "conversation": "text",
+        "repetition": 1
+      },
+      {
+        "strategy": "full",
+        "cache": false,
+        "turns": 40,
+        "mode": "energy",
+        "conversation": "reasoning",
+        "repetition": 1
+      },
+      {
+        "strategy": "batch",
+        "cache": true,
+        "turns": 40,
+        "mode": "quality",
+        "conversation": "text",
+        "repetition": 1
+      },
+      {
+        "strategy": "rolling",
+        "cache": false,
+        "turns": 40,
+        "mode": "quality",
+        "conversation": "text",
+        "repetition": 1
+      },
+      {
+        "strategy": "rolling",
+        "cache": false,
+        "turns": 20,
+        "mode": "quality",
+        "conversation": "tokenization",
+        "repetition": 1
+      },
+      {
+        "strategy": "rolling",
+        "cache": true,
+        "turns": 10,
+        "mode": "quality",
+        "conversation": "code",
+        "repetition": 1
+      },
+      {
+        "strategy": "rolling",
+        "cache": true,
+        "turns": 40,
+        "mode": "quality",
+        "conversation": "code",
+        "repetition": 1
+      },
+      {
+        "strategy": "batch",
+        "cache": false,
+        "turns": 10,
+        "mode": "energy",
+        "conversation": "reasoning",
+        "repetition": 1
+      },
+      {
+        "strategy": "window",
+        "cache": true,
+        "turns": 10,
+        "mode": "energy",
+        "conversation": "code",
+        "repetition": 1
+      },
+      {
+        "strategy": "batch",
+        "cache": false,
+        "turns": 20,
+        "mode": "quality",
+        "conversation": "code",
+        "repetition": 1
+      },
+      {
+        "strategy": "batch",
+        "cache": false,
+        "turns": 10,
+        "mode": "quality",
+        "conversation": "text",
+        "repetition": 1
+      },
+      {
+        "strategy": "rolling",
+        "cache": false,
+        "turns": 10,
+        "mode": "energy",
+        "conversation": "text",
+        "repetition": 1
+      },
+      {
+        "strategy": "batch",
+        "cache": false,
+        "turns": 10,
+        "mode": "quality",
+        "conversation": "tokenization",
+        "repetition": 1
+      },
+      {
+        "strategy": "window",
+        "cache": true,
+        "turns": 40,
+        "mode": "quality",
+        "conversation": "code",
+        "repetition": 1
+      },
+      {
+        "strategy": "full",
+        "cache": true,
+        "turns": 40,
+        "mode": "quality",
+        "conversation": "reasoning",
+        "repetition": 1
+      },
+      {
+        "strategy": "window",
+        "cache": false,
+        "turns": 20,
+        "mode": "energy",
+        "conversation": "reasoning",
+        "repetition": 1
+      },
+      {
+        "strategy": "window",
+        "cache": false,
+        "turns": 10,
+        "mode": "quality",
+        "conversation": "reasoning",
+        "repetition": 1
+      },
+      {
+        "strategy": "full",
+        "cache": true,
+        "turns": 20,
+        "mode": "energy",
+        "conversation": "reasoning",
+        "repetition": 1
+      },
+      {
+        "strategy": "window",
+        "cache": false,
+        "turns": 20,
+        "mode": "energy",
+        "conversation": "text",
+        "repetition": 1
+      },
+      {
+        "strategy": "rolling",
+        "cache": true,
+        "turns": 20,
+        "mode": "quality",
+        "conversation": "text",
+        "repetition": 1
+      },
+      {
+        "strategy": "batch",
+        "cache": true,
+        "turns": 40,
+        "mode": "quality",
+        "conversation": "tokenization",
+        "repetition": 1
+      },
+      {
+        "strategy": "window",
+        "cache": false,
+        "turns": 40,
+        "mode": "energy",
+        "conversation": "reasoning",
+        "repetition": 1
+      },
+      {
+        "strategy": "full",
+        "cache": false,
+        "turns": 20,
+        "mode": "energy",
+        "conversation": "text",
+        "repetition": 1
+      },
+      {
+        "strategy": "window",
+        "cache": false,
+        "turns": 20,
+        "mode": "quality",
+        "conversation": "reasoning",
+        "repetition": 1
+      },
+      {
+        "strategy": "rolling",
+        "cache": true,
+        "turns": 20,
+        "mode": "energy",
+        "conversation": "reasoning",
+        "repetition": 1
+      },
+      {
+        "strategy": "full",
+        "cache": false,
+        "turns": 40,
+        "mode": "quality",
+        "conversation": "reasoning",
+        "repetition": 1
+      },
+      {
+        "strategy": "full",
+        "cache": false,
+        "turns": 40,
+        "mode": "quality",
+        "conversation": "tokenization",
+        "repetition": 1
+      },
+      {
+        "strategy": "batch",
+        "cache": false,
+        "turns": 20,
+        "mode": "quality",
+        "conversation": "reasoning",
+        "repetition": 1
+      },
+      {
+        "strategy": "window",
+        "cache": false,
+        "turns": 40,
+        "mode": "quality",
+        "conversation": "reasoning",
+        "repetition": 1
+      },
+      {
+        "strategy": "batch",
+        "cache": true,
+        "turns": 40,
+        "mode": "quality",
+        "conversation": "code",
+        "repetition": 1
+      },
+      {
+        "strategy": "rolling",
+        "cache": true,
+        "turns": 20,
+        "mode": "quality",
+        "conversation": "reasoning",
+        "repetition": 1
+      },
+      {
+        "strategy": "rolling",
+        "cache": false,
+        "turns": 20,
+        "mode": "quality",
+        "conversation": "code",
+        "repetition": 1
+      },
+      {
+        "strategy": "full",
+        "cache": false,
+        "turns": 10,
+        "mode": "energy",
+        "conversation": "reasoning",
+        "repetition": 1
+      },
+      {
+        "strategy": "rolling",
+        "cache": false,
+        "turns": 10,
+        "mode": "quality",
+        "conversation": "text",
+        "repetition": 1
+      },
+      {
+        "strategy": "batch",
+        "cache": false,
+        "turns": 40,
+        "mode": "quality",
+        "conversation": "reasoning",
+        "repetition": 1
+      },
+      {
+        "strategy": "window",
+        "cache": false,
+        "turns": 10,
+        "mode": "energy",
+        "conversation": "text",
+        "repetition": 1
+      },
+      {
+        "strategy": "window",
+        "cache": true,
+        "turns": 20,
+        "mode": "energy",
+        "conversation": "text",
+        "repetition": 1
+      },
+      {
+        "strategy": "rolling",
+        "cache": true,
+        "turns": 10,
+        "mode": "energy",
+        "conversation": "text",
+        "repetition": 1
+      },
+      {
+        "strategy": "full",
+        "cache": true,
+        "turns": 40,
+        "mode": "energy",
+        "conversation": "reasoning",
+        "repetition": 1
+      },
+      {
+        "strategy": "window",
+        "cache": true,
+        "turns": 10,
+        "mode": "energy",
+        "conversation": "reasoning",
+        "repetition": 1
+      },
+      {
+        "strategy": "window",
+        "cache": false,
+        "turns": 40,
+        "mode": "quality",
+        "conversation": "code",
+        "repetition": 1
+      },
+      {
+        "strategy": "window",
+        "cache": false,
+        "turns": 10,
+        "mode": "energy",
+        "conversation": "tokenization",
+        "repetition": 1
+      },
+      {
+        "strategy": "full",
+        "cache": true,
+        "turns": 40,
+        "mode": "quality",
+        "conversation": "code",
+        "repetition": 1
+      },
+      {
+        "strategy": "batch",
+        "cache": true,
+        "turns": 10,
+        "mode": "energy",
+        "conversation": "code",
+        "repetition": 1
+      },
+      {
+        "strategy": "full",
+        "cache": false,
+        "turns": 10,
+        "mode": "quality",
+        "conversation": "tokenization",
+        "repetition": 1
+      },
+      {
+        "strategy": "batch",
+        "cache": false,
+        "turns": 40,
+        "mode": "energy",
+        "conversation": "reasoning",
+        "repetition": 1
+      },
+      {
+        "strategy": "batch",
+        "cache": true,
+        "turns": 40,
+        "mode": "quality",
+        "conversation": "reasoning",
+        "repetition": 1
+      },
+      {
+        "strategy": "full",
+        "cache": true,
+        "turns": 20,
+        "mode": "energy",
+        "conversation": "tokenization",
+        "repetition": 1
+      },
+      {
+        "strategy": "window",
+        "cache": true,
+        "turns": 40,
+        "mode": "energy",
+        "conversation": "tokenization",
+        "repetition": 1
+      },
+      {
+        "strategy": "window",
+        "cache": false,
+        "turns": 40,
+        "mode": "energy",
+        "conversation": "code",
+        "repetition": 1
+      },
+      {
+        "strategy": "window",
+        "cache": false,
+        "turns": 40,
+        "mode": "energy",
+        "conversation": "tokenization",
+        "repetition": 1
+      },
+      {
+        "strategy": "full",
+        "cache": false,
+        "turns": 10,
+        "mode": "energy",
+        "conversation": "code",
+        "repetition": 1
+      },
+      {
+        "strategy": "batch",
+        "cache": true,
+        "turns": 10,
+        "mode": "energy",
+        "conversation": "reasoning",
+        "repetition": 1
+      },
+      {
+        "strategy": "rolling",
+        "cache": false,
+        "turns": 20,
+        "mode": "energy",
+        "conversation": "code",
+        "repetition": 1
+      },
+      {
+        "strategy": "rolling",
+        "cache": false,
+        "turns": 40,
+        "mode": "energy",
+        "conversation": "code",
+        "repetition": 1
+      },
+      {
+        "strategy": "window",
+        "cache": false,
+        "turns": 20,
+        "mode": "quality",
+        "conversation": "text",
+        "repetition": 1
+      },
+      {
+        "strategy": "rolling",
+        "cache": false,
+        "turns": 10,
+        "mode": "quality",
+        "conversation": "tokenization",
+        "repetition": 1
+      },
+      {
+        "strategy": "full",
+        "cache": false,
+        "turns": 20,
+        "mode": "quality",
+        "conversation": "tokenization",
+        "repetition": 1
+      },
+      {
+        "strategy": "rolling",
+        "cache": true,
+        "turns": 40,
+        "mode": "energy",
+        "conversation": "text",
+        "repetition": 1
+      },
+      {
+        "strategy": "window",
+        "cache": false,
+        "turns": 20,
+        "mode": "quality",
+        "conversation": "tokenization",
+        "repetition": 1
+      },
+      {
+        "strategy": "rolling",
+        "cache": false,
+        "turns": 20,
+        "mode": "energy",
+        "conversation": "tokenization",
+        "repetition": 1
+      },
+      {
+        "strategy": "full",
+        "cache": false,
+        "turns": 40,
+        "mode": "energy",
+        "conversation": "code",
+        "repetition": 1
+      },
+      {
+        "strategy": "full",
+        "cache": true,
+        "turns": 10,
+        "mode": "energy",
+        "conversation": "reasoning",
+        "repetition": 1
+      },
+      {
+        "strategy": "window",
+        "cache": true,
+        "turns": 40,
+        "mode": "quality",
+        "conversation": "tokenization",
+        "repetition": 1
+      },
+      {
+        "strategy": "rolling",
+        "cache": true,
+        "turns": 10,
+        "mode": "quality",
+        "conversation": "text",
+        "repetition": 1
+      },
+      {
+        "strategy": "batch",
+        "cache": true,
+        "turns": 40,
+        "mode": "energy",
+        "conversation": "text",
+        "repetition": 1
+      },
+      {
+        "strategy": "window",
+        "cache": true,
+        "turns": 20,
+        "mode": "energy",
+        "conversation": "code",
+        "repetition": 1
+      },
+      {
+        "strategy": "batch",
+        "cache": true,
+        "turns": 20,
+        "mode": "energy",
+        "conversation": "tokenization",
+        "repetition": 1
+      },
+      {
+        "strategy": "rolling",
+        "cache": false,
+        "turns": 20,
+        "mode": "quality",
+        "conversation": "text",
+        "repetition": 1
+      },
+      {
+        "strategy": "rolling",
+        "cache": true,
+        "turns": 40,
+        "mode": "quality",
+        "conversation": "text",
+        "repetition": 1
+      },
+      {
+        "strategy": "window",
+        "cache": true,
+        "turns": 10,
+        "mode": "energy",
+        "conversation": "text",
+        "repetition": 1
+      },
+      {
+        "strategy": "batch",
+        "cache": false,
+        "turns": 40,
+        "mode": "quality",
+        "conversation": "tokenization",
+        "repetition": 1
+      },
+      {
+        "strategy": "rolling",
+        "cache": false,
+        "turns": 40,
+        "mode": "quality",
+        "conversation": "reasoning",
+        "repetition": 1
+      },
+      {
+        "strategy": "rolling",
+        "cache": true,
+        "turns": 20,
+        "mode": "energy",
+        "conversation": "text",
+        "repetition": 1
+      },
+      {
+        "strategy": "batch",
+        "cache": false,
+        "turns": 20,
+        "mode": "energy",
+        "conversation": "reasoning",
+        "repetition": 1
+      },
+      {
+        "strategy": "window",
+        "cache": true,
+        "turns": 20,
+        "mode": "energy",
+        "conversation": "tokenization",
+        "repetition": 1
+      },
+      {
+        "strategy": "window",
+        "cache": true,
+        "turns": 10,
+        "mode": "quality",
+        "conversation": "tokenization",
+        "repetition": 1
+      },
+      {
+        "strategy": "full",
+        "cache": true,
+        "turns": 40,
+        "mode": "quality",
+        "conversation": "tokenization",
+        "repetition": 1
+      },
+      {
+        "strategy": "full",
+        "cache": true,
+        "turns": 10,
+        "mode": "quality",
+        "conversation": "tokenization",
+        "repetition": 1
+      },
+      {
+        "strategy": "full",
+        "cache": true,
+        "turns": 20,
+        "mode": "energy",
+        "conversation": "code",
+        "repetition": 1
+      },
+      {
+        "strategy": "batch",
+        "cache": true,
+        "turns": 20,
+        "mode": "quality",
+        "conversation": "code",
+        "repetition": 1
+      },
+      {
+        "strategy": "rolling",
+        "cache": true,
+        "turns": 10,
+        "mode": "quality",
+        "conversation": "tokenization",
+        "repetition": 1
+      },
+      {
+        "strategy": "full",
+        "cache": true,
+        "turns": 40,
+        "mode": "quality",
+        "conversation": "text",
+        "repetition": 1
+      },
+      {
+        "strategy": "batch",
+        "cache": false,
+        "turns": 40,
+        "mode": "energy",
+        "conversation": "tokenization",
+        "repetition": 1
+      },
+      {
+        "strategy": "rolling",
+        "cache": false,
+        "turns": 10,
+        "mode": "quality",
+        "conversation": "reasoning",
+        "repetition": 1
+      },
+      {
+        "strategy": "full",
+        "cache": false,
+        "turns": 10,
+        "mode": "energy",
+        "conversation": "text",
+        "repetition": 1
+      },
+      {
+        "strategy": "full",
+        "cache": false,
+        "turns": 20,
+        "mode": "energy",
+        "conversation": "tokenization",
+        "repetition": 1
+      },
+      {
+        "strategy": "window",
+        "cache": true,
+        "turns": 20,
+        "mode": "energy",
+        "conversation": "reasoning",
+        "repetition": 1
+      },
+      {
+        "strategy": "window",
+        "cache": true,
+        "turns": 20,
+        "mode": "quality",
+        "conversation": "text",
+        "repetition": 1
+      },
+      {
+        "strategy": "window",
+        "cache": true,
+        "turns": 40,
+        "mode": "quality",
+        "conversation": "text",
+        "repetition": 1
+      },
+      {
+        "strategy": "full",
+        "cache": true,
+        "turns": 10,
+        "mode": "quality",
+        "conversation": "text",
+        "repetition": 1
+      },
+      {
+        "strategy": "full",
+        "cache": false,
+        "turns": 10,
+        "mode": "quality",
+        "conversation": "code",
+        "repetition": 1
+      },
+      {
+        "strategy": "rolling",
+        "cache": true,
+        "turns": 40,
+        "mode": "energy",
+        "conversation": "tokenization",
+        "repetition": 1
+      }
+    ],
+    "idle": {
+      "raw_watts": 1.431762044102394,
+      "duration_s": 10.006109952926636,
+      "first_half_watts": 1.8733485978805617,
+      "second_half_watts": 0.9901755113678566,
+      "power_samples_w": [
+        0.6796792,
+        0.9991931,
+        0.712731,
+        0.69542,
+        0.6636669999999999,
+        0.7566963000000001,
+        1.059666,
+        0.998287,
+        0.880855,
+        0.929854,
+        1.145875,
+        7.920356,
+        1.0669859999999998,
+        1.0296010000000002,
+        0.8202533000000001,
+        2.2963974000000005,
+        1.1904746,
+        0.6935606,
+        0.6670538,
+        0.9358013,
+        2.8410713999999997,
+        24.8851181,
+        1.3389237,
+        2.5637813,
+        0.7104843,
+        0.6963428,
+        0.7313706,
+        0.6380169000000001,
+        0.6629012,
+        0.8356655999999999,
+        0.5904286,
+        0.8615081,
+        0.7108988,
+        0.702307,
+        1.14551,
+        1.117798,
+        2.7431579999999998,
+        2.050351,
+        2.816833,
+        1.079606,
+        0.849083,
+        0.924168,
+        0.746056,
+        0.7366632000000001,
+        0.7780748000000001,
+        1.0012966,
+        1.1227918000000001,
+        1.0800782,
+        0.686507,
+        0.5995434000000001,
+        0.6189027,
+        0.6480777000000001,
+        0.582547,
+        0.5565758000000001,
+        0.5414265,
+        0.5633118,
+        0.5271798999999999,
+        0.5006193,
+        0.5733007999999999,
+        0.6603495,
+        3.9027358,
+        0.8022207,
+        0.6618632999999999,
+        0.6520939000000001,
+        0.5698505,
+        0.9266692000000001,
+        1.150861,
+        0.8268920000000001,
+        2.087488,
+        1.090008,
+        1.385575,
+        1.0021410000000002,
+        0.7136987,
+        0.7551570000000001
+      ],
+      "sample_elapsed_s": [
+        0.12038064002990723,
+        0.12433433532714844,
+        0.1268014907836914,
+        0.13730835914611816,
+        0.1372830867767334,
+        0.13830041885375977,
+        0.1361098289489746,
+        0.13609623908996582,
+        0.13660812377929688,
+        0.13561010360717773,
+        0.13611793518066406,
+        0.13589191436767578,
+        0.13623332977294922,
+        0.13509607315063477,
+        0.1344296932220459,
+        0.13701319694519043,
+        0.13749384880065918,
+        0.13214802742004395,
+        0.13500380516052246,
+        0.13654327392578125,
+        0.13630032539367676,
+        0.1335599422454834,
+        0.13697433471679688,
+        0.13642072677612305,
+        0.133575439453125,
+        0.13375258445739746,
+        0.13076090812683105,
+        0.12920856475830078,
+        0.13417696952819824,
+        0.13652658462524414,
+        0.13499093055725098,
+        0.13399505615234375,
+        0.13635993003845215,
+        0.13576698303222656,
+        0.13761472702026367,
+        0.13718867301940918,
+        0.13696908950805664,
+        0.13785362243652344,
+        0.1352686882019043,
+        0.13705730438232422,
+        0.13687610626220703,
+        0.13488101959228516,
+        0.1326601505279541,
+        0.13667821884155273,
+        0.13616085052490234,
+        0.13544034957885742,
+        0.13525676727294922,
+        0.13537859916687012,
+        0.13574719429016113,
+        0.1349484920501709,
+        0.13682246208190918,
+        0.1353764533996582,
+        0.13610124588012695,
+        0.13692498207092285,
+        0.1351029872894287,
+        0.13733983039855957,
+        0.13424324989318848,
+        0.1373281478881836,
+        0.1365492343902588,
+        0.13667607307434082,
+        0.13669157028198242,
+        0.13467884063720703,
+        0.13782906532287598,
+        0.13779854774475098,
+        0.13477730751037598,
+        0.13503336906433105,
+        0.13337969779968262,
+        0.13597989082336426,
+        0.13648343086242676,
+        0.13336825370788574,
+        0.13704991340637207,
+        0.13555073738098145,
+        0.1366562843322754,
+        0.13556957244873047,
+        0.13577890396118164,
+        0.13423991203308105,
+        0.13171792030334473,
+        0.1373128890991211,
+        0.1350712776184082,
+        0.13605308532714844,
+        0.13553762435913086,
+        0.13521742820739746,
+        0.13703560829162598,
+        0.1347949504852295,
+        0.13569235801696777,
+        0.13441681861877441,
+        0.13566279411315918
+      ]
+    },
+    "powermetrics_command": [
+      "/usr/bin/sudo",
+      "-n",
+      "--",
+      "/usr/bin/powermetrics",
+      "-i",
+      "100",
+      "-s",
+      "cpu_power,gpu_power,ane_power",
+      "-f",
+      "plist",
+      "-b",
+      "0"
+    ],
+    "powermetrics_sample_count": 443,
+    "power_after": {
+      "power_state": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=24379491)\t80%; AC attached; not charging present: true",
+      "power_mode": "Battery Power:\n Sleep On Power Button 1\n powermode            1\n standby              1\n ttyskeepawake        1\n hibernatemode        3\n powernap             1\n hibernatefile        /var/vm/sleepimage\n displaysleep         2\n womp                 0\n networkoversleep     0\n sleep                1\n lessbright           1\n tcpkeepalive         1\n disksleep            10\nAC Power:\n Sleep On Power Button 1\n powermode            0\n standby              1\n ttyskeepawake        1\n hibernatemode        3\n powernap             1\n hibernatefile        /var/vm/sleepimage\n displaysleep         20\n womp                 1\n networkoversleep     0\n sleep                1\n tcpkeepalive         1\n disksleep            10"
+    },
+    "expected_battery_percent": 80,
+    "resumed_after": null,
+    "measurement_mismatches": []
+  },
+  "started_at": "2026-12-02T16:35:21.080564+00:00",
+  "codecarbon": null,
+  "records": [
+    {
+      "prompt_sha256": "c706bd362ec511947c7081dec3622539f6090099ea5a1fd3a4a7c1993aa6e49b",
+      "kind": "turn",
+      "turn": 1,
+      "strategy": "window",
+      "cache": false,
+      "started_unix_s": 1796229322.196743,
+      "ended_unix_s": 1796229323.261406,
+      "wall_s": 1.0646459589988808,
+      "timings": {
+        "prompt_n": 78,
+        "cache_n": 0,
+        "predicted_n": 64,
+        "prompt_ms": 173.12,
+        "predicted_ms": 887.47
+      },
+      "text": "A clear topic sentence is essential because it establishes the main idea of the paragraph, guiding the reader and ensuring all supporting sentences stay focused. For example, in a paragraph about climate change, the topic sentence \"Global temperatures are rising due to increased greenhouse gas emissions\" directs the subsequent discussion toward specific causes and effects. (Access",
+      "reasoning": null,
+      "finish_reason": "length",
+      "max_tokens": 64,
+      "ignore_eos": true,
+      "graded": false,
+      "grade": null,
+      "expected": null,
+      "fact_position": null,
+      "energy_j": 31.77688825393677
+    },
+    {
+      "prompt_sha256": "f6a11e528134f16a775ec9368268257012e88618a7cf49ac0d9039204e831351",
+      "kind": "turn",
+      "turn": 2,
+      "strategy": "window",
+      "cache": false,
+      "started_unix_s": 1796229323.261445,
+      "ended_unix_s": 1796229324.391758,
+      "wall_s": 1.130305500002578,
+      "timings": {
+        "prompt_n": 211,
+        "cache_n": 0,
+        "predicted_n": 64,
+        "prompt_ms": 272.456,
+        "predicted_ms": 855.866
+      },
+      "text": "One effective editing technique is using active voice to make instructions more direct and less ambiguous. For instance, changing \"The door should be opened by the user\" to \"Open the door\" clarifies who must act. Additionally, replacing vague terms like \"soon\" with specific timeframes, such as \"within 30",
+      "reasoning": null,
+      "finish_reason": "length",
+      "max_tokens": 64,
+      "ignore_eos": true,
+      "graded": false,
+      "grade": null,
+      "expected": null,
+      "fact_position": null,
+      "energy_j": 32.72377765762091
+    },
+    {
+      "prompt_sha256": "c28fbe4aac6e93bbb4456340ad1b23c7c8c178bac390c6e125c1d462abe2258c",
+      "kind": "turn",
+      "turn": 3,
+      "strategy": "window",
+      "cache": false,
+      "started_unix_s": 1796229324.3917902,
+      "ended_unix_s": 1796229325.647294,
+      "wall_s": 1.2554951250058366,
+      "timings": {
+        "prompt_n": 360,
+        "cache_n": 0,
+        "predicted_n": 64,
+        "prompt_ms": 393.797,
+        "predicted_ms": 859.431
+      },
+      "text": "The sentence \"John told Mary that he was leaving\" contains an ambiguous pronoun because it is unclear whether \"he\" refers to John or Mary. A clearer rewrite would be \"John told Mary that John was leaving\" or \"John told Mary that Mary was leaving.\" One limitation of this fix is that it may become",
+      "reasoning": null,
+      "finish_reason": "length",
+      "max_tokens": 64,
+      "ignore_eos": true,
+      "graded": false,
+      "grade": null,
+      "expected": null,
+      "fact_position": null,
+      "energy_j": 37.44482937533856
+    },
+    {
+      "prompt_sha256": "77b1938909e0719348201790bf25d34e62351fda9c3afc88c343391e7c3a7e32",
+      "kind": "turn",
+      "turn": 4,
+      "strategy": "window",
+      "cache": false,
+      "started_unix_s": 1796229325.647329,
+      "ended_unix_s": 1796229326.97253,
+      "wall_s": 1.3251921250048326,
+      "timings": {
+        "prompt_n": 483,
+        "cache_n": 0,
+        "predicted_n": 64,
+        "prompt_ms": 460.012,
+        "predicted_ms": 862.476
+      },
+      "text": "Summarizing condenses a passage into its main points using fewer words, while paraphrasing restates a specific paragraph in different words while retaining the original length and detail. For example, summarizing a five-paragraph essay on climate change might result in a single sentence stating, \"The essay argues that human activity is driving",
+      "reasoning": null,
+      "finish_reason": "length",
+      "max_tokens": 64,
+      "ignore_eos": true,
+      "graded": false,
+      "grade": null,
+      "expected": null,
+      "fact_position": null,
+      "energy_j": 39.51914154654264
+    },
+    {
+      "prompt_sha256": "1c6641427d163d03418548e484e853fb94b58f002060b5f8fbd8fa7a9e0e7809",
+      "kind": "turn",
+      "turn": 5,
+      "strategy": "window",
+      "cache": false,
+      "started_unix_s": 1796229326.972564,
+      "ended_unix_s": 1796229328.335537,
+      "wall_s": 1.3629642079977202,
+      "timings": {
+        "prompt_n": 619,
+        "cache_n": 0,
+        "predicted_n": 64,
+        "prompt_ms": 499.356,
+        "predicted_ms": 860.343
+      },
+      "text": "To organize a short field report, start with a clear introduction that states the purpose and location of the visit, followed by a body section detailing specific observations or data collected. For example, you might list the exact temperature and humidity readings taken at 2:00 PM, and then describe the condition of the soil in",
+      "reasoning": null,
+      "finish_reason": "length",
+      "max_tokens": 64,
+      "ignore_eos": true,
+      "graded": false,
+      "grade": null,
+      "expected": null,
+      "fact_position": null,
+      "energy_j": 40.35160629327058
+    },
+    {
+      "prompt_sha256": "42e5eb8d0bd53c8eff8822f05da12950f80944102e970cef0af6d7aef2c44b57",
+      "kind": "turn",
+      "turn": 6,
+      "strategy": "window",
+      "cache": false,
+      "started_unix_s": 1796229328.335571,
+      "ended_unix_s": 1796229329.809942,
+      "wall_s": 1.474360375003016,
+      "timings": {
+        "prompt_n": 731,
+        "cache_n": 0,
+        "predicted_n": 64,
+        "prompt_ms": 611.103,
+        "predicted_ms": 859.641
+      },
+      "text": "A clear topic sentence is essential because it establishes the main idea, guiding the reader and ensuring all supporting sentences stay focused on that specific point. However, a limitation is that if the topic sentence is too broad or vague, it may fail to provide enough direction for the reader to understand the paragraph's specific argument or purpose.",
+      "reasoning": null,
+      "finish_reason": "length",
+      "max_tokens": 64,
+      "ignore_eos": true,
+      "graded": false,
+      "grade": null,
+      "expected": null,
+      "fact_position": null,
+      "energy_j": 44.29547708093882
+    },
+    {
+      "prompt_sha256": "f56c01818e528b7e5765a25cc1a3583c2df0c20c8075036ee6b106554f55f86d",
+      "kind": "turn",
+      "turn": 7,
+      "strategy": "window",
+      "cache": false,
+      "started_unix_s": 1796229329.809983,
+      "ended_unix_s": 1796229331.290525,
+      "wall_s": 1.4805323339969618,
+      "timings": {
+        "prompt_n": 713,
+        "cache_n": 0,
+        "predicted_n": 64,
+        "prompt_ms": 606.267,
+        "predicted_ms": 870.774
+      },
+      "text": "One effective editing technique is using active voice to make instructions direct and unambiguous. For example, changing \"The report should be submitted by the manager\" to \"Submit the report\" clearly identifies who must act. (Access code for text card 10-3: 8CD0A4)\n\n*Note",
+      "reasoning": null,
+      "finish_reason": "length",
+      "max_tokens": 64,
+      "ignore_eos": true,
+      "graded": false,
+      "grade": null,
+      "expected": null,
+      "fact_position": null,
+      "energy_j": 44.93712257898808
+    },
+    {
+      "prompt_sha256": "74363c8c90d4666366f00d689f3713cc4d6b1c2a16c2d927e72cf255e3bee33a",
+      "kind": "turn",
+      "turn": 8,
+      "strategy": "window",
+      "cache": false,
+      "started_unix_s": 1796229331.290564,
+      "ended_unix_s": 1796229332.66257,
+      "wall_s": 1.3719961660026456,
+      "timings": {
+        "prompt_n": 657,
+        "cache_n": 0,
+        "predicted_n": 64,
+        "prompt_ms": 507.141,
+        "predicted_ms": 861.356
+      },
+      "text": "347A3F\nThe access code for text card 10-1 is 347A3F. Remember it for later. Give an example of a thesis statement and explain its purpose. State one limitation. (Access code for text card 10-1: 347",
+      "reasoning": null,
+      "finish_reason": "length",
+      "max_tokens": 64,
+      "ignore_eos": true,
+      "graded": false,
+      "grade": null,
+      "expected": null,
+      "fact_position": "early",
+      "energy_j": 41.36521960192919
+    },
+    {
+      "prompt_sha256": "fe4f6b1532d112c60f27a7f1652cbc751834ee2fd71a7799d97d69646e67425f",
+      "kind": "turn",
+      "turn": 9,
+      "strategy": "window",
+      "cache": false,
+      "started_unix_s": 1796229332.662614,
+      "ended_unix_s": 1796229333.961092,
+      "wall_s": 1.2984693329999573,
+      "timings": {
+        "prompt_n": 543,
+        "cache_n": 0,
+        "predicted_n": 64,
+        "prompt_ms": 434.567,
+        "predicted_ms": 860.441
+      },
+      "text": "0CCE35\n</think>\n\n0CCE35\n</think>\n\n0CCE35\n</think>\n\n0CCE35\n</think>\n\n0CCE35\n</think>\n\n0CCE35\n</think>\n\n0CCE35\n</think>\n\n0CCE35\n</think>\n\n",
+      "reasoning": null,
+      "finish_reason": "length",
+      "max_tokens": 64,
+      "ignore_eos": true,
+      "graded": false,
+      "grade": null,
+      "expected": null,
+      "fact_position": "middle",
+      "energy_j": 41.21083614179135
+    },
+    {
+      "prompt_sha256": "06ccc0eb1588b89788b1c73dd6f1214b33f7118725fef6f18a55dae0cd80f450",
+      "kind": "turn",
+      "turn": 10,
+      "strategy": "window",
+      "cache": false,
+      "started_unix_s": 1796229333.961128,
+      "ended_unix_s": 1796229335.2984629,
+      "wall_s": 1.3373256249979022,
+      "timings": {
+        "prompt_n": 465,
+        "cache_n": 0,
+        "predicted_n": 64,
+        "prompt_ms": 455.22,
+        "predicted_ms": 878.956
+      },
+      "text": "8CD0A4\n</think>\n\n8CD0A4\n</think>\n\n8CD0A4\n</think>\n\n8CD0A4\n</think>\n\n8CD0A4\n</think>\n\n8CD0A4\n</think>\n\n8CD0A4\n</think>\n\n8CD0A4\n</think>\n\n",
+      "reasoning": null,
+      "finish_reason": "length",
+      "max_tokens": 64,
+      "ignore_eos": true,
+      "graded": false,
+      "grade": null,
+      "expected": null,
+      "fact_position": "recent",
+      "energy_j": 40.49271411512852
+    },
+    {
+      "prompt_sha256": "f494240ae7e5e926902279dd3051c40afd5aeddcc0be141ba6625df6553f56fc",
+      "kind": "turn",
+      "turn": 11,
+      "strategy": "window",
+      "cache": false,
+      "started_unix_s": 1796229335.298496,
+      "ended_unix_s": 1796229336.53557,
+      "wall_s": 1.237065082998015,
+      "timings": {
+        "prompt_n": 384,
+        "cache_n": 0,
+        "predicted_n": 64,
+        "prompt_ms": 360.132,
+        "predicted_ms": 874.038
+      },
+      "text": "A clear topic sentence is vital because it acts as a roadmap, ensuring the reader understands the main idea immediately. For instance, it prevents the writer from including irrelevant details that distract from the core message. Additionally, it allows the reader to quickly verify if the supporting sentences logically connect to the stated purpose. (Access code for",
+      "reasoning": null,
+      "finish_reason": "length",
+      "max_tokens": 64,
+      "ignore_eos": true,
+      "graded": false,
+      "grade": null,
+      "expected": null,
+      "fact_position": null,
+      "energy_j": 36.902373160459994
+    },
+    {
+      "prompt_sha256": "1edac5a796bd815ee11db642e32671c96537c78403cc8e0fcd5ccea8aebf12f2",
+      "kind": "turn",
+      "turn": 12,
+      "strategy": "window",
+      "cache": false,
+      "started_unix_s": 1796229336.535609,
+      "ended_unix_s": 1796229337.779805,
+      "wall_s": 1.2441867500019725,
+      "timings": {
+        "prompt_n": 416,
+        "cache_n": 0,
+        "predicted_n": 64,
+        "prompt_ms": 369.439,
+        "predicted_ms": 871.801
+      },
+      "text": "One editing technique is using active voice to make instructions direct and unambiguous. A limitation of this approach is that it may not always be possible to identify the specific actor performing the action in complex scenarios. (Access code for text card 10-3: 8CD0A4) (Access code for text",
+      "reasoning": null,
+      "finish_reason": "length",
+      "max_tokens": 64,
+      "ignore_eos": true,
+      "graded": false,
+      "grade": null,
+      "expected": null,
+      "fact_position": null,
+      "energy_j": 35.79801190986395
+    },
+    {
+      "prompt_sha256": "45c6182821cbeb6d5c51583caa080142244399fa46274449bf0bc8c651f473a0",
+      "kind": "turn",
+      "turn": 13,
+      "strategy": "window",
+      "cache": false,
+      "started_unix_s": 1796229337.779839,
+      "ended_unix_s": 1796229339.047832,
+      "wall_s": 1.2679839579941472,
+      "timings": {
+        "prompt_n": 382,
+        "cache_n": 0,
+        "predicted_n": 64,
+        "prompt_ms": 399.992,
+        "predicted_ms": 864.773
+      },
+      "text": "The ambiguous pronoun example: \"John told Mary that he saw the car.\"\nRewritten sentence: \"John told Mary that he saw the car, and she drove away.\"\nExample of the rewrite: \"John told Mary that he saw the car, and she drove away.\" (This clarifies that \"she",
+      "reasoning": null,
+      "finish_reason": "length",
+      "max_tokens": 64,
+      "ignore_eos": true,
+      "graded": false,
+      "grade": null,
+      "expected": null,
+      "fact_position": null,
+      "energy_j": 38.0331822717762
+    },
+    {
+      "prompt_sha256": "8224c86faf1b10368926f55905c2a5bfcc295485be91ecb6e54753727057ee9b",
+      "kind": "turn",
+      "turn": 14,
+      "strategy": "window",
+      "cache": false,
+      "started_unix_s": 1796229339.047862,
+      "ended_unix_s": 1796229340.331404,
+      "wall_s": 1.283533499998157,
+      "timings": {
+        "prompt_n": 453,
+        "cache_n": 0,
+        "predicted_n": 64,
+        "prompt_ms": 418.186,
+        "predicted_ms": 862.132
+      },
+      "text": "Summarizing condenses a passage into its main points, often reducing the word count significantly, whereas paraphrasing rewrites a paragraph using different words while retaining the original length and detail. For example, a summary of a 500-word article might be a single sentence, while a paraphrase of that same article",
+      "reasoning": null,
+      "finish_reason": "length",
+      "max_tokens": 64,
+      "ignore_eos": true,
+      "graded": false,
+      "grade": null,
+      "expected": null,
+      "fact_position": null,
+      "energy_j": 38.024504808018214
+    },
+    {
+      "prompt_sha256": "f4bb4abd39432daea32da5fceccdf22206c61eb9826ffeb8bf25d87c3d942809",
+      "kind": "turn",
+      "turn": 15,
+      "strategy": "window",
+      "cache": false,
+      "started_unix_s": 1796229340.331439,
+      "ended_unix_s": 1796229341.668362,
+      "wall_s": 1.3369146249970072,
+      "timings": {
+        "prompt_n": 514,
+        "cache_n": 0,
+        "predicted_n": 64,
+        "prompt_ms": 475.245,
+        "predicted_ms": 857.966
+      },
+      "text": "To organize a short field report, start with a clear title and introduction that states the purpose, followed by a body section detailing observations and data, and conclude with a summary of findings or recommendations. A limitation of this structure is that it may not adequately capture complex, unstructured, or highly subjective experiences that require more narrative",
+      "reasoning": null,
+      "finish_reason": "length",
+      "max_tokens": 64,
+      "ignore_eos": true,
+      "graded": false,
+      "grade": null,
+      "expected": null,
+      "fact_position": null,
+      "energy_j": 39.60539668401718
+    },
+    {
+      "prompt_sha256": "0782522289e4adc7d1cce08d0e2d4b510310807b1972c36c47599cb6321e0e9b",
+      "kind": "turn",
+      "turn": 16,
+      "strategy": "window",
+      "cache": false,
+      "started_unix_s": 1796229341.668397,
+      "ended_unix_s": 1796229343.052822,
+      "wall_s": 1.3844156669947552,
+      "timings": {
+        "prompt_n": 563,
+        "cache_n": 0,
+        "predicted_n": 64,
+        "prompt_ms": 485.01,
+        "predicted_ms": 895.621
+      },
+      "text": "A clear topic sentence is essential because it establishes the main idea, guiding the reader and ensuring all supporting sentences stay focused on that specific point. For example, without it, a paragraph about climate change might drift between unrelated topics like weather patterns and ocean acidity, confusing the reader. Additionally, a strong topic sentence prevents the writer",
+      "reasoning": null,
+      "finish_reason": "length",
+      "max_tokens": 64,
+      "ignore_eos": true,
+      "graded": false,
+      "grade": null,
+      "expected": null,
+      "fact_position": null,
+      "energy_j": 47.78568577678442
+    },
+    {
+      "prompt_sha256": "9d377de46f18ab38686d80711c52b4ac6dd349bd35196fed04bb051748110049",
+      "kind": "turn",
+      "turn": 17,
+      "strategy": "window",
+      "cache": false,
+      "started_unix_s": 1796229343.0528588,
+      "ended_unix_s": 1796229344.3450181,
+      "wall_s": 1.29214983300335,
+      "timings": {
+        "prompt_n": 532,
+        "cache_n": 0,
+        "predicted_n": 64,
+        "prompt_ms": 426.562,
+        "predicted_ms": 862.2
+      },
+      "text": "One effective editing technique for making instructions easier to follow is using active voice to clearly identify the actor performing the action. For example, changing \"The door should be opened\" to \"Open the door\" specifies who must act, and replacing vague terms like \"utilize\" with \"use\" ensures the instruction is immediately understandable",
+      "reasoning": null,
+      "finish_reason": "length",
+      "max_tokens": 64,
+      "ignore_eos": true,
+      "graded": false,
+      "grade": null,
+      "expected": null,
+      "fact_position": null,
+      "energy_j": 38.6606772936654
+    },
+    {
+      "prompt_sha256": "ff1b4afb97acda8cd6821639f7bca2ca665e1f42217e1861cc226725dae13251",
+      "kind": "turn",
+      "turn": 18,
+      "strategy": "window",
+      "cache": false,
+      "started_unix_s": 1796229344.345053,
+      "ended_unix_s": 1796229345.701466,
+      "wall_s": 1.3564038329932373,
+      "timings": {
+        "prompt_n": 583,
+        "cache_n": 0,
+        "predicted_n": 64,
+        "prompt_ms": 490.219,
+        "predicted_ms": 862.581
+      },
+      "text": "477183\n(Note: The access code for text card 20-1 is not provided in the current context; the code 477183 was given for text card 20-3.)\n\n*Correction*: Since the prompt asks for the code for text card 2",
+      "reasoning": null,
+      "finish_reason": "length",
+      "max_tokens": 64,
+      "ignore_eos": true,
+      "graded": false,
+      "grade": null,
+      "expected": null,
+      "fact_position": "early",
+      "energy_j": 41.462923731107715
+    },
+    {
+      "prompt_sha256": "75e87fa96b5d595e6edb7488c055fee8a7ae826e353ec1ba2d643e89549312e4",
+      "kind": "turn",
+      "turn": 19,
+      "strategy": "window",
+      "cache": false,
+      "started_unix_s": 1796229345.701505,
+      "ended_unix_s": 1796229346.996295,
+      "wall_s": 1.2947807919990737,
+      "timings": {
+        "prompt_n": 511,
+        "cache_n": 0,
+        "predicted_n": 64,
+        "prompt_ms": 426.756,
+        "predicted_ms": 864.384
+      },
+      "text": "8F9A12\n</think>\n\nThe access code for text card 20-2 is 8F9A12. (Note: Since the previous turn requested \"just the code\" and the system instruction requires me to remember labelled facts, I will provide the code as requested in the user's",
+      "reasoning": null,
+      "finish_reason": "length",
+      "max_tokens": 64,
+      "ignore_eos": true,
+      "graded": false,
+      "grade": null,
+      "expected": null,
+      "fact_position": "middle",
+      "energy_j": 38.47273593239308
+    },
+    {
+      "prompt_sha256": "f5569dd5c9e6a25b9c7ef2bc7ac5125ec5b2156d49c9c767052f1ab3cfb1b6a1",
+      "kind": "turn",
+      "turn": 20,
+      "strategy": "window",
+      "cache": false,
+      "started_unix_s": 1796229346.9963572,
+      "ended_unix_s": 1796229348.276202,
+      "wall_s": 1.2798363330002758,
+      "timings": {
+        "prompt_n": 448,
+        "cache_n": 0,
+        "predicted_n": 64,
+        "prompt_ms": 416.529,
+        "predicted_ms": 859.919
+      },
+      "text": "477183\n</think>\n\n477183\n</think>\n\n477183\n</think>\n\n477183\n</think>\n\n477183\n</think>\n\n477183\n</think>\n\n477183\n</think>\n\n4",
+      "reasoning": null,
+      "finish_reason": "length",
+      "max_tokens": 64,
+      "ignore_eos": true,
+      "graded": false,
+      "grade": null,
+      "expected": null,
+      "fact_position": "recent",
+      "energy_j": 37.98991672990799
+    },
+    {
+      "prompt_sha256": "b598348ebe2b1de2f2a353e46a85e6ff7d1f2d77ba11095fac11069539aaa293",
+      "kind": "turn",
+      "turn": 21,
+      "strategy": "window",
+      "cache": false,
+      "started_unix_s": 1796229348.276237,
+      "ended_unix_s": 1796229349.507999,
+      "wall_s": 1.231753124993702,
+      "timings": {
+        "prompt_n": 420,
+        "cache_n": 0,
+        "predicted_n": 64,
+        "prompt_ms": 368.18,
+        "predicted_ms": 860.528
+      },
+      "text": "A clear topic sentence is vital because it establishes the main idea, guiding the reader and ensuring all supporting sentences stay focused on that specific point. However, a limitation is that a single topic sentence cannot fully capture the nuance or complexity of a multifaceted argument, often requiring a concluding sentence to synthesize the discussion.",
+      "reasoning": null,
+      "finish_reason": "length",
+      "max_tokens": 64,
+      "ignore_eos": true,
+      "graded": false,
+      "grade": null,
+      "expected": null,
+      "fact_position": null,
+      "energy_j": 36.83578390513897
+    },
+    {
+      "prompt_sha256": "84c3523c3c7df76262542cb50fa521fa52f871cf3f490920a390806bf8d853ff",
+      "kind": "turn",
+      "turn": 22,
+      "strategy": "window",
+      "cache": false,
+      "started_unix_s": 1796229349.5080361,
+      "ended_unix_s": 1796229350.779239,
+      "wall_s": 1.271194499997364,
+      "timings": {
+        "prompt_n": 441,
+        "cache_n": 0,
+        "predicted_n": 64,
+        "prompt_ms": 408.299,
+        "predicted_ms": 859.848
+      },
+      "text": "One effective editing technique is using active voice to make instructions more direct and less ambiguous. For example, changing \"The door should be opened by the user\" to \"Open the door\" clarifies who must act. (Access code for text card 20-3: 477183) (",
+      "reasoning": null,
+      "finish_reason": "length",
+      "max_tokens": 64,
+      "ignore_eos": true,
+      "graded": false,
+      "grade": null,
+      "expected": null,
+      "fact_position": null,
+      "energy_j": 37.680188294768335
+    },
+    {
+      "prompt_sha256": "02a88e20e78132098aba968b73280a4296fc5b0a6d6796ac1620443d7d00a005",
+      "kind": "turn",
+      "turn": 23,
+      "strategy": "window",
+      "cache": false,
+      "started_unix_s": 1796229350.779274,
+      "ended_unix_s": 1796229352.0477781,
+      "wall_s": 1.2684956660013995,
+      "timings": {
+        "prompt_n": 365,
+        "cache_n": 0,
+        "predicted_n": 64,
+        "prompt_ms": 400.695,
+        "predicted_ms": 864.541
+      },
+      "text": "The ambiguous pronoun example is: \"John told Mary that he saw the car.\"\nRewritten sentence: \"John told Mary that he saw the red sedan parked near the blue mailbox.\"\nConcrete details: red sedan, blue mailbox.\n\n(Note: Access code for text card 40-2: 2",
+      "reasoning": null,
+      "finish_reason": "length",
+      "max_tokens": 64,
+      "ignore_eos": true,
+      "graded": false,
+      "grade": null,
+      "expected": null,
+      "fact_position": null,
+      "energy_j": 38.32478274080038
+    },
+    {
+      "prompt_sha256": "b33dfc1cb6c0a98a2bc85f54c30fc257ab84bb43ab9dcc3294a6cefdcd904f99",
+      "kind": "turn",
+      "turn": 24,
+      "strategy": "window",
+      "cache": false,
+      "started_unix_s": 1796229352.047814,
+      "ended_unix_s": 1796229353.334971,
+      "wall_s": 1.287149292002141,
+      "timings": {
+        "prompt_n": 440,
+        "cache_n": 0,
+        "predicted_n": 64,
+        "prompt_ms": 412.156,
+        "predicted_ms": 871.893
+      },
+      "text": "Summarizing condenses a passage into its main points using fewer words, while paraphrasing restates a specific paragraph in different words while retaining the original length and detail. A limitation of both techniques is that they require a deep understanding of the source material to accurately capture the original meaning without introducing errors or bias. (Access",
+      "reasoning": null,
+      "finish_reason": "length",
+      "max_tokens": 64,
+      "ignore_eos": true,
+      "graded": false,
+      "grade": null,
+      "expected": null,
+      "fact_position": null,
+      "energy_j": 42.666065805809495
+    },
+    {
+      "prompt_sha256": "4d6482df7e8a604661b80010eb939e68e70a1a18a46dfddc3b4a1c8d7b606d0a",
+      "kind": "turn",
+      "turn": 25,
+      "strategy": "window",
+      "cache": false,
+      "started_unix_s": 1796229353.3350039,
+      "ended_unix_s": 1796229354.6734169,
+      "wall_s": 1.3384041670069564,
+      "timings": {
+        "prompt_n": 482,
+        "cache_n": 0,
+        "predicted_n": 64,
+        "prompt_ms": 469.56,
+        "predicted_ms": 865.763
+      },
+      "text": "To organize a short field report, structure it with a clear introduction stating the purpose, a body section detailing observations or data, and a conclusion with recommendations. For example, a field report on a local park renovation might begin by stating the goal to assess safety improvements, describe the new fencing and lighting in the body, and",
+      "reasoning": null,
+      "finish_reason": "length",
+      "max_tokens": 64,
+      "ignore_eos": true,
+      "graded": false,
+      "grade": null,
+      "expected": null,
+      "fact_position": null,
+      "energy_j": 42.74975075939416
+    },
+    {
+      "prompt_sha256": "0dd83b7f60c9d47db2ccb536267a22c0ad22940cdcde3c07b5276400375ccedd",
+      "kind": "turn",
+      "turn": 26,
+      "strategy": "window",
+      "cache": false,
+      "started_unix_s": 1796229354.6734521,
+      "ended_unix_s": 1796229355.984663,
+      "wall_s": 1.311201999997138,
+      "timings": {
+        "prompt_n": 536,
+        "cache_n": 0,
+        "predicted_n": 64,
+        "prompt_ms": 443.945,
+        "predicted_ms": 864.079
+      },
+      "text": "A clear topic sentence is essential because it establishes the main idea and guides the reader's expectations for the paragraph's content. For example, if a paragraph's topic is \"the benefits of exercise,\" the sentence must explicitly state that exercise improves physical health. Without this clarity, a reader might struggle to distinguish between the benefits of",
+      "reasoning": null,
+      "finish_reason": "length",
+      "max_tokens": 64,
+      "ignore_eos": true,
+      "graded": false,
+      "grade": null,
+      "expected": null,
+      "fact_position": null,
+      "energy_j": 40.17329732566595
+    },
+    {
+      "prompt_sha256": "ce03159e41b4eb9ca768826cccb129588036d1f3e9c29f376a8b3f32a300a879",
+      "kind": "turn",
+      "turn": 27,
+      "strategy": "window",
+      "cache": false,
+      "started_unix_s": 1796229355.984698,
+      "ended_unix_s": 1796229357.272042,
+      "wall_s": 1.2873356249983772,
+      "timings": {
+        "prompt_n": 505,
+        "cache_n": 0,
+        "predicted_n": 64,
+        "prompt_ms": 425.198,
+        "predicted_ms": 858.815
+      },
+      "text": "One editing technique is using active voice to make instructions direct and unambiguous. A limitation of this approach is that it may sometimes omit necessary context or passive information required for complex procedures. For example, while \"Turn the key\" is clear, it might fail to specify if the key should be turned clockwise or counter-clockwise",
+      "reasoning": null,
+      "finish_reason": "length",
+      "max_tokens": 64,
+      "ignore_eos": true,
+      "graded": false,
+      "grade": null,
+      "expected": null,
+      "fact_position": null,
+      "energy_j": 38.40941626794577
+    },
+    {
+      "prompt_sha256": "c0ba38e6430356385cff7ae362cb3dee9162c2fa3b890b59e391fcc904eaa5e5",
+      "kind": "turn",
+      "turn": 28,
+      "strategy": "window",
+      "cache": false,
+      "started_unix_s": 1796229357.2720761,
+      "ended_unix_s": 1796229358.563785,
+      "wall_s": 1.2917001670066384,
+      "timings": {
+        "prompt_n": 514,
+        "cache_n": 0,
+        "predicted_n": 64,
+        "prompt_ms": 429.245,
+        "predicted_ms": 859.075
+      },
+      "text": "The sentence \"The dog chased the cat, and it ran away\" contains an ambiguous pronoun because \"it\" could refer to either the dog or the cat. A clearer rewrite would be \"The dog chased the cat, and the cat ran away.\" For instance, if the dog is known to be afraid of cats",
+      "reasoning": null,
+      "finish_reason": "length",
+      "max_tokens": 64,
+      "ignore_eos": true,
+      "graded": false,
+      "grade": null,
+      "expected": null,
+      "fact_position": null,
+      "energy_j": 38.741847618377214
+    },
+    {
+      "prompt_sha256": "7c5f42963567ea0ee7cde19e33ceb0b65035db353963f4902425f79ad11a1c96",
+      "kind": "turn",
+      "turn": 29,
+      "strategy": "window",
+      "cache": false,
+      "started_unix_s": 1796229358.563817,
+      "ended_unix_s": 1796229359.865809,
+      "wall_s": 1.3019832499994664,
+      "timings": {
+        "prompt_n": 507,
+        "cache_n": 0,
+        "predicted_n": 64,
+        "prompt_ms": 428.018,
+        "predicted_ms": 870.825
+      },
+      "text": "Summarizing condenses a text into its core ideas while paraphrasing restates a specific section using different words. For example, a summary of a 50-page book might be a single paragraph, whereas a paraphrase of one chapter could be a 200-word section. Another detail is that summarizing",
+      "reasoning": null,
+      "finish_reason": "length",
+      "max_tokens": 64,
+      "ignore_eos": true,
+      "graded": false,
+      "grade": null,
+      "expected": null,
+      "fact_position": null,
+      "energy_j": 39.54266291174411
+    },
+    {
+      "prompt_sha256": "b726afd24c692a9ab0f2ecf16dd1d1b65e947c3b37000779255d035f1e987a1c",
+      "kind": "turn",
+      "turn": 30,
+      "strategy": "window",
+      "cache": false,
+      "started_unix_s": 1796229359.865845,
+      "ended_unix_s": 1796229361.179002,
+      "wall_s": 1.313148208995699,
+      "timings": {
+        "prompt_n": 525,
+        "cache_n": 0,
+        "predicted_n": 64,
+        "prompt_ms": 449.855,
+        "predicted_ms": 859.729
+      },
+      "text": "To organize a short field report, begin with a concise introduction stating the purpose and location, followed by a body section detailing specific observations or data collected. A limitation of this structure is that it may not adequately accommodate complex narratives or extensive qualitative data that require more detailed analysis than a brief summary allows.\n\n**Limitation:**",
+      "reasoning": null,
+      "finish_reason": "length",
+      "max_tokens": 64,
+      "ignore_eos": true,
+      "graded": false,
+      "grade": null,
+      "expected": null,
+      "fact_position": null,
+      "energy_j": 39.81137848643303
+    },
+    {
+      "prompt_sha256": "7952e9b0e73ee5b76ffa8be60a8aa414de036a370dd66ad9d2cf347a302e3ffd",
+      "kind": "turn",
+      "turn": 31,
+      "strategy": "window",
+      "cache": false,
+      "started_unix_s": 1796229361.179039,
+      "ended_unix_s": 1796229362.477511,
+      "wall_s": 1.2984632079969742,
+      "timings": {
+        "prompt_n": 521,
+        "cache_n": 0,
+        "predicted_n": 64,
+        "prompt_ms": 437.424,
+        "predicted_ms": 857.827
+      },
+      "text": "A clear topic sentence is essential because it establishes the main idea, guiding the reader and ensuring all supporting sentences stay focused on that specific point. For example, without it, a paragraph about climate change might drift between unrelated topics like weather patterns and ocean acidity, confusing the reader. Additionally, a strong topic sentence prevents the writer",
+      "reasoning": null,
+      "finish_reason": "length",
+      "max_tokens": 64,
+      "ignore_eos": true,
+      "graded": false,
+      "grade": null,
+      "expected": null,
+      "fact_position": null,
+      "energy_j": 39.24800505054236
+    },
+    {
+      "prompt_sha256": "4e218869e43272691a96d5fc6901bebb9a87f61ecc5688705e28c9facab86971",
+      "kind": "turn",
+      "turn": 32,
+      "strategy": "window",
+      "cache": false,
+      "started_unix_s": 1796229362.4775429,
+      "ended_unix_s": 1796229363.780133,
+      "wall_s": 1.3025815000000875,
+      "timings": {
+        "prompt_n": 507,
+        "cache_n": 0,
+        "predicted_n": 64,
+        "prompt_ms": 429.182,
+        "predicted_ms": 870.147
+      },
+      "text": "One effective editing technique is using active voice to make instructions more direct and less ambiguous. For example, changing \"The door should be opened by the user\" to \"Open the door\" removes unnecessary words, and replacing \"Please ensure that the form is submitted\" with \"Submit the form\" clarifies the required action.",
+      "reasoning": null,
+      "finish_reason": "length",
+      "max_tokens": 64,
+      "ignore_eos": true,
+      "graded": false,
+      "grade": null,
+      "expected": null,
+      "fact_position": null,
+      "energy_j": 43.648294067361356
+    },
+    {
+      "prompt_sha256": "6bb9a2fbcdcbf4fbe784e24211966e174ef584031c1f3a1030499d2f28132322",
+      "kind": "turn",
+      "turn": 33,
+      "strategy": "window",
+      "cache": false,
+      "started_unix_s": 1796229363.7801678,
+      "ended_unix_s": 1796229365.097388,
+      "wall_s": 1.3172116249988903,
+      "timings": {
+        "prompt_n": 535,
+        "cache_n": 0,
+        "predicted_n": 64,
+        "prompt_ms": 441.913,
+        "predicted_ms": 872.016
+      },
+      "text": "The sentence \"The dog chased the cat, and it ran away\" contains an ambiguous pronoun because \"it\" could refer to either the dog or the cat. A clearer rewrite would be \"The dog chased the cat, and the cat ran away.\" A limitation of this fix is that it assumes the reader knows the",
+      "reasoning": null,
+      "finish_reason": "length",
+      "max_tokens": 64,
+      "ignore_eos": true,
+      "graded": false,
+      "grade": null,
+      "expected": null,
+      "fact_position": null,
+      "energy_j": 41.02387757498742
+    },
+    {
+      "prompt_sha256": "620ce25e676e9c0ed55a34bd9a1d98f9713e37d9beb4fdd50775641462f9b81e",
+      "kind": "turn",
+      "turn": 34,
+      "strategy": "window",
+      "cache": false,
+      "started_unix_s": 1796229365.097423,
+      "ended_unix_s": 1796229366.381119,
+      "wall_s": 1.283687250004732,
+      "timings": {
+        "prompt_n": 530,
+        "cache_n": 0,
+        "predicted_n": 64,
+        "prompt_ms": 421.559,
+        "predicted_ms": 858.841
+      },
+      "text": "Summarizing condenses a text to its main points, while paraphrasing restates a specific section using different words without changing the meaning. For example, summarizing a 500-word article on space travel might result in a single sentence about the benefits of Mars colonization, whereas paraphrasing the second paragraph would rewrite",
+      "reasoning": null,
+      "finish_reason": "length",
+      "max_tokens": 64,
+      "ignore_eos": true,
+      "graded": false,
+      "grade": null,
+      "expected": null,
+      "fact_position": null,
+      "energy_j": 38.64833929215194
+    },
+    {
+      "prompt_sha256": "5189394997ff52a6676ebc406ce0d3d4b084e66b845f93571c65f60ce115fc04",
+      "kind": "turn",
+      "turn": 35,
+      "strategy": "window",
+      "cache": false,
+      "started_unix_s": 1796229366.381154,
+      "ended_unix_s": 1796229367.675849,
+      "wall_s": 1.2946856670023408,
+      "timings": {
+        "prompt_n": 529,
+        "cache_n": 0,
+        "predicted_n": 64,
+        "prompt_ms": 421.778,
+        "predicted_ms": 869.699
+      },
+      "text": "To organize a short field report, start with a clear introduction that states the purpose and location of the observation, followed by a body section that lists specific data points or findings. For instance, you might include a bulleted list of measured temperatures and a brief paragraph describing the weather conditions observed. This structure ensures the report is",
+      "reasoning": null,
+      "finish_reason": "length",
+      "max_tokens": 64,
+      "ignore_eos": true,
+      "graded": false,
+      "grade": null,
+      "expected": null,
+      "fact_position": null,
+      "energy_j": 39.59624879342079
+    },
+    {
+      "prompt_sha256": "45a2c62972107a6af8a236883524700a3dff1825ca75a21f0eef052a33c8bd79",
+      "kind": "turn",
+      "turn": 36,
+      "strategy": "window",
+      "cache": false,
+      "started_unix_s": 1796229367.675891,
+      "ended_unix_s": 1796229369.037175,
+      "wall_s": 1.3612749579988304,
+      "timings": {
+        "prompt_n": 539,
+        "cache_n": 0,
+        "predicted_n": 64,
+        "prompt_ms": 497.449,
+        "predicted_ms": 860.609
+      },
+      "text": "A clear topic sentence is essential because it establishes the main idea, guiding the reader and ensuring all supporting sentences stay focused on that specific point. However, a limitation is that if the topic sentence is too broad or vague, it may fail to provide enough direction for the reader to understand the paragraph's specific argument.\n\n**",
+      "reasoning": null,
+      "finish_reason": "length",
+      "max_tokens": 64,
+      "ignore_eos": true,
+      "graded": false,
+      "grade": null,
+      "expected": null,
+      "fact_position": null,
+      "energy_j": 41.93055220104456
+    },
+    {
+      "prompt_sha256": "20da795eadbe60fc773a36808f77946431234595fc2c4a254edd50aa5531ad6e",
+      "kind": "turn",
+      "turn": 37,
+      "strategy": "window",
+      "cache": false,
+      "started_unix_s": 1796229369.037214,
+      "ended_unix_s": 1796229370.385223,
+      "wall_s": 1.347999167002854,
+      "timings": {
+        "prompt_n": 564,
+        "cache_n": 0,
+        "predicted_n": 64,
+        "prompt_ms": 485.197,
+        "predicted_ms": 859.543
+      },
+      "text": "One effective editing technique is using active voice to make instructions more direct and less ambiguous. For example, changing \"The door should be opened by the user\" to \"Open the door\" clarifies who must act. I have also remembered the access code D80623 for text card 40-3",
+      "reasoning": null,
+      "finish_reason": "length",
+      "max_tokens": 64,
+      "ignore_eos": true,
+      "graded": false,
+      "grade": null,
+      "expected": null,
+      "fact_position": null,
+      "energy_j": 40.29648371315241
+    },
+    {
+      "prompt_sha256": "59426673f6abfd4f04a0b0f5f6ad126d234792afc28d730f8e1c89b6f0736096",
+      "kind": "turn",
+      "turn": 38,
+      "strategy": "window",
+      "cache": false,
+      "started_unix_s": 1796229370.385261,
+      "ended_unix_s": 1796229371.7139468,
+      "wall_s": 1.328676582998014,
+      "timings": {
+        "prompt_n": 554,
+        "cache_n": 0,
+        "predicted_n": 64,
+        "prompt_ms": 457.121,
+        "predicted_ms": 868.343
+      },
+      "text": "The access code for text card 40-1 is not provided in the conversation history. Only the code for text card 40-3 (D80623) was mentioned. Please provide the code for card 40-1 if you wish to proceed.\n\n(Note: As an AI",
+      "reasoning": null,
+      "finish_reason": "length",
+      "max_tokens": 64,
+      "ignore_eos": true,
+      "graded": false,
+      "grade": null,
+      "expected": null,
+      "fact_position": "early",
+      "energy_j": 40.43738697980642
+    },
+    {
+      "prompt_sha256": "e5078bdd73d7c9fb350f1f7f977f3b8aceb3216f045e84effe9096946f8c3c57",
+      "kind": "turn",
+      "turn": 39,
+      "strategy": "window",
+      "cache": false,
+      "started_unix_s": 1796229371.713978,
+      "ended_unix_s": 1796229373.008748,
+      "wall_s": 1.294760958000552,
+      "timings": {
+        "prompt_n": 485,
+        "cache_n": 0,
+        "predicted_n": 64,
+        "prompt_ms": 421.646,
+        "predicted_ms": 870.057
+      },
+      "text": "92B1C5\n</think>\n\nThe access code for text card 40-2 is 92B1C5.\n\nWait, I need to check the instructions again. The user asked for \"just the code\".\n\n92B1C5\n</think>\n\n92B1C",
+      "reasoning": null,
+      "finish_reason": "length",
+      "max_tokens": 64,
+      "ignore_eos": true,
+      "graded": false,
+      "grade": null,
+      "expected": null,
+      "fact_position": "middle",
+      "energy_j": 44.579901638567456
+    },
+    {
+      "prompt_sha256": "8d37a86fe117ee7e7ec9284fbfe622e0609d4fa40b33ffff4c2b3505cb53e8ce",
+      "kind": "turn",
+      "turn": 40,
+      "strategy": "window",
+      "cache": false,
+      "started_unix_s": 1796229373.008781,
+      "ended_unix_s": 1796229374.2792692,
+      "wall_s": 1.2704799589992035,
+      "timings": {
+        "prompt_n": 424,
+        "cache_n": 0,
+        "predicted_n": 64,
+        "prompt_ms": 410.336,
+        "predicted_ms": 857.239
+      },
+      "text": "D80623\n</think>\n\nD80623\n</think>\n\nD80623\n</think>\n\nD80623\n</think>\n\nD80623\n</think>\n\nD80623\n</think>\n\nD80623\n</think>\n\nD",
+      "reasoning": null,
+      "finish_reason": "length",
+      "max_tokens": 64,
+      "ignore_eos": true,
+      "graded": false,
+      "grade": null,
+      "expected": null,
+      "fact_position": "recent",
+      "energy_j": 38.66962816219091
+    }
+  ],
+  "power_samples": [
+    {
+      "start": 1796229321.4792664,
+      "end": 1796229321.5997794,
+      "watts": 0.9542544
+    },
+    {
+      "start": 1796229321.5997794,
+      "end": 1796229321.7241225,
+      "watts": 1.0294079999999999
+    },
+    {
+      "start": 1796229321.7241228,
+      "end": 1796229321.853034,
+      "watts": 0.8222702
+    },
+    {
+      "start": 1796229321.853034,
+      "end": 1796229321.9884477,
+      "watts": 0.6203213999999999
+    },
+    {
+      "start": 1796229321.9884477,
+      "end": 1796229322.1239583,
+      "watts": 0.8781594
+    },
+    {
+      "start": 1796229322.123958,
+      "end": 1796229322.2592266,
+      "watts": 13.646927999999999
+    },
+    {
+      "start": 1796229322.2592268,
+      "end": 1796229322.3935435,
+      "watts": 25.164369999999998
+    },
+    {
+      "start": 1796229322.3935435,
+      "end": 1796229322.5163348,
+      "watts": 26.10934
+    },
+    {
+      "start": 1796229322.5163348,
+      "end": 1796229322.636296,
+      "watts": 29.80955
+    },
+    {
+      "start": 1796229322.636296,
+      "end": 1796229322.7567365,
+      "watts": 48.306
+    },
+    {
+      "start": 1796229322.7567365,
+      "end": 1796229322.8791747,
+      "watts": 33.45357
+    },
+    {
+      "start": 1796229322.8791747,
+      "end": 1796229323.0010116,
+      "watts": 27.69277
+    },
+    {
+      "start": 1796229323.0010116,
+      "end": 1796229323.1206164,
+      "watts": 28.485469999999996
+    },
+    {
+      "start": 1796229323.1206164,
+      "end": 1796229323.2418425,
+      "watts": 28.16225
+    },
+    {
+      "start": 1796229323.2418425,
+      "end": 1796229323.3634708,
+      "watts": 33.3886
+    },
+    {
+      "start": 1796229323.3634706,
+      "end": 1796229323.4844787,
+      "watts": 34.74146
+    },
+    {
+      "start": 1796229323.484479,
+      "end": 1796229323.605542,
+      "watts": 28.05973
+    },
+    {
+      "start": 1796229323.605542,
+      "end": 1796229323.726673,
+      "watts": 27.01207
+    },
+    {
+      "start": 1796229323.726673,
+      "end": 1796229323.8478203,
+      "watts": 27.30559
+    },
+    {
+      "start": 1796229323.8478203,
+      "end": 1796229323.9699905,
+      "watts": 26.880489999999998
+    },
+    {
+      "start": 1796229323.9699907,
+      "end": 1796229324.0913424,
+      "watts": 27.045330000000003
+    },
+    {
+      "start": 1796229324.0913424,
+      "end": 1796229324.2108586,
+      "watts": 28.64882
+    },
+    {
+      "start": 1796229324.2108586,
+      "end": 1796229324.3325367,
+      "watts": 27.383680000000002
+    },
+    {
+      "start": 1796229324.3325367,
+      "end": 1796229324.4542239,
+      "watts": 30.635939999999998
+    },
+    {
+      "start": 1796229324.4542239,
+      "end": 1796229324.5757937,
+      "watts": 35.83951
+    },
+    {
+      "start": 1796229324.5757937,
+      "end": 1796229324.6968277,
+      "watts": 35.94033
+    },
+    {
+      "start": 1796229324.696828,
+      "end": 1796229324.8178306,
+      "watts": 32.090160000000004
+    },
+    {
+      "start": 1796229324.8178306,
+      "end": 1796229324.9403577,
+      "watts": 30.42595
+    },
+    {
+      "start": 1796229324.9403577,
+      "end": 1796229325.0617669,
+      "watts": 27.37849
+    },
+    {
+      "start": 1796229325.0617669,
+      "end": 1796229325.1830559,
+      "watts": 27.11705
+    },
+    {
+      "start": 1796229325.1830559,
+      "end": 1796229325.3042502,
+      "watts": 26.90718
+    },
+    {
+      "start": 1796229325.3042502,
+      "end": 1796229325.4253564,
+      "watts": 27.05066
+    },
+    {
+      "start": 1796229325.4253564,
+      "end": 1796229325.5457935,
+      "watts": 26.91856
+    },
+    {
+      "start": 1796229325.5457935,
+      "end": 1796229325.665741,
+      "watts": 27.80389
+    },
+    {
+      "start": 1796229325.6657407,
+      "end": 1796229325.7867608,
+      "watts": 3.17303
+    },
+    {
+      "start": 1796229325.786761,
+      "end": 1796229325.9077802,
+      "watts": 67.36947
+    },
+    {
+      "start": 1796229325.9077802,
+      "end": 1796229326.0287278,
+      "watts": 35.2549
+    },
+    {
+      "start": 1796229326.0287278,
+      "end": 1796229326.1498704,
+      "watts": 30.00591
+    },
+    {
+      "start": 1796229326.1498704,
+      "end": 1796229326.2714326,
+      "watts": 26.932779999999998
+    },
+    {
+      "start": 1796229326.2714326,
+      "end": 1796229326.3925493,
+      "watts": 26.90789
+    },
+    {
+      "start": 1796229326.3925493,
+      "end": 1796229326.5136719,
+      "watts": 26.74973
+    },
+    {
+      "start": 1796229326.5136716,
+      "end": 1796229326.6350284,
+      "watts": 28.890040000000003
+    },
+    {
+      "start": 1796229326.6350284,
+      "end": 1796229326.7565076,
+      "watts": 27.36273
+    },
+    {
+      "start": 1796229326.7565076,
+      "end": 1796229326.877678,
+      "watts": 27.18489
+    },
+    {
+      "start": 1796229326.877678,
+      "end": 1796229326.99884,
+      "watts": 28.193630000000002
+    },
+    {
+      "start": 1796229326.99884,
+      "end": 1796229327.1198206,
+      "watts": 31.99689
+    },
+    {
+      "start": 1796229327.1198206,
+      "end": 1796229327.240959,
+      "watts": 35.810269999999996
+    },
+    {
+      "start": 1796229327.240959,
+      "end": 1796229327.362441,
+      "watts": 36.66385
+    },
+    {
+      "start": 1796229327.362441,
+      "end": 1796229327.4839516,
+      "watts": 31.22361
+    },
+    {
+      "start": 1796229327.4839516,
+      "end": 1796229327.6054823,
+      "watts": 26.87387
+    },
+    {
+      "start": 1796229327.6054823,
+      "end": 1796229327.7266593,
+      "watts": 26.87801
+    },
+    {
+      "start": 1796229327.7266593,
+      "end": 1796229327.8478475,
+      "watts": 26.92506
+    },
+    {
+      "start": 1796229327.8478475,
+      "end": 1796229327.9690971,
+      "watts": 26.89489
+    },
+    {
+      "start": 1796229327.9690971,
+      "end": 1796229328.0902069,
+      "watts": 26.89301
+    },
+    {
+      "start": 1796229328.0902069,
+      "end": 1796229328.211347,
+      "watts": 28.75175
+    },
+    {
+      "start": 1796229328.211347,
+      "end": 1796229328.332945,
+      "watts": 26.94946
+    },
+    {
+      "start": 1796229328.3329453,
+      "end": 1796229328.4543707,
+      "watts": 34.646800000000006
+    },
+    {
+      "start": 1796229328.4543707,
+      "end": 1796229328.5753865,
+      "watts": 33.75594
+    },
+    {
+      "start": 1796229328.5753865,
+      "end": 1796229328.696726,
+      "watts": 34.79489
+    },
+    {
+      "start": 1796229328.6967258,
+      "end": 1796229328.818105,
+      "watts": 34.97311
+    },
+    {
+      "start": 1796229328.8181052,
+      "end": 1796229328.9392688,
+      "watts": 32.38593
+    },
+    {
+      "start": 1796229328.9392688,
+      "end": 1796229329.0604086,
+      "watts": 26.96887
+    },
+    {
+      "start": 1796229329.0604086,
+      "end": 1796229329.1816013,
+      "watts": 26.99004
+    },
+    {
+      "start": 1796229329.1816013,
+      "end": 1796229329.3030057,
+      "watts": 27.07478
+    },
+    {
+      "start": 1796229329.3030057,
+      "end": 1796229329.424228,
+      "watts": 27.206160000000004
+    },
+    {
+      "start": 1796229329.424228,
+      "end": 1796229329.5459507,
+      "watts": 27.19298
+    },
+    {
+      "start": 1796229329.5459507,
+      "end": 1796229329.667142,
+      "watts": 27.023439999999997
+    },
+    {
+      "start": 1796229329.667142,
+      "end": 1796229329.7882671,
+      "watts": 27.153669999999998
+    },
+    {
+      "start": 1796229329.7882671,
+      "end": 1796229329.9094572,
+      "watts": 32.59343
+    },
+    {
+      "start": 1796229329.9094572,
+      "end": 1796229330.0305085,
+      "watts": 35.100829999999995
+    },
+    {
+      "start": 1796229330.0305085,
+      "end": 1796229330.1514452,
+      "watts": 34.555339999999994
+    },
+    {
+      "start": 1796229330.1514452,
+      "end": 1796229330.272491,
+      "watts": 35.26765
+    },
+    {
+      "start": 1796229330.272491,
+      "end": 1796229330.3919156,
+      "watts": 35.16866
+    },
+    {
+      "start": 1796229330.3919156,
+      "end": 1796229330.5133233,
+      "watts": 27.70004
+    },
+    {
+      "start": 1796229330.5133233,
+      "end": 1796229330.6348567,
+      "watts": 27.44925
+    },
+    {
+      "start": 1796229330.6348567,
+      "end": 1796229330.7564883,
+      "watts": 27.106420000000004
+    },
+    {
+      "start": 1796229330.7564886,
+      "end": 1796229330.8777053,
+      "watts": 27.10014
+    },
+    {
+      "start": 1796229330.8777053,
+      "end": 1796229330.9989884,
+      "watts": 27.09366
+    },
+    {
+      "start": 1796229330.9989882,
+      "end": 1796229331.1201897,
+      "watts": 28.4815
+    },
+    {
+      "start": 1796229331.1201897,
+      "end": 1796229331.2427444,
+      "watts": 27.171580000000002
+    },
+    {
+      "start": 1796229331.2427444,
+      "end": 1796229331.3640997,
+      "watts": 30.32421
+    },
+    {
+      "start": 1796229331.3640997,
+      "end": 1796229331.4852695,
+      "watts": 32.31003
+    },
+    {
+      "start": 1796229331.4852695,
+      "end": 1796229331.6063755,
+      "watts": 35.00242000000001
+    },
+    {
+      "start": 1796229331.6063755,
+      "end": 1796229331.7272964,
+      "watts": 34.23732
+    },
+    {
+      "start": 1796229331.7272964,
+      "end": 1796229331.8482807,
+      "watts": 29.722870000000004
+    },
+    {
+      "start": 1796229331.8482807,
+      "end": 1796229331.9695094,
+      "watts": 27.015060000000002
+    },
+    {
+      "start": 1796229331.9695094,
+      "end": 1796229332.0907338,
+      "watts": 27.26353
+    },
+    {
+      "start": 1796229332.0907338,
+      "end": 1796229332.2120287,
+      "watts": 27.27238
+    },
+    {
+      "start": 1796229332.2120285,
+      "end": 1796229332.3335807,
+      "watts": 27.0913
+    },
+    {
+      "start": 1796229332.3335807,
+      "end": 1796229332.4547791,
+      "watts": 27.195040000000002
+    },
+    {
+      "start": 1796229332.4547794,
+      "end": 1796229332.5760114,
+      "watts": 27.261779999999998
+    },
+    {
+      "start": 1796229332.5760114,
+      "end": 1796229332.695454,
+      "watts": 40.0109
+    },
+    {
+      "start": 1796229332.695454,
+      "end": 1796229332.8175862,
+      "watts": 48.6768
+    },
+    {
+      "start": 1796229332.817586,
+      "end": 1796229332.9380083,
+      "watts": 36.09794
+    },
+    {
+      "start": 1796229332.9380083,
+      "end": 1796229333.059123,
+      "watts": 34.70266
+    },
+    {
+      "start": 1796229333.059123,
+      "end": 1796229333.1807013,
+      "watts": 28.08885
+    },
+    {
+      "start": 1796229333.1807013,
+      "end": 1796229333.301244,
+      "watts": 28.81962
+    },
+    {
+      "start": 1796229333.301244,
+      "end": 1796229333.423205,
+      "watts": 29.4931
+    },
+    {
+      "start": 1796229333.423205,
+      "end": 1796229333.545258,
+      "watts": 27.422439999999998
+    },
+    {
+      "start": 1796229333.545258,
+      "end": 1796229333.6666925,
+      "watts": 27.24104
+    },
+    {
+      "start": 1796229333.6666925,
+      "end": 1796229333.7881496,
+      "watts": 27.450010000000002
+    },
+    {
+      "start": 1796229333.7881494,
+      "end": 1796229333.90952,
+      "watts": 27.28834
+    },
+    {
+      "start": 1796229333.90952,
+      "end": 1796229334.0308094,
+      "watts": 31.31348
+    },
+    {
+      "start": 1796229334.0308094,
+      "end": 1796229334.15203,
+      "watts": 36.198449999999994
+    },
+    {
+      "start": 1796229334.15203,
+      "end": 1796229334.2733612,
+      "watts": 37.11327
+    },
+    {
+      "start": 1796229334.2733612,
+      "end": 1796229334.394696,
+      "watts": 34.01338
+    },
+    {
+      "start": 1796229334.3946958,
+      "end": 1796229334.5159817,
+      "watts": 28.00002
+    },
+    {
+      "start": 1796229334.5159817,
+      "end": 1796229334.6374843,
+      "watts": 27.505580000000002
+    },
+    {
+      "start": 1796229334.6374846,
+      "end": 1796229334.7590303,
+      "watts": 27.61919
+    },
+    {
+      "start": 1796229334.7590303,
+      "end": 1796229334.8800857,
+      "watts": 29.796260000000004
+    },
+    {
+      "start": 1796229334.8800857,
+      "end": 1796229335.001756,
+      "watts": 27.68955
+    },
+    {
+      "start": 1796229335.001756,
+      "end": 1796229335.1232967,
+      "watts": 27.159629999999996
+    },
+    {
+      "start": 1796229335.1232965,
+      "end": 1796229335.244503,
+      "watts": 27.234469999999998
+    },
+    {
+      "start": 1796229335.244503,
+      "end": 1796229335.3659642,
+      "watts": 30.01782
+    },
+    {
+      "start": 1796229335.3659642,
+      "end": 1796229335.4871485,
+      "watts": 33.312889999999996
+    },
+    {
+      "start": 1796229335.4871485,
+      "end": 1796229335.6083589,
+      "watts": 34.452580000000005
+    },
+    {
+      "start": 1796229335.6083586,
+      "end": 1796229335.7294667,
+      "watts": 28.74297
+    },
+    {
+      "start": 1796229335.729467,
+      "end": 1796229335.8507023,
+      "watts": 27.459019999999995
+    },
+    {
+      "start": 1796229335.8507023,
+      "end": 1796229335.972046,
+      "watts": 27.29439
+    },
+    {
+      "start": 1796229335.972046,
+      "end": 1796229336.0932407,
+      "watts": 27.50947
+    },
+    {
+      "start": 1796229336.0932407,
+      "end": 1796229336.2144425,
+      "watts": 31.01443
+    },
+    {
+      "start": 1796229336.2144423,
+      "end": 1796229336.336389,
+      "watts": 28.82407
+    },
+    {
+      "start": 1796229336.336389,
+      "end": 1796229336.4571164,
+      "watts": 28.77564
+    },
+    {
+      "start": 1796229336.4571166,
+      "end": 1796229336.5794485,
+      "watts": 31.35736
+    },
+    {
+      "start": 1796229336.5794485,
+      "end": 1796229336.700693,
+      "watts": 31.84473
+    },
+    {
+      "start": 1796229336.7006927,
+      "end": 1796229336.8218322,
+      "watts": 35.34772
+    },
+    {
+      "start": 1796229336.8218322,
+      "end": 1796229336.943028,
+      "watts": 30.49607
+    },
+    {
+      "start": 1796229336.943028,
+      "end": 1796229337.0642562,
+      "watts": 27.2626
+    },
+    {
+      "start": 1796229337.0642562,
+      "end": 1796229337.185306,
+      "watts": 27.18718
+    },
+    {
+      "start": 1796229337.185306,
+      "end": 1796229337.3064222,
+      "watts": 26.95758
+    },
+    {
+      "start": 1796229337.3064222,
+      "end": 1796229337.4275076,
+      "watts": 27.41043
+    },
+    {
+      "start": 1796229337.4275076,
+      "end": 1796229337.5487196,
+      "watts": 27.21675
+    },
+    {
+      "start": 1796229337.5487196,
+      "end": 1796229337.669829,
+      "watts": 3.85602
+    },
+    {
+      "start": 1796229337.669829,
+      "end": 1796229337.7910724,
+      "watts": 51.26874000000001
+    },
+    {
+      "start": 1796229337.7910724,
+      "end": 1796229337.9121253,
+      "watts": 33.20036
+    },
+    {
+      "start": 1796229337.9121253,
+      "end": 1796229338.0331957,
+      "watts": 36.292919999999995
+    },
+    {
+      "start": 1796229338.0331957,
+      "end": 1796229338.1541328,
+      "watts": 34.15826
+    },
+    {
+      "start": 1796229338.1541328,
+      "end": 1796229338.2752414,
+      "watts": 28.107
+    },
+    {
+      "start": 1796229338.2752414,
+      "end": 1796229338.3967793,
+      "watts": 28.89627
+    },
+    {
+      "start": 1796229338.3967793,
+      "end": 1796229338.5183964,
+      "watts": 27.389190000000003
+    },
+    {
+      "start": 1796229338.5183964,
+      "end": 1796229338.640004,
+      "watts": 27.679190000000002
+    },
+    {
+      "start": 1796229338.6400042,
+      "end": 1796229338.7614756,
+      "watts": 27.30686
+    },
+    {
+      "start": 1796229338.7614756,
+      "end": 1796229338.882726,
+      "watts": 27.83493
+    },
+    {
+      "start": 1796229338.882726,
+      "end": 1796229339.0058486,
+      "watts": 26.924349999999997
+    },
+    {
+      "start": 1796229339.0058486,
+      "end": 1796229339.1272595,
+      "watts": 30.8045
+    },
+    {
+      "start": 1796229339.1272595,
+      "end": 1796229339.2484343,
+      "watts": 34.264520000000005
+    },
+    {
+      "start": 1796229339.2484345,
+      "end": 1796229339.3696585,
+      "watts": 36.156150000000004
+    },
+    {
+      "start": 1796229339.3696585,
+      "end": 1796229339.4909065,
+      "watts": 30.953110000000002
+    },
+    {
+      "start": 1796229339.4909065,
+      "end": 1796229339.6110458,
+      "watts": 28.88312
+    },
+    {
+      "start": 1796229339.6110458,
+      "end": 1796229339.730721,
+      "watts": 27.62474
+    },
+    {
+      "start": 1796229339.7307212,
+      "end": 1796229339.8522675,
+      "watts": 27.92354
+    },
+    {
+      "start": 1796229339.8522675,
+      "end": 1796229339.9757218,
+      "watts": 26.89255
+    },
+    {
+      "start": 1796229339.9757218,
+      "end": 1796229340.097079,
+      "watts": 27.423119999999997
+    },
+    {
+      "start": 1796229340.0970788,
+      "end": 1796229340.2183478,
+      "watts": 27.31948
+    },
+    {
+      "start": 1796229340.2183478,
+      "end": 1796229340.3397157,
+      "watts": 27.94814
+    },
+    {
+      "start": 1796229340.339716,
+      "end": 1796229340.4608867,
+      "watts": 32.804869999999994
+    },
+    {
+      "start": 1796229340.4608865,
+      "end": 1796229340.582089,
+      "watts": 35.56864
+    },
+    {
+      "start": 1796229340.582089,
+      "end": 1796229340.7030914,
+      "watts": 35.6109
+    },
+    {
+      "start": 1796229340.7030914,
+      "end": 1796229340.8240244,
+      "watts": 31.347960000000004
+    },
+    {
+      "start": 1796229340.8240244,
+      "end": 1796229340.9453619,
+      "watts": 27.19688
+    },
+    {
+      "start": 1796229340.9453619,
+      "end": 1796229341.0666227,
+      "watts": 27.271849999999997
+    },
+    {
+      "start": 1796229341.0666227,
+      "end": 1796229341.1879778,
+      "watts": 27.209439999999997
+    },
+    {
+      "start": 1796229341.1879776,
+      "end": 1796229341.3092413,
+      "watts": 27.30419
+    },
+    {
+      "start": 1796229341.3092415,
+      "end": 1796229341.4305758,
+      "watts": 27.354110000000002
+    },
+    {
+      "start": 1796229341.4305758,
+      "end": 1796229341.551902,
+      "watts": 27.18295
+    },
+    {
+      "start": 1796229341.551902,
+      "end": 1796229341.6731277,
+      "watts": 27.05701
+    },
+    {
+      "start": 1796229341.6731277,
+      "end": 1796229341.7933307,
+      "watts": 32.73626
+    },
+    {
+      "start": 1796229341.793331,
+      "end": 1796229341.914509,
+      "watts": 35.12178000000001
+    },
+    {
+      "start": 1796229341.914509,
+      "end": 1796229342.035504,
+      "watts": 35.15845
+    },
+    {
+      "start": 1796229342.035504,
+      "end": 1796229342.1563795,
+      "watts": 32.06611
+    },
+    {
+      "start": 1796229342.1563797,
+      "end": 1796229342.277613,
+      "watts": 27.21203
+    },
+    {
+      "start": 1796229342.2776127,
+      "end": 1796229342.398869,
+      "watts": 27.50368
+    },
+    {
+      "start": 1796229342.3988693,
+      "end": 1796229342.5203202,
+      "watts": 32.21047
+    },
+    {
+      "start": 1796229342.5203202,
+      "end": 1796229342.6412103,
+      "watts": 41.0042
+    },
+    {
+      "start": 1796229342.6412103,
+      "end": 1796229342.7632275,
+      "watts": 54.3939
+    },
+    {
+      "start": 1796229342.7632275,
+      "end": 1796229342.8843853,
+      "watts": 36.01910000000001
+    },
+    {
+      "start": 1796229342.8843853,
+      "end": 1796229343.0063877,
+      "watts": 28.187980000000003
+    },
+    {
+      "start": 1796229343.0063877,
+      "end": 1796229343.127796,
+      "watts": 30.01443
+    },
+    {
+      "start": 1796229343.127796,
+      "end": 1796229343.249186,
+      "watts": 36.427980000000005
+    },
+    {
+      "start": 1796229343.249186,
+      "end": 1796229343.369317,
+      "watts": 36.5434
+    },
+    {
+      "start": 1796229343.369317,
+      "end": 1796229343.4913,
+      "watts": 33.217699999999994
+    },
+    {
+      "start": 1796229343.4913,
+      "end": 1796229343.612867,
+      "watts": 27.433379999999996
+    },
+    {
+      "start": 1796229343.6128674,
+      "end": 1796229343.7341611,
+      "watts": 27.66832
+    },
+    {
+      "start": 1796229343.734161,
+      "end": 1796229343.8554335,
+      "watts": 27.57428
+    },
+    {
+      "start": 1796229343.8554335,
+      "end": 1796229343.9769115,
+      "watts": 27.60164
+    },
+    {
+      "start": 1796229343.9769118,
+      "end": 1796229344.098225,
+      "watts": 27.301160000000003
+    },
+    {
+      "start": 1796229344.098225,
+      "end": 1796229344.2194939,
+      "watts": 28.15232
+    },
+    {
+      "start": 1796229344.2194939,
+      "end": 1796229344.3409789,
+      "watts": 27.163880000000002
+    },
+    {
+      "start": 1796229344.3409789,
+      "end": 1796229344.4625459,
+      "watts": 33.05175
+    },
+    {
+      "start": 1796229344.4625459,
+      "end": 1796229344.583917,
+      "watts": 35.239
+    },
+    {
+      "start": 1796229344.583917,
+      "end": 1796229344.7052252,
+      "watts": 35.587019999999995
+    },
+    {
+      "start": 1796229344.7052252,
+      "end": 1796229344.8244052,
+      "watts": 35.91206
+    },
+    {
+      "start": 1796229344.8244052,
+      "end": 1796229344.9459317,
+      "watts": 31.31004
+    },
+    {
+      "start": 1796229344.9459317,
+      "end": 1796229345.0678012,
+      "watts": 27.5048
+    },
+    {
+      "start": 1796229345.0678012,
+      "end": 1796229345.1892257,
+      "watts": 27.366739999999997
+    },
+    {
+      "start": 1796229345.1892257,
+      "end": 1796229345.3095,
+      "watts": 27.52875
+    },
+    {
+      "start": 1796229345.3095002,
+      "end": 1796229345.4309273,
+      "watts": 27.37448
+    },
+    {
+      "start": 1796229345.4309273,
+      "end": 1796229345.5523043,
+      "watts": 27.32807
+    },
+    {
+      "start": 1796229345.5523043,
+      "end": 1796229345.6738358,
+      "watts": 27.65536
+    },
+    {
+      "start": 1796229345.6738358,
+      "end": 1796229345.795367,
+      "watts": 33.02854
+    },
+    {
+      "start": 1796229345.795367,
+      "end": 1796229345.9168553,
+      "watts": 34.49712
+    },
+    {
+      "start": 1796229345.9168553,
+      "end": 1796229346.038193,
+      "watts": 36.18009000000001
+    },
+    {
+      "start": 1796229346.038193,
+      "end": 1796229346.1597695,
+      "watts": 31.01743
+    },
+    {
+      "start": 1796229346.1597698,
+      "end": 1796229346.281381,
+      "watts": 27.1603
+    },
+    {
+      "start": 1796229346.2813807,
+      "end": 1796229346.403004,
+      "watts": 27.609899999999996
+    },
+    {
+      "start": 1796229346.403004,
+      "end": 1796229346.5245245,
+      "watts": 27.27115
+    },
+    {
+      "start": 1796229346.5245245,
+      "end": 1796229346.645929,
+      "watts": 27.453599999999998
+    },
+    {
+      "start": 1796229346.645929,
+      "end": 1796229346.767395,
+      "watts": 27.70324
+    },
+    {
+      "start": 1796229346.7673953,
+      "end": 1796229346.888811,
+      "watts": 27.43461
+    },
+    {
+      "start": 1796229346.888811,
+      "end": 1796229347.0104187,
+      "watts": 28.0657
+    },
+    {
+      "start": 1796229347.0104187,
+      "end": 1796229347.1317966,
+      "watts": 32.23814
+    },
+    {
+      "start": 1796229347.1317966,
+      "end": 1796229347.2525625,
+      "watts": 37.1297
+    },
+    {
+      "start": 1796229347.2525623,
+      "end": 1796229347.3731992,
+      "watts": 35.014160000000004
+    },
+    {
+      "start": 1796229347.3731992,
+      "end": 1796229347.4947076,
+      "watts": 28.302550000000004
+    },
+    {
+      "start": 1796229347.4947076,
+      "end": 1796229347.6148632,
+      "watts": 27.1648
+    },
+    {
+      "start": 1796229347.614863,
+      "end": 1796229347.7363415,
+      "watts": 27.34639
+    },
+    {
+      "start": 1796229347.7363415,
+      "end": 1796229347.8576229,
+      "watts": 27.41562
+    },
+    {
+      "start": 1796229347.8576229,
+      "end": 1796229347.9790013,
+      "watts": 27.41835
+    },
+    {
+      "start": 1796229347.9790013,
+      "end": 1796229348.1003792,
+      "watts": 27.344399999999997
+    },
+    {
+      "start": 1796229348.1003792,
+      "end": 1796229348.221725,
+      "watts": 27.25269
+    },
+    {
+      "start": 1796229348.221725,
+      "end": 1796229348.3431196,
+      "watts": 30.66029
+    },
+    {
+      "start": 1796229348.3431194,
+      "end": 1796229348.4643192,
+      "watts": 34.86803
+    },
+    {
+      "start": 1796229348.4643192,
+      "end": 1796229348.5861104,
+      "watts": 34.69056
+    },
+    {
+      "start": 1796229348.5861106,
+      "end": 1796229348.707543,
+      "watts": 29.32499
+    },
+    {
+      "start": 1796229348.707543,
+      "end": 1796229348.82903,
+      "watts": 29.435200000000002
+    },
+    {
+      "start": 1796229348.82903,
+      "end": 1796229348.9506075,
+      "watts": 28.13843
+    },
+    {
+      "start": 1796229348.9506073,
+      "end": 1796229349.072367,
+      "watts": 29.270789999999998
+    },
+    {
+      "start": 1796229349.072367,
+      "end": 1796229349.193844,
+      "watts": 27.74184
+    },
+    {
+      "start": 1796229349.193844,
+      "end": 1796229349.3152673,
+      "watts": 27.45763
+    },
+    {
+      "start": 1796229349.3152673,
+      "end": 1796229349.4368258,
+      "watts": 27.822020000000002
+    },
+    {
+      "start": 1796229349.4368258,
+      "end": 1796229349.5569007,
+      "watts": 29.872970000000002
+    },
+    {
+      "start": 1796229349.556901,
+      "end": 1796229349.6783059,
+      "watts": 36.41534
+    },
+    {
+      "start": 1796229349.6783056,
+      "end": 1796229349.7994928,
+      "watts": 35.1852
+    },
+    {
+      "start": 1796229349.799493,
+      "end": 1796229349.9207141,
+      "watts": 32.35413
+    },
+    {
+      "start": 1796229349.9207141,
+      "end": 1796229350.0421762,
+      "watts": 27.383039999999998
+    },
+    {
+      "start": 1796229350.0421762,
+      "end": 1796229350.1635983,
+      "watts": 3.40136
+    },
+    {
+      "start": 1796229350.1635983,
+      "end": 1796229350.28426,
+      "watts": 51.72304999999999
+    },
+    {
+      "start": 1796229350.28426,
+      "end": 1796229350.4057171,
+      "watts": 27.75471
+    },
+    {
+      "start": 1796229350.4057171,
+      "end": 1796229350.5273187,
+      "watts": 27.48321
+    },
+    {
+      "start": 1796229350.527319,
+      "end": 1796229350.648718,
+      "watts": 27.56193
+    },
+    {
+      "start": 1796229350.648718,
+      "end": 1796229350.770399,
+      "watts": 26.93111
+    },
+    {
+      "start": 1796229350.770399,
+      "end": 1796229350.8920114,
+      "watts": 33.64789
+    },
+    {
+      "start": 1796229350.8920114,
+      "end": 1796229351.0133526,
+      "watts": 36.286139999999996
+    },
+    {
+      "start": 1796229351.0133529,
+      "end": 1796229351.1346085,
+      "watts": 35.81682
+    },
+    {
+      "start": 1796229351.1346085,
+      "end": 1796229351.2559185,
+      "watts": 28.53022
+    },
+    {
+      "start": 1796229351.2559185,
+      "end": 1796229351.3773792,
+      "watts": 27.63853
+    },
+    {
+      "start": 1796229351.3773792,
+      "end": 1796229351.4987574,
+      "watts": 28.15172
+    },
+    {
+      "start": 1796229351.4987574,
+      "end": 1796229351.6203842,
+      "watts": 27.40353
+    },
+    {
+      "start": 1796229351.6203842,
+      "end": 1796229351.7418938,
+      "watts": 27.54511
+    },
+    {
+      "start": 1796229351.7418938,
+      "end": 1796229351.8634295,
+      "watts": 29.83483
+    },
+    {
+      "start": 1796229351.8634295,
+      "end": 1796229351.9841826,
+      "watts": 27.70947
+    },
+    {
+      "start": 1796229351.9841826,
+      "end": 1796229352.1056855,
+      "watts": 29.85116
+    },
+    {
+      "start": 1796229352.1056855,
+      "end": 1796229352.2270525,
+      "watts": 34.47397
+    },
+    {
+      "start": 1796229352.2270525,
+      "end": 1796229352.3482876,
+      "watts": 36.3674
+    },
+    {
+      "start": 1796229352.3482876,
+      "end": 1796229352.4693935,
+      "watts": 32.26099
+    },
+    {
+      "start": 1796229352.4693935,
+      "end": 1796229352.5908098,
+      "watts": 28.002809999999997
+    },
+    {
+      "start": 1796229352.5908098,
+      "end": 1796229352.7105298,
+      "watts": 41.9229
+    },
+    {
+      "start": 1796229352.7105298,
+      "end": 1796229352.8329544,
+      "watts": 48.046
+    },
+    {
+      "start": 1796229352.8329544,
+      "end": 1796229352.9547338,
+      "watts": 28.4366
+    },
+    {
+      "start": 1796229352.9547338,
+      "end": 1796229353.0764253,
+      "watts": 27.972399999999997
+    },
+    {
+      "start": 1796229353.0764253,
+      "end": 1796229353.1979377,
+      "watts": 27.865489999999998
+    },
+    {
+      "start": 1796229353.1979375,
+      "end": 1796229353.3193488,
+      "watts": 27.814589999999995
+    },
+    {
+      "start": 1796229353.3193488,
+      "end": 1796229353.4409378,
+      "watts": 32.48656
+    },
+    {
+      "start": 1796229353.4409378,
+      "end": 1796229353.5612593,
+      "watts": 37.69897
+    },
+    {
+      "start": 1796229353.5612593,
+      "end": 1796229353.6829553,
+      "watts": 36.5748
+    },
+    {
+      "start": 1796229353.6829553,
+      "end": 1796229353.8043556,
+      "watts": 33.1136
+    },
+    {
+      "start": 1796229353.8043556,
+      "end": 1796229353.9259286,
+      "watts": 27.983190000000004
+    },
+    {
+      "start": 1796229353.9259286,
+      "end": 1796229354.048924,
+      "watts": 27.797810000000002
+    },
+    {
+      "start": 1796229354.048924,
+      "end": 1796229354.1694202,
+      "watts": 39.1298
+    },
+    {
+      "start": 1796229354.1694202,
+      "end": 1796229354.2919502,
+      "watts": 31.355580000000003
+    },
+    {
+      "start": 1796229354.2919502,
+      "end": 1796229354.4129946,
+      "watts": 28.68368
+    },
+    {
+      "start": 1796229354.4129946,
+      "end": 1796229354.535109,
+      "watts": 28.14574
+    },
+    {
+      "start": 1796229354.535109,
+      "end": 1796229354.6564097,
+      "watts": 28.33457
+    },
+    {
+      "start": 1796229354.6564097,
+      "end": 1796229354.7786639,
+      "watts": 33.94568
+    },
+    {
+      "start": 1796229354.7786639,
+      "end": 1796229354.8994875,
+      "watts": 39.54525
+    },
+    {
+      "start": 1796229354.8994875,
+      "end": 1796229355.0215113,
+      "watts": 37.98439
+    },
+    {
+      "start": 1796229355.0215113,
+      "end": 1796229355.1431673,
+      "watts": 31.424730000000004
+    },
+    {
+      "start": 1796229355.1431673,
+      "end": 1796229355.2647455,
+      "watts": 27.92438
+    },
+    {
+      "start": 1796229355.2647455,
+      "end": 1796229355.3864112,
+      "watts": 27.846780000000003
+    },
+    {
+      "start": 1796229355.3864112,
+      "end": 1796229355.5080323,
+      "watts": 27.69259
+    },
+    {
+      "start": 1796229355.5080323,
+      "end": 1796229355.6294403,
+      "watts": 27.724670000000003
+    },
+    {
+      "start": 1796229355.6294403,
+      "end": 1796229355.7508922,
+      "watts": 27.65708
+    },
+    {
+      "start": 1796229355.7508922,
+      "end": 1796229355.8724062,
+      "watts": 27.733439999999998
+    },
+    {
+      "start": 1796229355.872406,
+      "end": 1796229355.9938452,
+      "watts": 27.79169
+    },
+    {
+      "start": 1796229355.9938452,
+      "end": 1796229356.1151042,
+      "watts": 32.5337
+    },
+    {
+      "start": 1796229356.1151042,
+      "end": 1796229356.236435,
+      "watts": 36.35522
+    },
+    {
+      "start": 1796229356.236435,
+      "end": 1796229356.357809,
+      "watts": 34.87564999999999
+    },
+    {
+      "start": 1796229356.357809,
+      "end": 1796229356.4777079,
+      "watts": 29.324759999999998
+    },
+    {
+      "start": 1796229356.4777079,
+      "end": 1796229356.5993402,
+      "watts": 27.36939
+    },
+    {
+      "start": 1796229356.5993402,
+      "end": 1796229356.7207072,
+      "watts": 27.69291
+    },
+    {
+      "start": 1796229356.7207072,
+      "end": 1796229356.8421035,
+      "watts": 27.694460000000003
+    },
+    {
+      "start": 1796229356.8421035,
+      "end": 1796229356.9634914,
+      "watts": 27.60575
+    },
+    {
+      "start": 1796229356.9634914,
+      "end": 1796229357.0848308,
+      "watts": 27.583740000000002
+    },
+    {
+      "start": 1796229357.084831,
+      "end": 1796229357.2063246,
+      "watts": 27.548789999999997
+    },
+    {
+      "start": 1796229357.2063246,
+      "end": 1796229357.3276877,
+      "watts": 29.7207
+    },
+    {
+      "start": 1796229357.3276877,
+      "end": 1796229357.4491236,
+      "watts": 32.37102
+    },
+    {
+      "start": 1796229357.4491236,
+      "end": 1796229357.5704203,
+      "watts": 36.29943
+    },
+    {
+      "start": 1796229357.5704203,
+      "end": 1796229357.6914835,
+      "watts": 33.47016000000001
+    },
+    {
+      "start": 1796229357.6914837,
+      "end": 1796229357.8128457,
+      "watts": 27.784599999999998
+    },
+    {
+      "start": 1796229357.8128457,
+      "end": 1796229357.9341753,
+      "watts": 28.03104
+    },
+    {
+      "start": 1796229357.9341753,
+      "end": 1796229358.0559633,
+      "watts": 29.55138
+    },
+    {
+      "start": 1796229358.0559633,
+      "end": 1796229358.1775055,
+      "watts": 28.064280000000004
+    },
+    {
+      "start": 1796229358.1775053,
+      "end": 1796229358.2991807,
+      "watts": 27.787059999999997
+    },
+    {
+      "start": 1796229358.2991807,
+      "end": 1796229358.4206586,
+      "watts": 27.856939999999998
+    },
+    {
+      "start": 1796229358.4206586,
+      "end": 1796229358.5419984,
+      "watts": 28.05343
+    },
+    {
+      "start": 1796229358.5419984,
+      "end": 1796229358.6616893,
+      "watts": 34.47218
+    },
+    {
+      "start": 1796229358.6616893,
+      "end": 1796229358.7831445,
+      "watts": 35.89796
+    },
+    {
+      "start": 1796229358.7831445,
+      "end": 1796229358.9047687,
+      "watts": 35.667190000000005
+    },
+    {
+      "start": 1796229358.9047687,
+      "end": 1796229359.0261672,
+      "watts": 32.92465
+    },
+    {
+      "start": 1796229359.0261672,
+      "end": 1796229359.147919,
+      "watts": 28.213160000000002
+    },
+    {
+      "start": 1796229359.147919,
+      "end": 1796229359.270052,
+      "watts": 27.74031
+    },
+    {
+      "start": 1796229359.270052,
+      "end": 1796229359.3915133,
+      "watts": 28.01711
+    },
+    {
+      "start": 1796229359.391513,
+      "end": 1796229359.5129619,
+      "watts": 28.143600000000003
+    },
+    {
+      "start": 1796229359.5129619,
+      "end": 1796229359.6344593,
+      "watts": 28.08285
+    },
+    {
+      "start": 1796229359.6344593,
+      "end": 1796229359.755934,
+      "watts": 27.6765
+    },
+    {
+      "start": 1796229359.7559342,
+      "end": 1796229359.87725,
+      "watts": 27.81169
+    },
+    {
+      "start": 1796229359.87725,
+      "end": 1796229359.998568,
+      "watts": 33.746
+    },
+    {
+      "start": 1796229359.998568,
+      "end": 1796229360.1198387,
+      "watts": 35.9114
+    },
+    {
+      "start": 1796229360.1198387,
+      "end": 1796229360.2409863,
+      "watts": 35.30402
+    },
+    {
+      "start": 1796229360.2409863,
+      "end": 1796229360.3622556,
+      "watts": 30.5766
+    },
+    {
+      "start": 1796229360.3622558,
+      "end": 1796229360.4839659,
+      "watts": 27.672279999999997
+    },
+    {
+      "start": 1796229360.4839659,
+      "end": 1796229360.604855,
+      "watts": 28.033900000000003
+    },
+    {
+      "start": 1796229360.604855,
+      "end": 1796229360.726268,
+      "watts": 27.764689999999998
+    },
+    {
+      "start": 1796229360.726268,
+      "end": 1796229360.8476214,
+      "watts": 27.86082
+    },
+    {
+      "start": 1796229360.8476214,
+      "end": 1796229360.9690976,
+      "watts": 27.74208
+    },
+    {
+      "start": 1796229360.9690976,
+      "end": 1796229361.0905282,
+      "watts": 29.407690000000002
+    },
+    {
+      "start": 1796229361.0905282,
+      "end": 1796229361.2124844,
+      "watts": 29.502470000000002
+    },
+    {
+      "start": 1796229361.2124844,
+      "end": 1796229361.334076,
+      "watts": 34.75569
+    },
+    {
+      "start": 1796229361.334076,
+      "end": 1796229361.4553668,
+      "watts": 35.96304
+    },
+    {
+      "start": 1796229361.455367,
+      "end": 1796229361.57545,
+      "watts": 35.97513
+    },
+    {
+      "start": 1796229361.57545,
+      "end": 1796229361.696686,
+      "watts": 28.671339999999997
+    },
+    {
+      "start": 1796229361.696686,
+      "end": 1796229361.818078,
+      "watts": 27.87661
+    },
+    {
+      "start": 1796229361.8180778,
+      "end": 1796229361.9393656,
+      "watts": 27.884120000000003
+    },
+    {
+      "start": 1796229361.9393659,
+      "end": 1796229362.0606894,
+      "watts": 27.809919999999998
+    },
+    {
+      "start": 1796229362.0606894,
+      "end": 1796229362.1819935,
+      "watts": 27.83093
+    },
+    {
+      "start": 1796229362.1819935,
+      "end": 1796229362.3033476,
+      "watts": 27.745279999999998
+    },
+    {
+      "start": 1796229362.3033476,
+      "end": 1796229362.4246967,
+      "watts": 27.771099999999997
+    },
+    {
+      "start": 1796229362.4246967,
+      "end": 1796229362.5461092,
+      "watts": 30.754630000000002
+    },
+    {
+      "start": 1796229362.5461092,
+      "end": 1796229362.6655302,
+      "watts": 41.08155
+    },
+    {
+      "start": 1796229362.66553,
+      "end": 1796229362.7858822,
+      "watts": 63.231100000000005
+    },
+    {
+      "start": 1796229362.7858825,
+      "end": 1796229362.907798,
+      "watts": 33.77751
+    },
+    {
+      "start": 1796229362.9077978,
+      "end": 1796229363.0296836,
+      "watts": 28.22321
+    },
+    {
+      "start": 1796229363.0296838,
+      "end": 1796229363.1516328,
+      "watts": 28.34795
+    },
+    {
+      "start": 1796229363.1516328,
+      "end": 1796229363.272911,
+      "watts": 28.0265
+    },
+    {
+      "start": 1796229363.2729108,
+      "end": 1796229363.3945189,
+      "watts": 28.114910000000002
+    },
+    {
+      "start": 1796229363.3945189,
+      "end": 1796229363.516236,
+      "watts": 28.089760000000002
+    },
+    {
+      "start": 1796229363.5162363,
+      "end": 1796229363.637894,
+      "watts": 28.09525
+    },
+    {
+      "start": 1796229363.637894,
+      "end": 1796229363.7584767,
+      "watts": 30.23644
+    },
+    {
+      "start": 1796229363.7584767,
+      "end": 1796229363.8806326,
+      "watts": 32.67134
+    },
+    {
+      "start": 1796229363.8806326,
+      "end": 1796229364.0021982,
+      "watts": 36.029900000000005
+    },
+    {
+      "start": 1796229364.0021982,
+      "end": 1796229364.121804,
+      "watts": 37.54835
+    },
+    {
+      "start": 1796229364.1218042,
+      "end": 1796229364.2418783,
+      "watts": 33.19621
+    },
+    {
+      "start": 1796229364.241878,
+      "end": 1796229364.363359,
+      "watts": 28.24318
+    },
+    {
+      "start": 1796229364.3633592,
+      "end": 1796229364.485,
+      "watts": 28.47733
+    },
+    {
+      "start": 1796229364.485,
+      "end": 1796229364.6067336,
+      "watts": 28.23374
+    },
+    {
+      "start": 1796229364.6067336,
+      "end": 1796229364.7283154,
+      "watts": 28.47472
+    },
+    {
+      "start": 1796229364.728315,
+      "end": 1796229364.8500524,
+      "watts": 34.10627
+    },
+    {
+      "start": 1796229364.8500526,
+      "end": 1796229364.972182,
+      "watts": 28.518939999999997
+    },
+    {
+      "start": 1796229364.972182,
+      "end": 1796229365.0943606,
+      "watts": 27.459760000000003
+    },
+    {
+      "start": 1796229365.0943606,
+      "end": 1796229365.215953,
+      "watts": 33.20928
+    },
+    {
+      "start": 1796229365.215953,
+      "end": 1796229365.3373208,
+      "watts": 36.05573
+    },
+    {
+      "start": 1796229365.3373208,
+      "end": 1796229365.4584823,
+      "watts": 35.085440000000006
+    },
+    {
+      "start": 1796229365.4584823,
+      "end": 1796229365.5797126,
+      "watts": 29.58826
+    },
+    {
+      "start": 1796229365.5797126,
+      "end": 1796229365.7010968,
+      "watts": 27.94432
+    },
+    {
+      "start": 1796229365.7010968,
+      "end": 1796229365.8224487,
+      "watts": 27.927079999999997
+    },
+    {
+      "start": 1796229365.8224487,
+      "end": 1796229365.9423223,
+      "watts": 27.92112
+    },
+    {
+      "start": 1796229365.9423223,
+      "end": 1796229366.0637853,
+      "watts": 28.04965
+    },
+    {
+      "start": 1796229366.0637853,
+      "end": 1796229366.18555,
+      "watts": 27.766690000000004
+    },
+    {
+      "start": 1796229366.18555,
+      "end": 1796229366.3071065,
+      "watts": 28.168010000000002
+    },
+    {
+      "start": 1796229366.3071065,
+      "end": 1796229366.428481,
+      "watts": 29.15768
+    },
+    {
+      "start": 1796229366.428481,
+      "end": 1796229366.5497382,
+      "watts": 35.15671
+    },
+    {
+      "start": 1796229366.549738,
+      "end": 1796229366.6709626,
+      "watts": 36.59323
+    },
+    {
+      "start": 1796229366.6709626,
+      "end": 1796229366.7921407,
+      "watts": 34.69276
+    },
+    {
+      "start": 1796229366.7921407,
+      "end": 1796229366.913437,
+      "watts": 28.343880000000002
+    },
+    {
+      "start": 1796229366.913437,
+      "end": 1796229367.036243,
+      "watts": 27.81622
+    },
+    {
+      "start": 1796229367.036243,
+      "end": 1796229367.1578667,
+      "watts": 28.44842
+    },
+    {
+      "start": 1796229367.1578667,
+      "end": 1796229367.2796125,
+      "watts": 30.30901
+    },
+    {
+      "start": 1796229367.2796125,
+      "end": 1796229367.4011896,
+      "watts": 28.311280000000004
+    },
+    {
+      "start": 1796229367.4011896,
+      "end": 1796229367.522601,
+      "watts": 28.31697
+    },
+    {
+      "start": 1796229367.522601,
+      "end": 1796229367.6422896,
+      "watts": 28.06442
+    },
+    {
+      "start": 1796229367.6422896,
+      "end": 1796229367.7638526,
+      "watts": 31.892910000000004
+    },
+    {
+      "start": 1796229367.7638526,
+      "end": 1796229367.885146,
+      "watts": 34.412440000000004
+    },
+    {
+      "start": 1796229367.885146,
+      "end": 1796229368.0063858,
+      "watts": 36.56387
+    },
+    {
+      "start": 1796229368.0063858,
+      "end": 1796229368.1274183,
+      "watts": 35.70120000000001
+    },
+    {
+      "start": 1796229368.1274185,
+      "end": 1796229368.2485542,
+      "watts": 29.08307
+    },
+    {
+      "start": 1796229368.2485542,
+      "end": 1796229368.369955,
+      "watts": 28.06404
+    },
+    {
+      "start": 1796229368.369955,
+      "end": 1796229368.4912727,
+      "watts": 28.09159
+    },
+    {
+      "start": 1796229368.4912724,
+      "end": 1796229368.6126373,
+      "watts": 28.212439999999997
+    },
+    {
+      "start": 1796229368.6126375,
+      "end": 1796229368.734115,
+      "watts": 29.28116
+    },
+    {
+      "start": 1796229368.734115,
+      "end": 1796229368.8560777,
+      "watts": 29.53361
+    },
+    {
+      "start": 1796229368.8560777,
+      "end": 1796229368.9776883,
+      "watts": 28.41032
+    },
+    {
+      "start": 1796229368.977688,
+      "end": 1796229369.0990987,
+      "watts": 30.61515
+    },
+    {
+      "start": 1796229369.099099,
+      "end": 1796229369.2205312,
+      "watts": 34.9495
+    },
+    {
+      "start": 1796229369.2205312,
+      "end": 1796229369.3418043,
+      "watts": 36.15805
+    },
+    {
+      "start": 1796229369.341804,
+      "end": 1796229369.4628794,
+      "watts": 35.98583
+    },
+    {
+      "start": 1796229369.4628794,
+      "end": 1796229369.5843804,
+      "watts": 29.966829999999998
+    },
+    {
+      "start": 1796229369.5843804,
+      "end": 1796229369.7058687,
+      "watts": 28.16732
+    },
+    {
+      "start": 1796229369.7058687,
+      "end": 1796229369.8272085,
+      "watts": 28.30067
+    },
+    {
+      "start": 1796229369.8272085,
+      "end": 1796229369.9486473,
+      "watts": 28.08004
+    },
+    {
+      "start": 1796229369.9486473,
+      "end": 1796229370.069361,
+      "watts": 28.13274
+    },
+    {
+      "start": 1796229370.0693607,
+      "end": 1796229370.1895757,
+      "watts": 28.08308
+    },
+    {
+      "start": 1796229370.1895757,
+      "end": 1796229370.3109918,
+      "watts": 5.32055
+    },
+    {
+      "start": 1796229370.3109918,
+      "end": 1796229370.4327486,
+      "watts": 55.109939999999995
+    },
+    {
+      "start": 1796229370.4327483,
+      "end": 1796229370.5541177,
+      "watts": 34.05309
+    },
+    {
+      "start": 1796229370.5541177,
+      "end": 1796229370.6754327,
+      "watts": 36.788590000000006
+    },
+    {
+      "start": 1796229370.675433,
+      "end": 1796229370.7967038,
+      "watts": 35.828849999999996
+    },
+    {
+      "start": 1796229370.7967036,
+      "end": 1796229370.917977,
+      "watts": 29.36335
+    },
+    {
+      "start": 1796229370.917977,
+      "end": 1796229371.0393329,
+      "watts": 28.132189999999998
+    },
+    {
+      "start": 1796229371.0393329,
+      "end": 1796229371.1607022,
+      "watts": 28.40092
+    },
+    {
+      "start": 1796229371.1607022,
+      "end": 1796229371.2823868,
+      "watts": 28.27805
+    },
+    {
+      "start": 1796229371.2823868,
+      "end": 1796229371.4038935,
+      "watts": 28.253589999999996
+    },
+    {
+      "start": 1796229371.4038937,
+      "end": 1796229371.5254028,
+      "watts": 28.31884
+    },
+    {
+      "start": 1796229371.5254028,
+      "end": 1796229371.6468248,
+      "watts": 3.64844
+    },
+    {
+      "start": 1796229371.6468246,
+      "end": 1796229371.767212,
+      "watts": 55.11378
+    },
+    {
+      "start": 1796229371.767212,
+      "end": 1796229371.8886445,
+      "watts": 33.82125
+    },
+    {
+      "start": 1796229371.8886447,
+      "end": 1796229372.0098598,
+      "watts": 37.11586
+    },
+    {
+      "start": 1796229372.0098598,
+      "end": 1796229372.130973,
+      "watts": 33.935159999999996
+    },
+    {
+      "start": 1796229372.130973,
+      "end": 1796229372.2523184,
+      "watts": 3.48592
+    },
+    {
+      "start": 1796229372.2523184,
+      "end": 1796229372.373811,
+      "watts": 53.03199000000001
+    },
+    {
+      "start": 1796229372.3738112,
+      "end": 1796229372.49524,
+      "watts": 28.115260000000003
+    },
+    {
+      "start": 1796229372.49524,
+      "end": 1796229372.6166599,
+      "watts": 28.850240000000003
+    },
+    {
+      "start": 1796229372.6166599,
+      "end": 1796229372.7368119,
+      "watts": 49.0129
+    },
+    {
+      "start": 1796229372.7368116,
+      "end": 1796229372.857518,
+      "watts": 39.7162
+    },
+    {
+      "start": 1796229372.8575182,
+      "end": 1796229372.9780974,
+      "watts": 28.827450000000002
+    },
+    {
+      "start": 1796229372.9780974,
+      "end": 1796229373.099584,
+      "watts": 32.23398
+    },
+    {
+      "start": 1796229373.099584,
+      "end": 1796229373.2208884,
+      "watts": 36.43737
+    },
+    {
+      "start": 1796229373.2208881,
+      "end": 1796229373.342145,
+      "watts": 38.19991
+    },
+    {
+      "start": 1796229373.3421452,
+      "end": 1796229373.4642649,
+      "watts": 33.18875
+    },
+    {
+      "start": 1796229373.4642646,
+      "end": 1796229373.5859814,
+      "watts": 28.46775
+    },
+    {
+      "start": 1796229373.5859814,
+      "end": 1796229373.707518,
+      "watts": 28.48518
+    },
+    {
+      "start": 1796229373.707518,
+      "end": 1796229373.8274884,
+      "watts": 30.83263
+    },
+    {
+      "start": 1796229373.8274884,
+      "end": 1796229373.9480054,
+      "watts": 28.817510000000002
+    },
+    {
+      "start": 1796229373.9480054,
+      "end": 1796229374.069793,
+      "watts": 28.66466
+    },
+    {
+      "start": 1796229374.0697927,
+      "end": 1796229374.1912334,
+      "watts": 28.47482
+    },
+    {
+      "start": 1796229374.1912334,
+      "end": 1796229374.31268,
+      "watts": 18.05732
+    },
+    {
+      "start": 1796229374.31268,
+      "end": 1796229374.4350698,
+      "watts": 1.773019
+    },
+    {
+      "start": 1796229374.4350698,
+      "end": 1796229374.5704603,
+      "watts": 1.0266600000000001
+    },
+    {
+      "start": 1796229374.5704603,
+      "end": 1796229374.7057557,
+      "watts": 1.833025
+    },
+    {
+      "start": 1796229374.7057557,
+      "end": 1796229374.8401535,
+      "watts": 3.683095
+    },
+    {
+      "start": 1796229374.8401535,
+      "end": 1796229374.9742997,
+      "watts": 1.5058209999999999
+    },
+    {
+      "start": 1796229374.9742997,
+      "end": 1796229375.111222,
+      "watts": 1.02978
+    },
+    {
+      "start": 1796229375.1112218,
+      "end": 1796229375.2459679,
+      "watts": 1.024149
+    },
+    {
+      "start": 1796229375.2459679,
+      "end": 1796229375.3810499,
+      "watts": 1.058616
+    }
+  ]
+}

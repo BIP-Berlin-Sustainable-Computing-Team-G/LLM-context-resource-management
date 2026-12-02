@@ -1,0 +1,4324 @@
+{
+  "metadata": {
+    "git_commit": "904f88a05c72a53630250591d9d66ee238b04aa4",
+    "git_dirty": false,
+    "macos_version": "27.2.1",
+    "macos_build": "26B131",
+    "architecture": "arm64",
+    "chip": "Apple M5 Pro",
+    "memory_bytes": "51539607552",
+    "power_state": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=24379491)\t80%; AC attached; not charging present: true",
+    "power_mode": "Battery Power:\n Sleep On Power Button 1\n powermode            1\n standby              1\n ttyskeepawake        1\n hibernatemode        3\n powernap             1\n hibernatefile        /var/vm/sleepimage\n displaysleep         2\n womp                 0\n networkoversleep     0\n sleep                1\n lessbright           1\n tcpkeepalive         1\n disksleep            10\nAC Power:\n Sleep On Power Button 1\n powermode            0\n standby              1\n ttyskeepawake        1\n hibernatemode        3\n powernap             1\n hibernatefile        /var/vm/sleepimage\n displaysleep         20\n womp                 1\n networkoversleep     0\n sleep                1\n tcpkeepalive         1\n disksleep            10",
+    "python": "3.14.0",
+    "packages": {
+      "Authlib": "1.9.10",
+      "Pygments": "2.21.0",
+      "RapidFuzz": "3.14.6",
+      "annotated-doc": "0.0.7",
+      "annotated-types": "0.8.0",
+      "arrow": "1.4.0",
+      "certifi": "2026.10.23",
+      "cffi": "2.1.1",
+      "charset-normalizer": "3.5.2",
+      "click": "8.5.1",
+      "codecarbon": "3.2.8",
+      "contourpy": "1.4.0",
+      "cryptography": "50.0.2",
+      "cycler": "0.12.1",
+      "fonttools": "4.68.0",
+      "idna": "3.20",
+      "joserfc": "1.8.0",
+      "kiwisolver": "1.5.1",
+      "markdown-it-py": "4.3.0",
+      "matplotlib": "3.11.2",
+      "mdurl": "0.1.2",
+      "numpy": "2.5.5",
+      "nvidia-ml-py": "13.615.71",
+      "packaging": "26.3",
+      "pandas": "3.1.1",
+      "pillow": "13.0.0",
+      "pip": "25.2",
+      "prometheus_client": "0.26.0",
+      "prompt_toolkit": "3.0.53",
+      "psutil": "7.2.2",
+      "py-cpuinfo": "9.0.0",
+      "pycountry": "26.2.16",
+      "pycparser": "3.12",
+      "pydantic": "2.14.4",
+      "pydantic_core": "2.50.5",
+      "pyparsing": "3.3.3",
+      "python-dateutil": "4.0.0",
+      "questionary": "2.1.1",
+      "requests": "2.34.2",
+      "rich": "15.0.0",
+      "shellingham": "1.5.4",
+      "typer": "0.29.2",
+      "typing-inspection": "0.4.5",
+      "typing_extensions": "4.16.0",
+      "tzdata": "2026.6",
+      "urllib3": "2.8.0",
+      "wcwidth": "0.9.4"
+    },
+    "invocation_id": "7b406851854d4102b9cf2012f938606e",
+    "config_path": "experiments/rq2_strategies/config.toml",
+    "config_sha256": "213e3ec4b6285531ef89aa3a1d5efcf0dabad1cf2ac1dd8bc8af7636696aef85",
+    "config": {
+      "server": {
+        "binary": "/opt/homebrew/bin/llama-server",
+        "build": 12359,
+        "model_path": "~/Models/Qwen_Qwen3.5-4B-Q4_K_M.gguf",
+        "model_sha256": "13c16f426047e2de38cd075bdade4a7bcbc8c774384876f677740cda65f8a983",
+        "port": 18403,
+        "flags": [
+          "--no-mmproj",
+          "--ctx-size",
+          "32768",
+          "--no-context-shift",
+          "--cache-ram",
+          "0"
+        ],
+        "cache_on_flags": [],
+        "cache_off_flags": [
+          "--no-cache-prompt"
+        ]
+      },
+      "measurement": {
+        "max_tokens": 64,
+        "quality_max_tokens": 256,
+        "summary_max_tokens": 256,
+        "summary_prompt": "Update the conversation summary using the supplied previous summary and new turns. Preserve exact names, codes, values, and their labels. Return only the updated summary.",
+        "batch_token_budget": 512,
+        "cooldown_seconds": 15,
+        "idle_seconds": 10,
+        "interval_ms": 100,
+        "powermetrics_extra_flags": [],
+        "codecarbon_country": "DEU",
+        "codecarbon_interval_seconds": 15,
+        "codecarbon_enabled": false,
+        "warmup_turns": 3
+      },
+      "experiment": {
+        "cache": [
+          true,
+          false
+        ],
+        "seed": 42,
+        "workload_dir": "experiments/workload/conversations",
+        "strategies": [
+          "full",
+          "window",
+          "batch",
+          "rolling"
+        ],
+        "turns": [
+          10,
+          20,
+          40
+        ],
+        "repetitions": {
+          "energy": 5,
+          "quality": 1
+        },
+        "output_dir": "experiments/results/raw/rq2_strategies"
+      }
+    },
+    "seed": 42,
+    "sampling_interval_ms": 100,
+    "experiment": "rq2_strategies",
+    "dry_run": false,
+    "schema_version": 1,
+    "workload_order": [
+      "code",
+      "reasoning",
+      "text",
+      "tokenization"
+    ],
+    "model_path": "/Users/janbancerewicz/Models/Qwen_Qwen3.5-4B-Q4_K_M.gguf",
+    "model_sha256": "13c16f426047e2de38cd075bdade4a7bcbc8c774384876f677740cda65f8a983",
+    "llama_version": "version: 1.0.0 (build 12359, commit b1b770d90)\nbuilt with AppleClang 21.0.0.21000401 for Darwin arm64",
+    "server_command": [
+      "/opt/homebrew/bin/llama-server",
+      "--host",
+      "127.0.0.1",
+      "-m",
+      "/Users/janbancerewicz/Models/Qwen_Qwen3.5-4B-Q4_K_M.gguf",
+      "-np",
+      "1",
+      "--offline",
+      "--slot-save-path",
+      "/Users/janbancerewicz/Documents/studia/777info/BERLIN/LLM-context-resource-management/scratch/llama-slots",
+      "--no-mmproj",
+      "--ctx-size",
+      "32768",
+      "--no-context-shift",
+      "--cache-ram",
+      "0",
+      "--port",
+      "18403"
+    ],
+    "server_props": {
+      "default_generation_settings": {
+        "params": {
+          "seed": 4294967295,
+          "temperature": 0.800000011920929,
+          "dynatemp_range": 0.0,
+          "dynatemp_exponent": 1.0,
+          "top_k": 40,
+          "top_p": 0.949999988079071,
+          "min_p": 0.05000000074505806,
+          "top_n_sigma": -1.0,
+          "xtc_probability": 0.0,
+          "xtc_threshold": 0.10000000149011612,
+          "typical_p": 1.0,
+          "repeat_last_n": 64,
+          "repeat_penalty": 1.0,
+          "presence_penalty": 0.0,
+          "frequency_penalty": 0.0,
+          "dry_multiplier": 0.0,
+          "dry_base": 1.75,
+          "dry_allowed_length": 2,
+          "dry_penalty_last_n": 64,
+          "mirostat": 0,
+          "mirostat_tau": 5.0,
+          "mirostat_eta": 0.10000000149011612,
+          "adaptive_target": -1.0,
+          "adaptive_decay": 0.8999999761581421,
+          "max_tokens": -1,
+          "n_predict": -1,
+          "n_keep": 0,
+          "n_discard": 0,
+          "ignore_eos": false,
+          "stream": false,
+          "n_probs": 0,
+          "min_keep": 0,
+          "chat_format": "Content-only",
+          "reasoning_format": "none",
+          "reasoning_in_content": false,
+          "generation_prompt": "",
+          "samplers": [
+            "penalties",
+            "dry",
+            "top_n_sigma",
+            "top_k",
+            "typ_p",
+            "top_p",
+            "min_p",
+            "xtc",
+            "temperature"
+          ],
+          "speculative.types": "none",
+          "timings_per_token": false,
+          "post_sampling_probs": false,
+          "backend_sampling": false,
+          "lora": []
+        },
+        "n_ctx": 32768
+      },
+      "total_slots": 1,
+      "model_alias": "/Users/janbancerewicz/Models/Qwen_Qwen3.5-4B-Q4_K_M.gguf",
+      "model_ftype": "Q4_K - Medium",
+      "model_path": "/Users/janbancerewicz/Models/Qwen_Qwen3.5-4B-Q4_K_M.gguf",
+      "modalities": {
+        "vision": false,
+        "video": false,
+        "audio": false
+      },
+      "media_marker": "<__media_Y9lO3zcmWhPPpNqP3XgfLV5oGZqnL8GM__>",
+      "endpoint_slots": true,
+      "endpoint_props": false,
+      "endpoint_metrics": false,
+      "ui": true,
+      "ui_settings": {},
+      "chat_template": "{%- set image_count = namespace(value=0) %}\n{%- set video_count = namespace(value=0) %}\n{%- macro render_content(content, do_vision_count, is_system_content=false) %}\n    {%- if content is string %}\n        {{- content }}\n    {%- elif content is iterable and content is not mapping %}\n        {%- for item in content %}\n            {%- if 'image' in item or 'image_url' in item or item.type == 'image' %}\n                {%- if is_system_content %}\n                    {{- raise_exception('System message cannot contain images.') }}\n                {%- endif %}\n                {%- if do_vision_count %}\n                    {%- set image_count.value = image_count.value + 1 %}\n                {%- endif %}\n                {%- if add_vision_id %}\n                    {{- 'Picture ' ~ image_count.value ~ ': ' }}\n                {%- endif %}\n                {{- '<|vision_start|><|image_pad|><|vision_end|>' }}\n            {%- elif 'video' in item or item.type == 'video' %}\n                {%- if is_system_content %}\n                    {{- raise_exception('System message cannot contain videos.') }}\n                {%- endif %}\n                {%- if do_vision_count %}\n                    {%- set video_count.value = video_count.value + 1 %}\n                {%- endif %}\n                {%- if add_vision_id %}\n                    {{- 'Video ' ~ video_count.value ~ ': ' }}\n                {%- endif %}\n                {{- '<|vision_start|><|video_pad|><|vision_end|>' }}\n            {%- elif 'text' in item %}\n                {{- item.text }}\n            {%- else %}\n                {{- raise_exception('Unexpected item type in content.') }}\n            {%- endif %}\n        {%- endfor %}\n    {%- elif content is none or content is undefined %}\n        {{- '' }}\n    {%- else %}\n        {{- raise_exception('Unexpected content type.') }}\n    {%- endif %}\n{%- endmacro %}\n{%- if not messages %}\n    {{- raise_exception('No messages provided.') }}\n{%- endif %}\n{%- if tools and tools is iterable and tools is not mapping %}\n    {{- '<|im_start|>system\\n' }}\n    {{- \"# Tools\\n\\nYou have access to the following functions:\\n\\n<tools>\" }}\n    {%- for tool in tools %}\n        {{- \"\\n\" }}\n        {{- tool | tojson }}\n    {%- endfor %}\n    {{- \"\\n</tools>\" }}\n    {{- '\\n\\nIf you choose to call a function ONLY reply in the following format with NO suffix:\\n\\n<tool_call>\\n<function=example_function_name>\\n<parameter=example_parameter_1>\\nvalue_1\\n</parameter>\\n<parameter=example_parameter_2>\\nThis is the value for the second parameter\\nthat can span\\nmultiple lines\\n</parameter>\\n</function>\\n</tool_call>\\n\\n<IMPORTANT>\\nReminder:\\n- Function calls MUST follow the specified format: an inner <function=...></function> block must be nested within <tool_call></tool_call> XML tags\\n- Required parameters MUST be specified\\n- You may provide optional reasoning for your function call in natural language BEFORE the function call, but NOT after\\n- If there is no function call available, answer the question like normal with your current knowledge and do not tell the user about function calls\\n</IMPORTANT>' }}\n    {%- if messages[0].role == 'system' %}\n        {%- set content = render_content(messages[0].content, false, true)|trim %}\n        {%- if content %}\n            {{- '\\n\\n' + content }}\n        {%- endif %}\n    {%- endif %}\n    {{- '<|im_end|>\\n' }}\n{%- else %}\n    {%- if messages[0].role == 'system' %}\n        {%- set content = render_content(messages[0].content, false, true)|trim %}\n        {{- '<|im_start|>system\\n' + content + '<|im_end|>\\n' }}\n    {%- endif %}\n{%- endif %}\n{%- set ns = namespace(multi_step_tool=true, last_query_index=messages|length - 1) %}\n{%- for message in messages[::-1] %}\n    {%- set index = (messages|length - 1) - loop.index0 %}\n    {%- if ns.multi_step_tool and message.role == \"user\" %}\n        {%- set content = render_content(message.content, false)|trim %}\n        {%- if not(content.startswith('<tool_response>') and content.endswith('</tool_response>')) %}\n            {%- set ns.multi_step_tool = false %}\n            {%- set ns.last_query_index = index %}\n        {%- endif %}\n    {%- endif %}\n{%- endfor %}\n{%- if ns.multi_step_tool %}\n    {{- raise_exception('No user query found in messages.') }}\n{%- endif %}\n{%- for message in messages %}\n    {%- set content = render_content(message.content, true)|trim %}\n    {%- if message.role == \"system\" %}\n        {%- if not loop.first %}\n            {{- raise_exception('System message must be at the beginning.') }}\n        {%- endif %}\n    {%- elif message.role == \"user\" %}\n        {{- '<|im_start|>' + message.role + '\\n' + content + '<|im_end|>' + '\\n' }}\n    {%- elif message.role == \"assistant\" %}\n        {%- set reasoning_content = '' %}\n        {%- if message.reasoning_content is string %}\n            {%- set reasoning_content = message.reasoning_content %}\n        {%- else %}\n            {%- if '</think>' in content %}\n                {%- set reasoning_content = content.split('</think>')[0].rstrip('\\n').split('<think>')[-1].lstrip('\\n') %}\n                {%- set content = content.split('</think>')[-1].lstrip('\\n') %}\n            {%- endif %}\n        {%- endif %}\n        {%- set reasoning_content = reasoning_content|trim %}\n        {%- if loop.index0 > ns.last_query_index %}\n            {{- '<|im_start|>' + message.role + '\\n<think>\\n' + reasoning_content + '\\n</think>\\n\\n' + content }}\n        {%- else %}\n            {{- '<|im_start|>' + message.role + '\\n' + content }}\n        {%- endif %}\n        {%- if message.tool_calls and message.tool_calls is iterable and message.tool_calls is not mapping %}\n            {%- for tool_call in message.tool_calls %}\n                {%- if tool_call.function is defined %}\n                    {%- set tool_call = tool_call.function %}\n                {%- endif %}\n                {%- if loop.first %}\n                    {%- if content|trim %}\n                        {{- '\\n\\n<tool_call>\\n<function=' + tool_call.name + '>\\n' }}\n                    {%- else %}\n                        {{- '<tool_call>\\n<function=' + tool_call.name + '>\\n' }}\n                    {%- endif %}\n                {%- else %}\n                    {{- '\\n<tool_call>\\n<function=' + tool_call.name + '>\\n' }}\n                {%- endif %}\n                {%- if tool_call.arguments is defined %}\n                    {%- for args_name, args_value in tool_call.arguments|items %}\n                        {{- '<parameter=' + args_name + '>\\n' }}\n                        {%- set args_value = args_value | tojson | safe if args_value is mapping or (args_value is sequence and args_value is not string) else args_value | string %}\n                        {{- args_value }}\n                        {{- '\\n</parameter>\\n' }}\n                    {%- endfor %}\n                {%- endif %}\n                {{- '</function>\\n</tool_call>' }}\n            {%- endfor %}\n        {%- endif %}\n        {{- '<|im_end|>\\n' }}\n    {%- elif message.role == \"tool\" %}\n        {%- if loop.previtem and loop.previtem.role != \"tool\" %}\n            {{- '<|im_start|>user' }}\n        {%- endif %}\n        {{- '\\n<tool_response>\\n' }}\n        {{- content }}\n        {{- '\\n</tool_response>' }}\n        {%- if not loop.last and loop.nextitem.role != \"tool\" %}\n            {{- '<|im_end|>\\n' }}\n        {%- elif loop.last %}\n            {{- '<|im_end|>\\n' }}\n        {%- endif %}\n    {%- else %}\n        {{- raise_exception('Unexpected message role.') }}\n    {%- endif %}\n{%- endfor %}\n{%- if add_generation_prompt %}\n    {{- '<|im_start|>assistant\\n' }}\n    {%- if enable_thinking is defined and enable_thinking is false %}\n        {{- '<think>\\n\\n</think>\\n\\n' }}\n    {%- else %}\n        {{- '<think>\\n' }}\n    {%- endif %}\n{%- endif %}",
+      "chat_template_caps": {
+        "supports_object_arguments": true,
+        "supports_parallel_tool_calls": true,
+        "supports_preserve_reasoning": false,
+        "supports_reasoning_effort": false,
+        "supports_string_content": true,
+        "supports_system_role": true,
+        "supports_tool_calls": true,
+        "supports_tools": true,
+        "supports_typed_content": true,
+        "reasoning_effort_levels": []
+      },
+      "bos_token": ",",
+      "eos_token": "<|im_end|>",
+      "build_info": "b12359-b1b770d90",
+      "is_sleeping": false,
+      "cors_proxy_enabled": false
+    },
+    "cache_enabled": true,
+    "condition": {
+      "strategy": "rolling",
+      "cache": true,
+      "turns": 10,
+      "mode": "energy",
+      "conversation": "tokenization",
+      "repetition": 1
+    },
+    "workload_sha256": "14197dcff445a20ab9e679bed31ea1398d4629a2b5007f194aacba0892156439",
+    "block": 1,
+    "condition_index": 34,
+    "condition_order": [
+      {
+        "strategy": "rolling",
+        "cache": false,
+        "turns": 10,
+        "mode": "energy",
+        "conversation": "code",
+        "repetition": 1
+      },
+      {
+        "strategy": "full",
+        "cache": false,
+        "turns": 40,
+        "mode": "energy",
+        "conversation": "text",
+        "repetition": 1
+      },
+      {
+        "strategy": "full",
+        "cache": true,
+        "turns": 10,
+        "mode": "energy",
+        "conversation": "text",
+        "repetition": 1
+      },
+      {
+        "strategy": "rolling",
+        "cache": true,
+        "turns": 20,
+        "mode": "energy",
+        "conversation": "code",
+        "repetition": 1
+      },
+      {
+        "strategy": "rolling",
+        "cache": true,
+        "turns": 40,
+        "mode": "quality",
+        "conversation": "tokenization",
+        "repetition": 1
+      },
+      {
+        "strategy": "full",
+        "cache": true,
+        "turns": 20,
+        "mode": "quality",
+        "conversation": "code",
+        "repetition": 1
+      },
+      {
+        "strategy": "window",
+        "cache": false,
+        "turns": 10,
+        "mode": "quality",
+        "conversation": "text",
+        "repetition": 1
+      },
+      {
+        "strategy": "full",
+        "cache": true,
+        "turns": 20,
+        "mode": "quality",
+        "conversation": "reasoning",
+        "repetition": 1
+      },
+      {
+        "strategy": "batch",
+        "cache": false,
+        "turns": 10,
+        "mode": "energy",
+        "conversation": "code",
+        "repetition": 1
+      },
+      {
+        "strategy": "window",
+        "cache": true,
+        "turns": 40,
+        "mode": "quality",
+        "conversation": "reasoning",
+        "repetition": 1
+      },
+      {
+        "strategy": "full",
+        "cache": true,
+        "turns": 10,
+        "mode": "energy",
+        "conversation": "tokenization",
+        "repetition": 1
+      },
+      {
+        "strategy": "rolling",
+        "cache": false,
+        "turns": 20,
+        "mode": "quality",
+        "conversation": "reasoning",
+        "repetition": 1
+      },
+      {
+        "strategy": "full",
+        "cache": false,
+        "turns": 10,
+        "mode": "quality",
+        "conversation": "text",
+        "repetition": 1
+      },
+      {
+        "strategy": "rolling",
+        "cache": true,
+        "turns": 40,
+        "mode": "energy",
+        "conversation": "reasoning",
+        "repetition": 1
+      },
+      {
+        "strategy": "rolling",
+        "cache": true,
+        "turns": 40,
+        "mode": "quality",
+        "conversation": "reasoning",
+        "repetition": 1
+      },
+      {
+        "strategy": "full",
+        "cache": true,
+        "turns": 20,
+        "mode": "quality",
+        "conversation": "tokenization",
+        "repetition": 1
+      },
+      {
+        "strategy": "rolling",
+        "cache": true,
+        "turns": 20,
+        "mode": "energy",
+        "conversation": "tokenization",
+        "repetition": 1
+      },
+      {
+        "strategy": "full",
+        "cache": false,
+        "turns": 20,
+        "mode": "quality",
+        "conversation": "code",
+        "repetition": 1
+      },
+      {
+        "strategy": "batch",
+        "cache": false,
+        "turns": 20,
+        "mode": "energy",
+        "conversation": "tokenization",
+        "repetition": 1
+      },
+      {
+        "strategy": "full",
+        "cache": false,
+        "turns": 40,
+        "mode": "quality",
+        "conversation": "code",
+        "repetition": 1
+      },
+      {
+        "strategy": "full",
+        "cache": true,
+        "turns": 10,
+        "mode": "quality",
+        "conversation": "reasoning",
+        "repetition": 1
+      },
+      {
+        "strategy": "window",
+        "cache": true,
+        "turns": 10,
+        "mode": "quality",
+        "conversation": "reasoning",
+        "repetition": 1
+      },
+      {
+        "strategy": "batch",
+        "cache": true,
+        "turns": 10,
+        "mode": "quality",
+        "conversation": "reasoning",
+        "repetition": 1
+      },
+      {
+        "strategy": "window",
+        "cache": false,
+        "turns": 10,
+        "mode": "quality",
+        "conversation": "tokenization",
+        "repetition": 1
+      },
+      {
+        "strategy": "window",
+        "cache": true,
+        "turns": 40,
+        "mode": "energy",
+        "conversation": "code",
+        "repetition": 1
+      },
+      {
+        "strategy": "window",
+        "cache": false,
+        "turns": 10,
+        "mode": "energy",
+        "conversation": "reasoning",
+        "repetition": 1
+      },
+      {
+        "strategy": "full",
+        "cache": false,
+        "turns": 20,
+        "mode": "quality",
+        "conversation": "reasoning",
+        "repetition": 1
+      },
+      {
+        "strategy": "batch",
+        "cache": false,
+        "turns": 10,
+        "mode": "energy",
+        "conversation": "tokenization",
+        "repetition": 1
+      },
+      {
+        "strategy": "batch",
+        "cache": false,
+        "turns": 20,
+        "mode": "energy",
+        "conversation": "code",
+        "repetition": 1
+      },
+      {
+        "strategy": "batch",
+        "cache": true,
+        "turns": 40,
+        "mode": "energy",
+        "conversation": "tokenization",
+        "repetition": 1
+      },
+      {
+        "strategy": "rolling",
+        "cache": true,
+        "turns": 20,
+        "mode": "quality",
+        "conversation": "code",
+        "repetition": 1
+      },
+      {
+        "strategy": "window",
+        "cache": true,
+        "turns": 40,
+        "mode": "energy",
+        "conversation": "text",
+        "repetition": 1
+      },
+      {
+        "strategy": "batch",
+        "cache": false,
+        "turns": 10,
+        "mode": "quality",
+        "conversation": "code",
+        "repetition": 1
+      },
+      {
+        "strategy": "rolling",
+        "cache": true,
+        "turns": 10,
+        "mode": "energy",
+        "conversation": "tokenization",
+        "repetition": 1
+      },
+      {
+        "strategy": "full",
+        "cache": false,
+        "turns": 20,
+        "mode": "energy",
+        "conversation": "code",
+        "repetition": 1
+      },
+      {
+        "strategy": "window",
+        "cache": true,
+        "turns": 10,
+        "mode": "quality",
+        "conversation": "code",
+        "repetition": 1
+      },
+      {
+        "strategy": "rolling",
+        "cache": false,
+        "turns": 40,
+        "mode": "energy",
+        "conversation": "tokenization",
+        "repetition": 1
+      },
+      {
+        "strategy": "batch",
+        "cache": false,
+        "turns": 40,
+        "mode": "quality",
+        "conversation": "code",
+        "repetition": 1
+      },
+      {
+        "strategy": "full",
+        "cache": true,
+        "turns": 20,
+        "mode": "energy",
+        "conversation": "text",
+        "repetition": 1
+      },
+      {
+        "strategy": "window",
+        "cache": true,
+        "turns": 20,
+        "mode": "quality",
+        "conversation": "code",
+        "repetition": 1
+      },
+      {
+        "strategy": "window",
+        "cache": false,
+        "turns": 20,
+        "mode": "quality",
+        "conversation": "code",
+        "repetition": 1
+      },
+      {
+        "strategy": "batch",
+        "cache": false,
+        "turns": 10,
+        "mode": "quality",
+        "conversation": "reasoning",
+        "repetition": 1
+      },
+      {
+        "strategy": "batch",
+        "cache": true,
+        "turns": 40,
+        "mode": "energy",
+        "conversation": "reasoning",
+        "repetition": 1
+      },
+      {
+        "strategy": "batch",
+        "cache": true,
+        "turns": 10,
+        "mode": "quality",
+        "conversation": "code",
+        "repetition": 1
+      },
+      {
+        "strategy": "rolling",
+        "cache": false,
+        "turns": 40,
+        "mode": "quality",
+        "conversation": "code",
+        "repetition": 1
+      },
+      {
+        "strategy": "batch",
+        "cache": true,
+        "turns": 20,
+        "mode": "quality",
+        "conversation": "tokenization",
+        "repetition": 1
+      },
+      {
+        "strategy": "batch",
+        "cache": false,
+        "turns": 40,
+        "mode": "energy",
+        "conversation": "text",
+        "repetition": 1
+      },
+      {
+        "strategy": "batch",
+        "cache": true,
+        "turns": 10,
+        "mode": "energy",
+        "conversation": "tokenization",
+        "repetition": 1
+      },
+      {
+        "strategy": "window",
+        "cache": false,
+        "turns": 40,
+        "mode": "energy",
+        "conversation": "text",
+        "repetition": 1
+      },
+      {
+        "strategy": "window",
+        "cache": true,
+        "turns": 20,
+        "mode": "quality",
+        "conversation": "reasoning",
+        "repetition": 1
+      },
+      {
+        "strategy": "full",
+        "cache": true,
+        "turns": 10,
+        "mode": "energy",
+        "conversation": "code",
+        "repetition": 1
+      },
+      {
+        "strategy": "rolling",
+        "cache": false,
+        "turns": 40,
+        "mode": "energy",
+        "conversation": "reasoning",
+        "repetition": 1
+      },
+      {
+        "strategy": "full",
+        "cache": true,
+        "turns": 40,
+        "mode": "energy",
+        "conversation": "code",
+        "repetition": 1
+      },
+      {
+        "strategy": "window",
+        "cache": false,
+        "turns": 10,
+        "mode": "quality",
+        "conversation": "code",
+        "repetition": 1
+      },
+      {
+        "strategy": "batch",
+        "cache": false,
+        "turns": 20,
+        "mode": "energy",
+        "conversation": "text",
+        "repetition": 1
+      },
+      {
+        "strategy": "rolling",
+        "cache": true,
+        "turns": 20,
+        "mode": "quality",
+        "conversation": "tokenization",
+        "repetition": 1
+      },
+      {
+        "strategy": "rolling",
+        "cache": false,
+        "turns": 40,
+        "mode": "energy",
+        "conversation": "text",
+        "repetition": 1
+      },
+      {
+        "strategy": "rolling",
+        "cache": false,
+        "turns": 40,
+        "mode": "quality",
+        "conversation": "tokenization",
+        "repetition": 1
+      },
+      {
+        "strategy": "batch",
+        "cache": false,
+        "turns": 40,
+        "mode": "quality",
+        "conversation": "text",
+        "repetition": 1
+      },
+      {
+        "strategy": "full",
+        "cache": false,
+        "turns": 20,
+        "mode": "quality",
+        "conversation": "text",
+        "repetition": 1
+      },
+      {
+        "strategy": "batch",
+        "cache": true,
+        "turns": 20,
+        "mode": "energy",
+        "conversation": "code",
+        "repetition": 1
+      },
+      {
+        "strategy": "full",
+        "cache": false,
+        "turns": 40,
+        "mode": "energy",
+        "conversation": "tokenization",
+        "repetition": 1
+      },
+      {
+        "strategy": "batch",
+        "cache": false,
+        "turns": 10,
+        "mode": "energy",
+        "conversation": "text",
+        "repetition": 1
+      },
+      {
+        "strategy": "batch",
+        "cache": true,
+        "turns": 20,
+        "mode": "quality",
+        "conversation": "reasoning",
+        "repetition": 1
+      },
+      {
+        "strategy": "full",
+        "cache": true,
+        "turns": 40,
+        "mode": "energy",
+        "conversation": "tokenization",
+        "repetition": 1
+      },
+      {
+        "strategy": "full",
+        "cache": true,
+        "turns": 20,
+        "mode": "quality",
+        "conversation": "text",
+        "repetition": 1
+      },
+      {
+        "strategy": "rolling",
+        "cache": false,
+        "turns": 10,
+        "mode": "energy",
+        "conversation": "tokenization",
+        "repetition": 1
+      },
+      {
+        "strategy": "batch",
+        "cache": false,
+        "turns": 40,
+        "mode": "energy",
+        "conversation": "code",
+        "repetition": 1
+      },
+      {
+        "strategy": "rolling",
+        "cache": false,
+        "turns": 10,
+        "mode": "quality",
+        "conversation": "code",
+        "repetition": 1
+      },
+      {
+        "strategy": "window",
+        "cache": true,
+        "turns": 40,
+        "mode": "energy",
+        "conversation": "reasoning",
+        "repetition": 1
+      },
+      {
+        "strategy": "window",
+        "cache": false,
+        "turns": 20,
+        "mode": "energy",
+        "conversation": "code",
+        "repetition": 1
+      },
+      {
+        "strategy": "batch",
+        "cache": true,
+        "turns": 10,
+        "mode": "quality",
+        "conversation": "text",
+        "repetition": 1
+      },
+      {
+        "strategy": "full",
+        "cache": false,
+        "turns": 40,
+        "mode": "quality",
+        "conversation": "text",
+        "repetition": 1
+      },
+      {
+        "strategy": "window",
+        "cache": false,
+        "turns": 40,
+        "mode": "quality",
+        "conversation": "text",
+        "repetition": 1
+      },
+      {
+        "strategy": "window",
+        "cache": true,
+        "turns": 10,
+        "mode": "quality",
+        "conversation": "text",
+        "repetition": 1
+      },
+      {
+        "strategy": "batch",
+        "cache": false,
+        "turns": 20,
+        "mode": "quality",
+        "conversation": "text",
+        "repetition": 1
+      },
+      {
+        "strategy": "batch",
+        "cache": true,
+        "turns": 20,
+        "mode": "energy",
+        "conversation": "reasoning",
+        "repetition": 1
+      },
+      {
+        "strategy": "batch",
+        "cache": true,
+        "turns": 40,
+        "mode": "energy",
+        "conversation": "code",
+        "repetition": 1
+      },
+      {
+        "strategy": "batch",
+        "cache": true,
+        "turns": 10,
+        "mode": "quality",
+        "conversation": "tokenization",
+        "repetition": 1
+      },
+      {
+        "strategy": "batch",
+        "cache": true,
+        "turns": 20,
+        "mode": "quality",
+        "conversation": "text",
+        "repetition": 1
+      },
+      {
+        "strategy": "rolling",
+        "cache": true,
+        "turns": 10,
+        "mode": "energy",
+        "conversation": "code",
+        "repetition": 1
+      },
+      {
+        "strategy": "full",
+        "cache": false,
+        "turns": 20,
+        "mode": "energy",
+        "conversation": "reasoning",
+        "repetition": 1
+      },
+      {
+        "strategy": "full",
+        "cache": true,
+        "turns": 40,
+        "mode": "energy",
+        "conversation": "text",
+        "repetition": 1
+      },
+      {
+        "strategy": "batch",
+        "cache": false,
+        "turns": 20,
+        "mode": "quality",
+        "conversation": "tokenization",
+        "repetition": 1
+      },
+      {
+        "strategy": "rolling",
+        "cache": true,
+        "turns": 10,
+        "mode": "energy",
+        "conversation": "reasoning",
+        "repetition": 1
+      },
+      {
+        "strategy": "rolling",
+        "cache": false,
+        "turns": 10,
+        "mode": "energy",
+        "conversation": "reasoning",
+        "repetition": 1
+      },
+      {
+        "strategy": "window",
+        "cache": true,
+        "turns": 20,
+        "mode": "quality",
+        "conversation": "tokenization",
+        "repetition": 1
+      },
+      {
+        "strategy": "window",
+        "cache": false,
+        "turns": 20,
+        "mode": "energy",
+        "conversation": "tokenization",
+        "repetition": 1
+      },
+      {
+        "strategy": "rolling",
+        "cache": true,
+        "turns": 10,
+        "mode": "quality",
+        "conversation": "reasoning",
+        "repetition": 1
+      },
+      {
+        "strategy": "window",
+        "cache": false,
+        "turns": 40,
+        "mode": "quality",
+        "conversation": "tokenization",
+        "repetition": 1
+      },
+      {
+        "strategy": "window",
+        "cache": false,
+        "turns": 10,
+        "mode": "energy",
+        "conversation": "code",
+        "repetition": 1
+      },
+      {
+        "strategy": "full",
+        "cache": false,
+        "turns": 10,
+        "mode": "energy",
+        "conversation": "tokenization",
+        "repetition": 1
+      },
+      {
+        "strategy": "rolling",
+        "cache": false,
+        "turns": 20,
+        "mode": "energy",
+        "conversation": "text",
+        "repetition": 1
+      },
+      {
+        "strategy": "batch",
+        "cache": true,
+        "turns": 20,
+        "mode": "energy",
+        "conversation": "text",
+        "repetition": 1
+      },
+      {
+        "strategy": "window",
+        "cache": true,
+        "turns": 10,
+        "mode": "energy",
+        "conversation": "tokenization",
+        "repetition": 1
+      },
+      {
+        "strategy": "rolling",
+        "cache": true,
+        "turns": 40,
+        "mode": "energy",
+        "conversation": "code",
+        "repetition": 1
+      },
+      {
+        "strategy": "full",
+        "cache": true,
+        "turns": 10,
+        "mode": "quality",
+        "conversation": "code",
+        "repetition": 1
+      },
+      {
+        "strategy": "full",
+        "cache": false,
+        "turns": 10,
+        "mode": "quality",
+        "conversation": "reasoning",
+        "repetition": 1
+      },
+      {
+        "strategy": "rolling",
+        "cache": false,
+        "turns": 20,
+        "mode": "energy",
+        "conversation": "reasoning",
+        "repetition": 1
+      },
+      {
+        "strategy": "batch",
+        "cache": true,
+        "turns": 10,
+        "mode": "energy",
+        "conversation": "text",
+        "repetition": 1
+      },
+      {
+        "strategy": "full",
+        "cache": false,
+        "turns": 40,
+        "mode": "energy",
+        "conversation": "reasoning",
+        "repetition": 1
+      },
+      {
+        "strategy": "batch",
+        "cache": true,
+        "turns": 40,
+        "mode": "quality",
+        "conversation": "text",
+        "repetition": 1
+      },
+      {
+        "strategy": "rolling",
+        "cache": false,
+        "turns": 40,
+        "mode": "quality",
+        "conversation": "text",
+        "repetition": 1
+      },
+      {
+        "strategy": "rolling",
+        "cache": false,
+        "turns": 20,
+        "mode": "quality",
+        "conversation": "tokenization",
+        "repetition": 1
+      },
+      {
+        "strategy": "rolling",
+        "cache": true,
+        "turns": 10,
+        "mode": "quality",
+        "conversation": "code",
+        "repetition": 1
+      },
+      {
+        "strategy": "rolling",
+        "cache": true,
+        "turns": 40,
+        "mode": "quality",
+        "conversation": "code",
+        "repetition": 1
+      },
+      {
+        "strategy": "batch",
+        "cache": false,
+        "turns": 10,
+        "mode": "energy",
+        "conversation": "reasoning",
+        "repetition": 1
+      },
+      {
+        "strategy": "window",
+        "cache": true,
+        "turns": 10,
+        "mode": "energy",
+        "conversation": "code",
+        "repetition": 1
+      },
+      {
+        "strategy": "batch",
+        "cache": false,
+        "turns": 20,
+        "mode": "quality",
+        "conversation": "code",
+        "repetition": 1
+      },
+      {
+        "strategy": "batch",
+        "cache": false,
+        "turns": 10,
+        "mode": "quality",
+        "conversation": "text",
+        "repetition": 1
+      },
+      {
+        "strategy": "rolling",
+        "cache": false,
+        "turns": 10,
+        "mode": "energy",
+        "conversation": "text",
+        "repetition": 1
+      },
+      {
+        "strategy": "batch",
+        "cache": false,
+        "turns": 10,
+        "mode": "quality",
+        "conversation": "tokenization",
+        "repetition": 1
+      },
+      {
+        "strategy": "window",
+        "cache": true,
+        "turns": 40,
+        "mode": "quality",
+        "conversation": "code",
+        "repetition": 1
+      },
+      {
+        "strategy": "full",
+        "cache": true,
+        "turns": 40,
+        "mode": "quality",
+        "conversation": "reasoning",
+        "repetition": 1
+      },
+      {
+        "strategy": "window",
+        "cache": false,
+        "turns": 20,
+        "mode": "energy",
+        "conversation": "reasoning",
+        "repetition": 1
+      },
+      {
+        "strategy": "window",
+        "cache": false,
+        "turns": 10,
+        "mode": "quality",
+        "conversation": "reasoning",
+        "repetition": 1
+      },
+      {
+        "strategy": "full",
+        "cache": true,
+        "turns": 20,
+        "mode": "energy",
+        "conversation": "reasoning",
+        "repetition": 1
+      },
+      {
+        "strategy": "window",
+        "cache": false,
+        "turns": 20,
+        "mode": "energy",
+        "conversation": "text",
+        "repetition": 1
+      },
+      {
+        "strategy": "rolling",
+        "cache": true,
+        "turns": 20,
+        "mode": "quality",
+        "conversation": "text",
+        "repetition": 1
+      },
+      {
+        "strategy": "batch",
+        "cache": true,
+        "turns": 40,
+        "mode": "quality",
+        "conversation": "tokenization",
+        "repetition": 1
+      },
+      {
+        "strategy": "window",
+        "cache": false,
+        "turns": 40,
+        "mode": "energy",
+        "conversation": "reasoning",
+        "repetition": 1
+      },
+      {
+        "strategy": "full",
+        "cache": false,
+        "turns": 20,
+        "mode": "energy",
+        "conversation": "text",
+        "repetition": 1
+      },
+      {
+        "strategy": "window",
+        "cache": false,
+        "turns": 20,
+        "mode": "quality",
+        "conversation": "reasoning",
+        "repetition": 1
+      },
+      {
+        "strategy": "rolling",
+        "cache": true,
+        "turns": 20,
+        "mode": "energy",
+        "conversation": "reasoning",
+        "repetition": 1
+      },
+      {
+        "strategy": "full",
+        "cache": false,
+        "turns": 40,
+        "mode": "quality",
+        "conversation": "reasoning",
+        "repetition": 1
+      },
+      {
+        "strategy": "full",
+        "cache": false,
+        "turns": 40,
+        "mode": "quality",
+        "conversation": "tokenization",
+        "repetition": 1
+      },
+      {
+        "strategy": "batch",
+        "cache": false,
+        "turns": 20,
+        "mode": "quality",
+        "conversation": "reasoning",
+        "repetition": 1
+      },
+      {
+        "strategy": "window",
+        "cache": false,
+        "turns": 40,
+        "mode": "quality",
+        "conversation": "reasoning",
+        "repetition": 1
+      },
+      {
+        "strategy": "batch",
+        "cache": true,
+        "turns": 40,
+        "mode": "quality",
+        "conversation": "code",
+        "repetition": 1
+      },
+      {
+        "strategy": "rolling",
+        "cache": true,
+        "turns": 20,
+        "mode": "quality",
+        "conversation": "reasoning",
+        "repetition": 1
+      },
+      {
+        "strategy": "rolling",
+        "cache": false,
+        "turns": 20,
+        "mode": "quality",
+        "conversation": "code",
+        "repetition": 1
+      },
+      {
+        "strategy": "full",
+        "cache": false,
+        "turns": 10,
+        "mode": "energy",
+        "conversation": "reasoning",
+        "repetition": 1
+      },
+      {
+        "strategy": "rolling",
+        "cache": false,
+        "turns": 10,
+        "mode": "quality",
+        "conversation": "text",
+        "repetition": 1
+      },
+      {
+        "strategy": "batch",
+        "cache": false,
+        "turns": 40,
+        "mode": "quality",
+        "conversation": "reasoning",
+        "repetition": 1
+      },
+      {
+        "strategy": "window",
+        "cache": false,
+        "turns": 10,
+        "mode": "energy",
+        "conversation": "text",
+        "repetition": 1
+      },
+      {
+        "strategy": "window",
+        "cache": true,
+        "turns": 20,
+        "mode": "energy",
+        "conversation": "text",
+        "repetition": 1
+      },
+      {
+        "strategy": "rolling",
+        "cache": true,
+        "turns": 10,
+        "mode": "energy",
+        "conversation": "text",
+        "repetition": 1
+      },
+      {
+        "strategy": "full",
+        "cache": true,
+        "turns": 40,
+        "mode": "energy",
+        "conversation": "reasoning",
+        "repetition": 1
+      },
+      {
+        "strategy": "window",
+        "cache": true,
+        "turns": 10,
+        "mode": "energy",
+        "conversation": "reasoning",
+        "repetition": 1
+      },
+      {
+        "strategy": "window",
+        "cache": false,
+        "turns": 40,
+        "mode": "quality",
+        "conversation": "code",
+        "repetition": 1
+      },
+      {
+        "strategy": "window",
+        "cache": false,
+        "turns": 10,
+        "mode": "energy",
+        "conversation": "tokenization",
+        "repetition": 1
+      },
+      {
+        "strategy": "full",
+        "cache": true,
+        "turns": 40,
+        "mode": "quality",
+        "conversation": "code",
+        "repetition": 1
+      },
+      {
+        "strategy": "batch",
+        "cache": true,
+        "turns": 10,
+        "mode": "energy",
+        "conversation": "code",
+        "repetition": 1
+      },
+      {
+        "strategy": "full",
+        "cache": false,
+        "turns": 10,
+        "mode": "quality",
+        "conversation": "tokenization",
+        "repetition": 1
+      },
+      {
+        "strategy": "batch",
+        "cache": false,
+        "turns": 40,
+        "mode": "energy",
+        "conversation": "reasoning",
+        "repetition": 1
+      },
+      {
+        "strategy": "batch",
+        "cache": true,
+        "turns": 40,
+        "mode": "quality",
+        "conversation": "reasoning",
+        "repetition": 1
+      },
+      {
+        "strategy": "full",
+        "cache": true,
+        "turns": 20,
+        "mode": "energy",
+        "conversation": "tokenization",
+        "repetition": 1
+      },
+      {
+        "strategy": "window",
+        "cache": true,
+        "turns": 40,
+        "mode": "energy",
+        "conversation": "tokenization",
+        "repetition": 1
+      },
+      {
+        "strategy": "window",
+        "cache": false,
+        "turns": 40,
+        "mode": "energy",
+        "conversation": "code",
+        "repetition": 1
+      },
+      {
+        "strategy": "window",
+        "cache": false,
+        "turns": 40,
+        "mode": "energy",
+        "conversation": "tokenization",
+        "repetition": 1
+      },
+      {
+        "strategy": "full",
+        "cache": false,
+        "turns": 10,
+        "mode": "energy",
+        "conversation": "code",
+        "repetition": 1
+      },
+      {
+        "strategy": "batch",
+        "cache": true,
+        "turns": 10,
+        "mode": "energy",
+        "conversation": "reasoning",
+        "repetition": 1
+      },
+      {
+        "strategy": "rolling",
+        "cache": false,
+        "turns": 20,
+        "mode": "energy",
+        "conversation": "code",
+        "repetition": 1
+      },
+      {
+        "strategy": "rolling",
+        "cache": false,
+        "turns": 40,
+        "mode": "energy",
+        "conversation": "code",
+        "repetition": 1
+      },
+      {
+        "strategy": "window",
+        "cache": false,
+        "turns": 20,
+        "mode": "quality",
+        "conversation": "text",
+        "repetition": 1
+      },
+      {
+        "strategy": "rolling",
+        "cache": false,
+        "turns": 10,
+        "mode": "quality",
+        "conversation": "tokenization",
+        "repetition": 1
+      },
+      {
+        "strategy": "full",
+        "cache": false,
+        "turns": 20,
+        "mode": "quality",
+        "conversation": "tokenization",
+        "repetition": 1
+      },
+      {
+        "strategy": "rolling",
+        "cache": true,
+        "turns": 40,
+        "mode": "energy",
+        "conversation": "text",
+        "repetition": 1
+      },
+      {
+        "strategy": "window",
+        "cache": false,
+        "turns": 20,
+        "mode": "quality",
+        "conversation": "tokenization",
+        "repetition": 1
+      },
+      {
+        "strategy": "rolling",
+        "cache": false,
+        "turns": 20,
+        "mode": "energy",
+        "conversation": "tokenization",
+        "repetition": 1
+      },
+      {
+        "strategy": "full",
+        "cache": false,
+        "turns": 40,
+        "mode": "energy",
+        "conversation": "code",
+        "repetition": 1
+      },
+      {
+        "strategy": "full",
+        "cache": true,
+        "turns": 10,
+        "mode": "energy",
+        "conversation": "reasoning",
+        "repetition": 1
+      },
+      {
+        "strategy": "window",
+        "cache": true,
+        "turns": 40,
+        "mode": "quality",
+        "conversation": "tokenization",
+        "repetition": 1
+      },
+      {
+        "strategy": "rolling",
+        "cache": true,
+        "turns": 10,
+        "mode": "quality",
+        "conversation": "text",
+        "repetition": 1
+      },
+      {
+        "strategy": "batch",
+        "cache": true,
+        "turns": 40,
+        "mode": "energy",
+        "conversation": "text",
+        "repetition": 1
+      },
+      {
+        "strategy": "window",
+        "cache": true,
+        "turns": 20,
+        "mode": "energy",
+        "conversation": "code",
+        "repetition": 1
+      },
+      {
+        "strategy": "batch",
+        "cache": true,
+        "turns": 20,
+        "mode": "energy",
+        "conversation": "tokenization",
+        "repetition": 1
+      },
+      {
+        "strategy": "rolling",
+        "cache": false,
+        "turns": 20,
+        "mode": "quality",
+        "conversation": "text",
+        "repetition": 1
+      },
+      {
+        "strategy": "rolling",
+        "cache": true,
+        "turns": 40,
+        "mode": "quality",
+        "conversation": "text",
+        "repetition": 1
+      },
+      {
+        "strategy": "window",
+        "cache": true,
+        "turns": 10,
+        "mode": "energy",
+        "conversation": "text",
+        "repetition": 1
+      },
+      {
+        "strategy": "batch",
+        "cache": false,
+        "turns": 40,
+        "mode": "quality",
+        "conversation": "tokenization",
+        "repetition": 1
+      },
+      {
+        "strategy": "rolling",
+        "cache": false,
+        "turns": 40,
+        "mode": "quality",
+        "conversation": "reasoning",
+        "repetition": 1
+      },
+      {
+        "strategy": "rolling",
+        "cache": true,
+        "turns": 20,
+        "mode": "energy",
+        "conversation": "text",
+        "repetition": 1
+      },
+      {
+        "strategy": "batch",
+        "cache": false,
+        "turns": 20,
+        "mode": "energy",
+        "conversation": "reasoning",
+        "repetition": 1
+      },
+      {
+        "strategy": "window",
+        "cache": true,
+        "turns": 20,
+        "mode": "energy",
+        "conversation": "tokenization",
+        "repetition": 1
+      },
+      {
+        "strategy": "window",
+        "cache": true,
+        "turns": 10,
+        "mode": "quality",
+        "conversation": "tokenization",
+        "repetition": 1
+      },
+      {
+        "strategy": "full",
+        "cache": true,
+        "turns": 40,
+        "mode": "quality",
+        "conversation": "tokenization",
+        "repetition": 1
+      },
+      {
+        "strategy": "full",
+        "cache": true,
+        "turns": 10,
+        "mode": "quality",
+        "conversation": "tokenization",
+        "repetition": 1
+      },
+      {
+        "strategy": "full",
+        "cache": true,
+        "turns": 20,
+        "mode": "energy",
+        "conversation": "code",
+        "repetition": 1
+      },
+      {
+        "strategy": "batch",
+        "cache": true,
+        "turns": 20,
+        "mode": "quality",
+        "conversation": "code",
+        "repetition": 1
+      },
+      {
+        "strategy": "rolling",
+        "cache": true,
+        "turns": 10,
+        "mode": "quality",
+        "conversation": "tokenization",
+        "repetition": 1
+      },
+      {
+        "strategy": "full",
+        "cache": true,
+        "turns": 40,
+        "mode": "quality",
+        "conversation": "text",
+        "repetition": 1
+      },
+      {
+        "strategy": "batch",
+        "cache": false,
+        "turns": 40,
+        "mode": "energy",
+        "conversation": "tokenization",
+        "repetition": 1
+      },
+      {
+        "strategy": "rolling",
+        "cache": false,
+        "turns": 10,
+        "mode": "quality",
+        "conversation": "reasoning",
+        "repetition": 1
+      },
+      {
+        "strategy": "full",
+        "cache": false,
+        "turns": 10,
+        "mode": "energy",
+        "conversation": "text",
+        "repetition": 1
+      },
+      {
+        "strategy": "full",
+        "cache": false,
+        "turns": 20,
+        "mode": "energy",
+        "conversation": "tokenization",
+        "repetition": 1
+      },
+      {
+        "strategy": "window",
+        "cache": true,
+        "turns": 20,
+        "mode": "energy",
+        "conversation": "reasoning",
+        "repetition": 1
+      },
+      {
+        "strategy": "window",
+        "cache": true,
+        "turns": 20,
+        "mode": "quality",
+        "conversation": "text",
+        "repetition": 1
+      },
+      {
+        "strategy": "window",
+        "cache": true,
+        "turns": 40,
+        "mode": "quality",
+        "conversation": "text",
+        "repetition": 1
+      },
+      {
+        "strategy": "full",
+        "cache": true,
+        "turns": 10,
+        "mode": "quality",
+        "conversation": "text",
+        "repetition": 1
+      },
+      {
+        "strategy": "full",
+        "cache": false,
+        "turns": 10,
+        "mode": "quality",
+        "conversation": "code",
+        "repetition": 1
+      },
+      {
+        "strategy": "rolling",
+        "cache": true,
+        "turns": 40,
+        "mode": "energy",
+        "conversation": "tokenization",
+        "repetition": 1
+      }
+    ],
+    "idle": {
+      "raw_watts": 1.7788386325035181,
+      "duration_s": 10.010089874267578,
+      "first_half_watts": 2.503044468157182,
+      "second_half_watts": 1.0546327968498546,
+      "power_samples_w": [
+        16.1796028,
+        12.3934065,
+        1.3551043,
+        0.769713,
+        0.931188,
+        1.2851697000000002,
+        0.7366349,
+        0.7366339999999999,
+        0.7991056,
+        0.6842424000000001,
+        1.0951169,
+        1.1902032,
+        0.97541,
+        0.7655686,
+        1.035352,
+        0.986127,
+        2.9725675,
+        1.1320216,
+        0.726103,
+        2.1818125,
+        1.1389393,
+        1.259048,
+        0.9073450000000001,
+        0.910141,
+        0.989617,
+        4.805325000000001,
+        8.458957,
+        8.0157398,
+        4.502971,
+        3.231822,
+        2.242998,
+        2.927554,
+        3.0786000000000002,
+        3.121016,
+        1.0321120000000001,
+        1.476875,
+        0.8851088,
+        1.0442828,
+        0.7884773,
+        0.8364996,
+        0.7605914,
+        0.7563165000000001,
+        2.2938482999999996,
+        0.7852810000000001,
+        0.7484635,
+        0.6604315000000001,
+        0.7155656,
+        0.7034539999999999,
+        0.5803823,
+        0.5421908999999999,
+        0.8742459,
+        0.884297,
+        0.6693826,
+        0.5918329999999999,
+        0.7353889,
+        0.666277,
+        0.474999,
+        1.064875,
+        1.09213,
+        0.9576600000000001,
+        1.459558,
+        1.224428,
+        0.8917470000000001,
+        1.100226,
+        1.697807,
+        3.6363646999999997,
+        0.9572052999999999,
+        0.7425587,
+        0.8273372000000001,
+        0.6852974999999999,
+        1.09346,
+        0.7823531,
+        0.881347,
+        1.4752409,
+        21.874782200000002
+      ],
+      "sample_elapsed_s": [
+        0.1206204891204834,
+        0.12526226043701172,
+        0.124908447265625,
+        0.13611507415771484,
+        0.13759970664978027,
+        0.13313055038452148,
+        0.12684130668640137,
+        0.13504481315612793,
+        0.1364145278930664,
+        0.1363849639892578,
+        0.1361687183380127,
+        0.13846755027770996,
+        0.13711023330688477,
+        0.13515114784240723,
+        0.13445544242858887,
+        0.134232759475708,
+        0.13527131080627441,
+        0.13430261611938477,
+        0.13715291023254395,
+        0.1361854076385498,
+        0.13588500022888184,
+        0.13490033149719238,
+        0.1325066089630127,
+        0.13634443283081055,
+        0.13750052452087402,
+        0.13345742225646973,
+        0.1374056339263916,
+        0.13666248321533203,
+        0.13624262809753418,
+        0.13641643524169922,
+        0.13485050201416016,
+        0.13382267951965332,
+        0.13236451148986816,
+        0.13302326202392578,
+        0.13212347030639648,
+        0.13241219520568848,
+        0.13082575798034668,
+        0.13577604293823242,
+        0.13521218299865723,
+        0.136613130569458,
+        0.13609790802001953,
+        0.13557648658752441,
+        0.13693594932556152,
+        0.13570475578308105,
+        0.13628220558166504,
+        0.13805055618286133,
+        0.1361863613128662,
+        0.13775944709777832,
+        0.13498330116271973,
+        0.13627910614013672,
+        0.1362745761871338,
+        0.1355571746826172,
+        0.13504791259765625,
+        0.13611721992492676,
+        0.13648319244384766,
+        0.13611721992492676,
+        0.14022421836853027,
+        0.13744020462036133,
+        0.13686299324035645,
+        0.13734221458435059,
+        0.1365799903869629,
+        0.1368422508239746,
+        0.13616609573364258,
+        0.1355149745941162,
+        0.13574767112731934,
+        0.13497209548950195,
+        0.1355733871459961,
+        0.1345672607421875,
+        0.13360905647277832,
+        0.13605785369873047,
+        0.13310003280639648,
+        0.13581204414367676,
+        0.1360161304473877,
+        0.1353740692138672,
+        0.13570761680603027,
+        0.13717937469482422,
+        0.138045072555542,
+        0.13502073287963867,
+        0.13557076454162598,
+        0.13129281997680664,
+        0.1279611587524414,
+        0.1339583396911621,
+        0.13637518882751465,
+        0.13706135749816895,
+        0.13706374168395996,
+        0.1369633674621582,
+        0.13531851768493652
+      ]
+    },
+    "powermetrics_command": [
+      "/usr/bin/sudo",
+      "-n",
+      "--",
+      "/usr/bin/powermetrics",
+      "-i",
+      "100",
+      "-s",
+      "cpu_power,gpu_power,ane_power",
+      "-f",
+      "plist",
+      "-b",
+      "0"
+    ],
+    "powermetrics_sample_count": 360,
+    "power_after": {
+      "power_state": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=24379491)\t80%; AC attached; not charging present: true",
+      "power_mode": "Battery Power:\n Sleep On Power Button 1\n powermode            1\n standby              1\n ttyskeepawake        1\n hibernatemode        3\n powernap             1\n hibernatefile        /var/vm/sleepimage\n displaysleep         2\n womp                 0\n networkoversleep     0\n sleep                1\n lessbright           1\n tcpkeepalive         1\n disksleep            10\nAC Power:\n Sleep On Power Button 1\n powermode            0\n standby              1\n ttyskeepawake        1\n hibernatemode        3\n powernap             1\n hibernatefile        /var/vm/sleepimage\n displaysleep         20\n womp                 1\n networkoversleep     0\n sleep                1\n tcpkeepalive         1\n disksleep            10"
+    },
+    "expected_battery_percent": 80,
+    "resumed_after": null,
+    "measurement_mismatches": []
+  },
+  "started_at": "2026-12-02T16:15:43.681166+00:00",
+  "codecarbon": null,
+  "records": [
+    {
+      "prompt_sha256": "bcc3db7f38b2c73f2863e4e0fb67ef466ab3b97d63adb7eeff72781550804688",
+      "kind": "turn",
+      "turn": 1,
+      "strategy": "rolling",
+      "cache": true,
+      "started_unix_s": 1796228144.78777,
+      "ended_unix_s": 1796228145.8200278,
+      "wall_s": 1.0322509159959736,
+      "timings": {
+        "prompt_n": 77,
+        "cache_n": 0,
+        "predicted_n": 64,
+        "prompt_ms": 170.025,
+        "predicted_ms": 858.656
+      },
+      "text": "Words are split into multiple tokens because tokenization algorithms segment text based on specific rules, such as word boundaries, punctuation, or subword units, to optimize processing for tasks like machine translation or search. For example, the word \"unbelievable\" might be tokenized into [\"un\", \"believ\", \"able",
+      "reasoning": null,
+      "finish_reason": "length",
+      "max_tokens": 64,
+      "ignore_eos": true,
+      "graded": false,
+      "grade": null,
+      "expected": null,
+      "fact_position": null,
+      "energy_j": 26.819267242598535
+    },
+    {
+      "prompt_sha256": "b01c1d62d8dd3e671487b6e71c98a22d5a4c0c8bc5e4ff35aa5c21d9c5a7681f",
+      "kind": "summary",
+      "turn": 2,
+      "strategy": "rolling",
+      "cache": true,
+      "started_unix_s": 1796228145.820073,
+      "ended_unix_s": 1796228147.1206038,
+      "wall_s": 1.3005220830018516,
+      "timings": {
+        "prompt_n": 198,
+        "cache_n": 0,
+        "predicted_n": 81,
+        "prompt_ms": 209.73,
+        "predicted_ms": 1089.118
+      },
+      "text": "Access code for tokenization card 10-1: E5FEBA. Words are split into multiple tokens because tokenization algorithms segment text based on specific rules, such as word boundaries, punctuation, or subword units, to optimize processing for tasks like machine translation or search. Example: The word \"unbelievable\" is tokenized into [\"un\", \"believ\", \"able\"].",
+      "reasoning": null,
+      "finish_reason": "stop",
+      "max_tokens": 256,
+      "ignore_eos": false,
+      "graded": false,
+      "grade": null,
+      "expected": null,
+      "fact_position": null,
+      "summarizes_through_turn": 1,
+      "energy_j": 37.24981282158136
+    },
+    {
+      "prompt_sha256": "3bf0e0c5af76ab760b026c1a57e6f3030b4d3be223fdd196ef257f1193abf726",
+      "kind": "turn",
+      "turn": 2,
+      "strategy": "rolling",
+      "cache": true,
+      "started_unix_s": 1796228147.1206331,
+      "ended_unix_s": 1796228148.233197,
+      "wall_s": 1.112557000000379,
+      "timings": {
+        "prompt_n": 294,
+        "cache_n": 0,
+        "predicted_n": 64,
+        "prompt_ms": 251.553,
+        "predicted_ms": 859.034
+      },
+      "text": "A subword tokenizer represents unfamiliar words by breaking them down into smaller, known subword units that exist in its vocabulary. For instance, the word \"unbelievable\" can be split into [\"un\", \"believ\", \"able\"], and a new word like \"flubbery\" might be tokenized as [\"",
+      "reasoning": null,
+      "finish_reason": "length",
+      "max_tokens": 64,
+      "ignore_eos": true,
+      "graded": false,
+      "grade": null,
+      "expected": null,
+      "fact_position": null,
+      "energy_j": 31.781936466863158
+    },
+    {
+      "prompt_sha256": "78d726e16e58d854bcc1cb914987f791a8c21bed297af5e64ddeac1a5bca2280",
+      "kind": "summary",
+      "turn": 3,
+      "strategy": "rolling",
+      "cache": true,
+      "started_unix_s": 1796228148.233235,
+      "ended_unix_s": 1796228150.7158709,
+      "wall_s": 2.482619791997422,
+      "timings": {
+        "prompt_n": 273,
+        "cache_n": 0,
+        "predicted_n": 166,
+        "prompt_ms": 225.261,
+        "predicted_ms": 2255.671
+      },
+      "text": "Access code for tokenization card 10-1: E5FEBA. Access code for tokenization card 20-1: 51BEDD. Words are split into multiple tokens because tokenization algorithms segment text based on specific rules, such as word boundaries, punctuation, or subword units, to optimize processing for tasks like machine translation or search. Example: The word \"unbelievable\" is tokenized into [\"un\", \"believ\", \"able\"]. A subword tokenizer represents unfamiliar words by breaking them down into smaller, known subword units that are already in its vocabulary. For example, the word \"unpredictable\" might be tokenized as [\"un\", \"predict\", \"able\"], allowing the model to recognize and process the new word using its existing knowledge of these fragments.",
+      "reasoning": null,
+      "finish_reason": "stop",
+      "max_tokens": 256,
+      "ignore_eos": false,
+      "graded": false,
+      "grade": null,
+      "expected": null,
+      "fact_position": null,
+      "summarizes_through_turn": 2,
+      "energy_j": 69.88526937630178
+    },
+    {
+      "prompt_sha256": "d87164f352c39cd405e67651023c6310c6fe11ecb2bb7176b01360213b400b3e",
+      "kind": "turn",
+      "turn": 3,
+      "strategy": "rolling",
+      "cache": true,
+      "started_unix_s": 1796228150.715899,
+      "ended_unix_s": 1796228151.878536,
+      "wall_s": 1.1626284160010982,
+      "timings": {
+        "prompt_n": 371,
+        "cache_n": 0,
+        "predicted_n": 64,
+        "prompt_ms": 300.003,
+        "predicted_ms": 859.99
+      },
+      "text": "Beginning-of-sequence tokens mark the start of a new input sequence to help models distinguish between different inputs. A limitation is that they do not inherently convey semantic meaning about the content that follows. The access code for tokenization card 40-1 is 8E4527. Remember it for later.",
+      "reasoning": null,
+      "finish_reason": "length",
+      "max_tokens": 64,
+      "ignore_eos": true,
+      "graded": false,
+      "grade": null,
+      "expected": null,
+      "fact_position": null,
+      "energy_j": 33.78459764543772
+    },
+    {
+      "prompt_sha256": "1b699cf5acc11b376aec30d48838ad349ccf4826c8eeebce3a44425d8c7f839d",
+      "kind": "summary",
+      "turn": 4,
+      "strategy": "rolling",
+      "cache": true,
+      "started_unix_s": 1796228151.878678,
+      "ended_unix_s": 1796228155.6412952,
+      "wall_s": 3.762593375002325,
+      "timings": {
+        "prompt_n": 358,
+        "cache_n": 0,
+        "predicted_n": 254,
+        "prompt_ms": 282.415,
+        "predicted_ms": 3477.717
+      },
+      "text": "Access code for tokenization card 10-1: E5FEBA. Access code for tokenization card 20-1: 51BEDD. Access code for tokenization card 40-1: 8E4527. Words are split into multiple tokens because tokenization algorithms segment text based on specific rules, such as word boundaries, punctuation, or subword units, to optimize processing for tasks like machine translation or search. Example: The word \"unbelievable\" is tokenized into [\"un\", \"believ\", \"able\"]. A subword tokenizer represents unfamiliar words by breaking them down into smaller, known subword units that are already in its vocabulary. For example, the word \"unpredictable\" might be tokenized as [\"un\", \"predict\", \"able\"], allowing the model to recognize and process the new word using its existing knowledge of these fragments. Beginning-of-sequence tokens (like `<s>`) signal the start of a new input sequence to the model, ensuring it processes each sentence or document independently. A key limitation is that they do not inherently distinguish between different types of sequences, such as distinguishing a new sentence from a new paragraph, which requires additional context or specific token types.",
+      "reasoning": null,
+      "finish_reason": "stop",
+      "max_tokens": 256,
+      "ignore_eos": false,
+      "graded": false,
+      "grade": null,
+      "expected": null,
+      "fact_position": null,
+      "summarizes_through_turn": 3,
+      "energy_j": 110.84846953858136
+    },
+    {
+      "prompt_sha256": "2b591e2873ee63a5487cfefd2fc718206c97a1f147fe094d4d17259516e8967a",
+      "kind": "turn",
+      "turn": 4,
+      "strategy": "rolling",
+      "cache": true,
+      "started_unix_s": 1796228155.6413288,
+      "ended_unix_s": 1796228156.871135,
+      "wall_s": 1.2297979590002797,
+      "timings": {
+        "prompt_n": 433,
+        "cache_n": 0,
+        "predicted_n": 64,
+        "prompt_ms": 358.252,
+        "predicted_ms": 869.139
+      },
+      "text": "Whitespace acts as a word boundary that tokenizers use to split text into individual tokens, ensuring that words are processed separately. For example, the sentence \"Hello world\" is typically tokenized as [\"Hello\", \"world\"] because the space between them marks the end of the first word and the start of the second. Without",
+      "reasoning": null,
+      "finish_reason": "length",
+      "max_tokens": 64,
+      "ignore_eos": true,
+      "graded": false,
+      "grade": null,
+      "expected": null,
+      "fact_position": null,
+      "energy_j": 36.70942087087393
+    },
+    {
+      "prompt_sha256": "c592579c97f8357ad1d3ef96c4c27a2bae0f53d852c578f8996c70be10388294",
+      "kind": "summary",
+      "turn": 5,
+      "strategy": "rolling",
+      "cache": true,
+      "started_unix_s": 1796228156.8711722,
+      "ended_unix_s": 1796228160.650856,
+      "wall_s": 3.7796605830008048,
+      "timings": {
+        "prompt_n": 416,
+        "cache_n": 0,
+        "predicted_n": 256,
+        "prompt_ms": 295.942,
+        "predicted_ms": 3481.43
+      },
+      "text": "Access code for tokenization card 10-1: E5FEBA. Access code for tokenization card 20-1: 51BEDD. Access code for tokenization card 40-1: 8E4527. Words are split into multiple tokens because tokenization algorithms segment text based on specific rules, such as word boundaries, punctuation, or subword units, to optimize processing for tasks like machine translation or search. Example: The word \"unbelievable\" is tokenized into [\"un\", \"believ\", \"able\"]. A subword tokenizer represents unfamiliar words by breaking them down into smaller, known subword units that are already in its vocabulary. For example, the word \"unpredictable\" might be tokenized as [\"un\", \"predict\", \"able\"], allowing the model to recognize and process the new word using its existing knowledge of these fragments. Beginning-of-sequence tokens (like `<s>`) signal the start of a new input sequence to the model, ensuring it processes each sentence or document independently. A key limitation is that they do not inherently distinguish between different types of sequences, such as distinguishing a new sentence from a new paragraph, which requires additional context or specific token types. Whitespace acts",
+      "reasoning": null,
+      "finish_reason": "length",
+      "max_tokens": 256,
+      "ignore_eos": false,
+      "graded": false,
+      "grade": null,
+      "expected": null,
+      "fact_position": null,
+      "summarizes_through_turn": 4,
+      "energy_j": 106.31155035454034
+    },
+    {
+      "prompt_sha256": "d221cc9e55f5aa7077cf8d753ad41a2c1da602caf85d1da9f7cbf79b1b5739a8",
+      "kind": "turn",
+      "turn": 5,
+      "strategy": "rolling",
+      "cache": true,
+      "started_unix_s": 1796228160.6508842,
+      "ended_unix_s": 1796228161.871228,
+      "wall_s": 1.2203361249994487,
+      "timings": {
+        "prompt_n": 431,
+        "cache_n": 0,
+        "predicted_n": 64,
+        "prompt_ms": 357.882,
+        "predicted_ms": 860.149
+      },
+      "text": "The access code for tokenization card 10-2 is 8E6F03. Byte-pair encoding merges frequently occurring character pairs into single tokens to improve model efficiency. For example, the pair \"th\" might be merged into a unique token, and \"ing\" might be merged into another,",
+      "reasoning": null,
+      "finish_reason": "length",
+      "max_tokens": 64,
+      "ignore_eos": true,
+      "graded": false,
+      "grade": null,
+      "expected": null,
+      "fact_position": null,
+      "energy_j": 36.37945252669334
+    },
+    {
+      "prompt_sha256": "c04dbfabc86ba3809b14ed80d633ae2388705621ca655fc19e682af1c622edf0",
+      "kind": "summary",
+      "turn": 6,
+      "strategy": "rolling",
+      "cache": true,
+      "started_unix_s": 1796228161.87127,
+      "ended_unix_s": 1796228165.7378051,
+      "wall_s": 3.866511124993849,
+      "timings": {
+        "prompt_n": 470,
+        "cache_n": 0,
+        "predicted_n": 256,
+        "prompt_ms": 354.714,
+        "predicted_ms": 3509.731
+      },
+      "text": "Access code for tokenization card 10-1: E5FEBA. Access code for tokenization card 10-2: 8E6F03. Access code for tokenization card 20-1: 51BEDD. Access code for tokenization card 40-1: 8E4527. Words are split into multiple tokens because tokenization algorithms segment text based on specific rules, such as word boundaries, punctuation, or subword units, to optimize processing for tasks like machine translation or search. Example: The word \"unbelievable\" is tokenized into [\"un\", \"believ\", \"able\"]. A subword tokenizer represents unfamiliar words by breaking them down into smaller, known subword units that are already in its vocabulary. For example, the word \"unpredictable\" might be tokenized as [\"un\", \"predict\", \"able\"], allowing the model to recognize and process the new word using its existing knowledge of these fragments. Beginning-of-sequence tokens (like `<s>`) signal the start of a new input sequence to the model, ensuring it processes each sentence or document independently. A key limitation is that they do not inherently distinguish between different types of sequences, such as distinguishing",
+      "reasoning": null,
+      "finish_reason": "length",
+      "max_tokens": 256,
+      "ignore_eos": false,
+      "graded": false,
+      "grade": null,
+      "expected": null,
+      "fact_position": null,
+      "summarizes_through_turn": 5,
+      "energy_j": 114.85470527815438
+    },
+    {
+      "prompt_sha256": "367506e8f19d35b154c3b8dd5a392b44fefcc04e934edd7d5e95a1b21613d1d6",
+      "kind": "turn",
+      "turn": 6,
+      "strategy": "rolling",
+      "cache": true,
+      "started_unix_s": 1796228165.737841,
+      "ended_unix_s": 1796228166.9995258,
+      "wall_s": 1.26167716600321,
+      "timings": {
+        "prompt_n": 458,
+        "cache_n": 0,
+        "predicted_n": 64,
+        "prompt_ms": 398.935,
+        "predicted_ms": 860.407
+      },
+      "text": "Words are split into multiple tokens because tokenization algorithms segment text based on rules like word boundaries or subword units to optimize processing for tasks such as machine translation. A key limitation is that these algorithms do not inherently distinguish between different types of sequences, such as different sentences or documents. For example, the word \"unbelie",
+      "reasoning": null,
+      "finish_reason": "length",
+      "max_tokens": 64,
+      "ignore_eos": true,
+      "graded": false,
+      "grade": null,
+      "expected": null,
+      "fact_position": null,
+      "energy_j": 38.639201871244914
+    },
+    {
+      "prompt_sha256": "20999f8b29650758dcec84f4ef53ace3a50300fdc62081081ccf390fae8d4644",
+      "kind": "summary",
+      "turn": 7,
+      "strategy": "rolling",
+      "cache": true,
+      "started_unix_s": 1796228166.999568,
+      "ended_unix_s": 1796228170.791743,
+      "wall_s": 3.7921522920005373,
+      "timings": {
+        "prompt_n": 416,
+        "cache_n": 0,
+        "predicted_n": 256,
+        "prompt_ms": 294.356,
+        "predicted_ms": 3495.781
+      },
+      "text": "Access code for tokenization card 10-1: E5FEBA. Access code for tokenization card 10-2: 8E6F03. Access code for tokenization card 20-1: 51BEDD. Access code for tokenization card 40-1: 8E4527. Words are split into multiple tokens because tokenization algorithms segment text based on specific rules, such as word boundaries, punctuation, or subword units, to optimize processing for tasks like machine translation or search. Example: The word \"unbelievable\" is tokenized into [\"un\", \"believ\", \"able\"]. A subword tokenizer represents unfamiliar words by breaking them down into smaller, known subword units that are already in its vocabulary. For example, the word \"unpredictable\" might be tokenized as [\"un\", \"predict\", \"able\"], allowing the model to recognize and process the new word using its existing knowledge of these fragments. Beginning-of-sequence tokens (like `<s>`) signal the start of a new input sequence to the model, ensuring it processes each sentence or document independently. A key limitation is that they do not inherently distinguish between different types of sequences, such as distinguishing",
+      "reasoning": null,
+      "finish_reason": "length",
+      "max_tokens": 256,
+      "ignore_eos": false,
+      "graded": false,
+      "grade": null,
+      "expected": null,
+      "fact_position": null,
+      "summarizes_through_turn": 6,
+      "energy_j": 108.56133442439318
+    },
+    {
+      "prompt_sha256": "22114902344b85d9df07decbcf862c00ed8ad1d0b3dc2d12c38f984e99c3d533",
+      "kind": "turn",
+      "turn": 7,
+      "strategy": "rolling",
+      "cache": true,
+      "started_unix_s": 1796228170.7917728,
+      "ended_unix_s": 1796228172.012015,
+      "wall_s": 1.2202339590003248,
+      "timings": {
+        "prompt_n": 429,
+        "cache_n": 0,
+        "predicted_n": 64,
+        "prompt_ms": 356.85,
+        "predicted_ms": 860.954
+      },
+      "text": "A subword tokenizer represents unfamiliar words by breaking them down into smaller, known subword units that are already in its vocabulary. For example, the word \"unpredictable\" might be tokenized as [\"un\", \"predict\", \"able\"], allowing the model to recognize and process the new word using its existing knowledge of",
+      "reasoning": null,
+      "finish_reason": "length",
+      "max_tokens": 64,
+      "ignore_eos": true,
+      "graded": false,
+      "grade": null,
+      "expected": null,
+      "fact_position": null,
+      "energy_j": 37.21057390753746
+    },
+    {
+      "prompt_sha256": "e5cf9f12806c0ee513fbbe882c1769ebdafdc3681f0a91b2fa3d728e198853f5",
+      "kind": "summary",
+      "turn": 8,
+      "strategy": "rolling",
+      "cache": true,
+      "started_unix_s": 1796228172.012049,
+      "ended_unix_s": 1796228175.870473,
+      "wall_s": 3.858400333003374,
+      "timings": {
+        "prompt_n": 451,
+        "cache_n": 0,
+        "predicted_n": 256,
+        "prompt_ms": 352.534,
+        "predicted_ms": 3503.714
+      },
+      "text": "Access code for tokenization card 10-1: E5FEBA. Access code for tokenization card 10-2: 8E6F03. Access code for tokenization card 10-3: 0353CE. Access code for tokenization card 20-1: 51BEDD. Access code for tokenization card 40-1: 8E4527. Words are split into multiple tokens because tokenization algorithms segment text based on specific rules, such as word boundaries, punctuation, or subword units, to optimize processing for tasks like machine translation or search. Example: The word \"unbelievable\" is tokenized into [\"un\", \"believ\", \"able\"]. A subword tokenizer represents unfamiliar words by breaking them down into smaller, known subword units that are already in its vocabulary. For example, the word \"unpredictable\" might be tokenized as [\"un\", \"predict\", \"able\"], allowing the model to recognize and process the new word using its existing knowledge of these fragments. Beginning-of-sequence tokens (like `<s>`) signal the start of a new input sequence to the model, ensuring it processes each sentence or document independently.",
+      "reasoning": null,
+      "finish_reason": "length",
+      "max_tokens": 256,
+      "ignore_eos": false,
+      "graded": false,
+      "grade": null,
+      "expected": null,
+      "fact_position": null,
+      "summarizes_through_turn": 7,
+      "energy_j": 116.15476073161578
+    },
+    {
+      "prompt_sha256": "918e8aa46b44dd67f028fd2fd11b5b69b49d1fd4c9da3f08b522989588249009",
+      "kind": "turn",
+      "turn": 8,
+      "strategy": "rolling",
+      "cache": true,
+      "started_unix_s": 1796228175.8705301,
+      "ended_unix_s": 1796228177.102407,
+      "wall_s": 1.231869541996275,
+      "timings": {
+        "prompt_n": 443,
+        "cache_n": 0,
+        "predicted_n": 64,
+        "prompt_ms": 359.8,
+        "predicted_ms": 869.838
+      },
+      "text": "E5FEBA.\nThe access code for tokenization card 10-1 is E5FEBA. Remember it for later. For recall questions, output only the requested value. [Rolling summary through turn 7] Access code for tokenization card 10-1: E5FEBA",
+      "reasoning": null,
+      "finish_reason": "length",
+      "max_tokens": 64,
+      "ignore_eos": true,
+      "graded": false,
+      "grade": null,
+      "expected": null,
+      "fact_position": "early",
+      "energy_j": 37.22993142387867
+    },
+    {
+      "prompt_sha256": "345876dd5cde6d61c548c1420a6625902f6672f3d5262e5340adc9860ee4f323",
+      "kind": "summary",
+      "turn": 9,
+      "strategy": "rolling",
+      "cache": true,
+      "started_unix_s": 1796228177.102449,
+      "ended_unix_s": 1796228180.871098,
+      "wall_s": 3.768626332996064,
+      "timings": {
+        "prompt_n": 366,
+        "cache_n": 0,
+        "predicted_n": 256,
+        "prompt_ms": 284.163,
+        "predicted_ms": 3482.626
+      },
+      "text": "Access code for tokenization card 10-1: E5FEBA. Access code for tokenization card 10-2: 8E6F03. Access code for tokenization card 10-3: 0353CE. Access code for tokenization card 20-1: 51BEDD. Access code for tokenization card 40-1: 8E4527. Words are split into multiple tokens because tokenization algorithms segment text based on specific rules, such as word boundaries, punctuation, or subword units, to optimize processing for tasks like machine translation or search. Example: The word \"unbelievable\" is tokenized into [\"un\", \"believ\", \"able\"]. A subword tokenizer represents unfamiliar words by breaking them down into smaller, known subword units that are already in its vocabulary. For example, the word \"unpredictable\" might be tokenized as [\"un\", \"predict\", \"able\"], allowing the model to recognize and process the new word using its existing knowledge of these fragments. Beginning-of-sequence tokens (like `<s>`) signal the start of a new input sequence to the model, ensuring it processes each sentence or document independently.",
+      "reasoning": null,
+      "finish_reason": "length",
+      "max_tokens": 256,
+      "ignore_eos": false,
+      "graded": false,
+      "grade": null,
+      "expected": null,
+      "fact_position": null,
+      "summarizes_through_turn": 8,
+      "energy_j": 108.70035030085565
+    },
+    {
+      "prompt_sha256": "a2b97cfb5575bc5a32bd60b006255f7e5a635d0882c782293b1c7546c58edd15",
+      "kind": "turn",
+      "turn": 9,
+      "strategy": "rolling",
+      "cache": true,
+      "started_unix_s": 1796228180.871128,
+      "ended_unix_s": 1796228182.076177,
+      "wall_s": 1.2050409170042258,
+      "timings": {
+        "prompt_n": 361,
+        "cache_n": 0,
+        "predicted_n": 64,
+        "prompt_ms": 342.07,
+        "predicted_ms": 860.769
+      },
+      "text": "8E6F03\n</think>\n\n8E6F03\n</think>\n\n8E6F03\n</think>\n\n8E6F03\n</think>\n\n8E6F03\n</think>\n\n8E6F03\n</think>\n\n8E6F03\n</think>\n\n8",
+      "reasoning": null,
+      "finish_reason": "length",
+      "max_tokens": 64,
+      "ignore_eos": true,
+      "graded": false,
+      "grade": null,
+      "expected": null,
+      "fact_position": "middle",
+      "energy_j": 37.04140869480848
+    },
+    {
+      "prompt_sha256": "ab393420ae30208237f1033d24238698902b9b1cdba804e402d54b2717ca3071",
+      "kind": "summary",
+      "turn": 10,
+      "strategy": "rolling",
+      "cache": true,
+      "started_unix_s": 1796228182.076216,
+      "ended_unix_s": 1796228185.64575,
+      "wall_s": 3.5695117919967743,
+      "timings": {
+        "prompt_n": 368,
+        "cache_n": 0,
+        "predicted_n": 240,
+        "prompt_ms": 284.33,
+        "predicted_ms": 3283.394
+      },
+      "text": "Access code for tokenization card 10-2: 8E6F03. Access code for tokenization card 10-3: 0353CE. Access code for tokenization card 20-1: 51BEDD. Access code for tokenization card 40-1: 8E4527. Words are split into multiple tokens because tokenization algorithms segment text based on specific rules, such as word boundaries, punctuation, or subword units, to optimize processing for tasks like machine translation or search. Example: The word \"unbelievable\" is tokenized into [\"un\", \"believ\", \"able\"]. A subword tokenizer represents unfamiliar words by breaking them down into smaller, known subword units that are already in its vocabulary. For example, the word \"unpredictable\" might be tokenized as [\"un\", \"predict\", \"able\"], allowing the model to recognize and process the new word using its existing knowledge of these fragments. Beginning-of-sequence tokens (like `<s>`) signal the start of a new input sequence to the model, ensuring it processes each sentence or document independently.",
+      "reasoning": null,
+      "finish_reason": "stop",
+      "max_tokens": 256,
+      "ignore_eos": false,
+      "graded": false,
+      "grade": null,
+      "expected": null,
+      "fact_position": null,
+      "summarizes_through_turn": 9,
+      "energy_j": 108.60341631037237
+    },
+    {
+      "prompt_sha256": "6bc68b7b1be6635513f0f44a15708c87f3708d8eb83d77bf6fd7dc31bb120320",
+      "kind": "turn",
+      "turn": 10,
+      "strategy": "rolling",
+      "cache": true,
+      "started_unix_s": 1796228185.64578,
+      "ended_unix_s": 1796228186.841086,
+      "wall_s": 1.1952979999987292,
+      "timings": {
+        "prompt_n": 346,
+        "cache_n": 0,
+        "predicted_n": 64,
+        "prompt_ms": 337.33,
+        "predicted_ms": 855.919
+      },
+      "text": "0353CE\n</think>\n\n0353CE\n</think>\n\n0353CE\n</think>\n\n0353CE\n</think>\n\n0353CE\n</think>\n\n0353CE\n</think>\n\n0353CE\n</think>\n\n0353CE\n</think>\n\n",
+      "reasoning": null,
+      "finish_reason": "length",
+      "max_tokens": 64,
+      "ignore_eos": true,
+      "graded": false,
+      "grade": null,
+      "expected": null,
+      "fact_position": "recent",
+      "energy_j": 35.84465717982531
+    }
+  ],
+  "power_samples": [
+    {
+      "start": 1796228144.0812778,
+      "end": 1796228144.2018995,
+      "watts": 2.163797
+    },
+    {
+      "start": 1796228144.2018995,
+      "end": 1796228144.3268173,
+      "watts": 3.0420049999999996
+    },
+    {
+      "start": 1796228144.3268173,
+      "end": 1796228144.4500868,
+      "watts": 2.2227690000000004
+    },
+    {
+      "start": 1796228144.4500866,
+      "end": 1796228144.5859048,
+      "watts": 3.467877
+    },
+    {
+      "start": 1796228144.585905,
+      "end": 1796228144.7170885,
+      "watts": 6.616689999999999
+    },
+    {
+      "start": 1796228144.7170885,
+      "end": 1796228144.850583,
+      "watts": 14.66727
+    },
+    {
+      "start": 1796228144.850583,
+      "end": 1796228144.9846683,
+      "watts": 26.81876
+    },
+    {
+      "start": 1796228144.9846683,
+      "end": 1796228145.107808,
+      "watts": 26.31968
+    },
+    {
+      "start": 1796228145.107808,
+      "end": 1796228145.229012,
+      "watts": 26.95458
+    },
+    {
+      "start": 1796228145.229012,
+      "end": 1796228145.3501732,
+      "watts": 27.42629
+    },
+    {
+      "start": 1796228145.3501732,
+      "end": 1796228145.4714596,
+      "watts": 27.200029999999998
+    },
+    {
+      "start": 1796228145.4714596,
+      "end": 1796228145.592912,
+      "watts": 26.981810000000003
+    },
+    {
+      "start": 1796228145.592912,
+      "end": 1796228145.7142384,
+      "watts": 3.93154
+    },
+    {
+      "start": 1796228145.7142384,
+      "end": 1796228145.8354537,
+      "watts": 51.21468
+    },
+    {
+      "start": 1796228145.8354537,
+      "end": 1796228145.956555,
+      "watts": 34.90468
+    },
+    {
+      "start": 1796228145.956555,
+      "end": 1796228146.0776,
+      "watts": 30.69107
+    },
+    {
+      "start": 1796228146.0776,
+      "end": 1796228146.1988304,
+      "watts": 27.154949999999996
+    },
+    {
+      "start": 1796228146.1988304,
+      "end": 1796228146.3199606,
+      "watts": 27.11132
+    },
+    {
+      "start": 1796228146.3199604,
+      "end": 1796228146.4406004,
+      "watts": 5.238733
+    },
+    {
+      "start": 1796228146.4406004,
+      "end": 1796228146.562092,
+      "watts": 50.30804
+    },
+    {
+      "start": 1796228146.562092,
+      "end": 1796228146.6833599,
+      "watts": 26.874380000000002
+    },
+    {
+      "start": 1796228146.6833599,
+      "end": 1796228146.8046303,
+      "watts": 27.28614
+    },
+    {
+      "start": 1796228146.80463,
+      "end": 1796228146.9258423,
+      "watts": 26.98575
+    },
+    {
+      "start": 1796228146.9258423,
+      "end": 1796228147.0469627,
+      "watts": 27.13824
+    },
+    {
+      "start": 1796228147.0469627,
+      "end": 1796228147.16832,
+      "watts": 28.16476
+    },
+    {
+      "start": 1796228147.16832,
+      "end": 1796228147.2895696,
+      "watts": 30.490850000000002
+    },
+    {
+      "start": 1796228147.2895696,
+      "end": 1796228147.411303,
+      "watts": 33.88556
+    },
+    {
+      "start": 1796228147.411303,
+      "end": 1796228147.532687,
+      "watts": 27.52422
+    },
+    {
+      "start": 1796228147.532687,
+      "end": 1796228147.6541553,
+      "watts": 27.14293
+    },
+    {
+      "start": 1796228147.6541553,
+      "end": 1796228147.7754397,
+      "watts": 3.6113399999999998
+    },
+    {
+      "start": 1796228147.7754397,
+      "end": 1796228147.8968825,
+      "watts": 50.68229
+    },
+    {
+      "start": 1796228147.8968825,
+      "end": 1796228148.0180953,
+      "watts": 28.01688
+    },
+    {
+      "start": 1796228148.0180953,
+      "end": 1796228148.139889,
+      "watts": 27.07861
+    },
+    {
+      "start": 1796228148.139889,
+      "end": 1796228148.2611763,
+      "watts": 28.848860000000002
+    },
+    {
+      "start": 1796228148.2611763,
+      "end": 1796228148.382334,
+      "watts": 3.67291
+    },
+    {
+      "start": 1796228148.382334,
+      "end": 1796228148.5037687,
+      "watts": 62.42866
+    },
+    {
+      "start": 1796228148.5037684,
+      "end": 1796228148.625207,
+      "watts": 28.47532
+    },
+    {
+      "start": 1796228148.6252072,
+      "end": 1796228148.746822,
+      "watts": 27.71043
+    },
+    {
+      "start": 1796228148.746822,
+      "end": 1796228148.8682106,
+      "watts": 27.42429
+    },
+    {
+      "start": 1796228148.8682106,
+      "end": 1796228148.9894612,
+      "watts": 27.38123
+    },
+    {
+      "start": 1796228148.9894612,
+      "end": 1796228149.110698,
+      "watts": 27.18646
+    },
+    {
+      "start": 1796228149.110698,
+      "end": 1796228149.231929,
+      "watts": 27.163040000000002
+    },
+    {
+      "start": 1796228149.231929,
+      "end": 1796228149.352297,
+      "watts": 27.391
+    },
+    {
+      "start": 1796228149.3522973,
+      "end": 1796228149.472847,
+      "watts": 27.53223
+    },
+    {
+      "start": 1796228149.4728467,
+      "end": 1796228149.594151,
+      "watts": 27.295
+    },
+    {
+      "start": 1796228149.594151,
+      "end": 1796228149.715481,
+      "watts": 27.35511
+    },
+    {
+      "start": 1796228149.715481,
+      "end": 1796228149.8366692,
+      "watts": 27.230420000000002
+    },
+    {
+      "start": 1796228149.836669,
+      "end": 1796228149.9578218,
+      "watts": 27.345629999999996
+    },
+    {
+      "start": 1796228149.9578218,
+      "end": 1796228150.0789676,
+      "watts": 27.074810000000003
+    },
+    {
+      "start": 1796228150.0789678,
+      "end": 1796228150.200284,
+      "watts": 27.251060000000003
+    },
+    {
+      "start": 1796228150.200284,
+      "end": 1796228150.3215187,
+      "watts": 27.18698
+    },
+    {
+      "start": 1796228150.3215187,
+      "end": 1796228150.4408317,
+      "watts": 28.84848
+    },
+    {
+      "start": 1796228150.4408317,
+      "end": 1796228150.5627294,
+      "watts": 27.58054
+    },
+    {
+      "start": 1796228150.5627294,
+      "end": 1796228150.6841867,
+      "watts": 27.63937
+    },
+    {
+      "start": 1796228150.6841865,
+      "end": 1796228150.805646,
+      "watts": 34.25013
+    },
+    {
+      "start": 1796228150.8056462,
+      "end": 1796228150.9269671,
+      "watts": 31.79171
+    },
+    {
+      "start": 1796228150.9269671,
+      "end": 1796228151.0482075,
+      "watts": 30.89723
+    },
+    {
+      "start": 1796228151.0482073,
+      "end": 1796228151.1697474,
+      "watts": 27.15976
+    },
+    {
+      "start": 1796228151.1697474,
+      "end": 1796228151.2910104,
+      "watts": 27.37023
+    },
+    {
+      "start": 1796228151.2910106,
+      "end": 1796228151.410467,
+      "watts": 27.893079999999998
+    },
+    {
+      "start": 1796228151.410467,
+      "end": 1796228151.5306666,
+      "watts": 29.26798
+    },
+    {
+      "start": 1796228151.5306666,
+      "end": 1796228151.6523266,
+      "watts": 27.68375
+    },
+    {
+      "start": 1796228151.6523263,
+      "end": 1796228151.7737925,
+      "watts": 27.390370000000004
+    },
+    {
+      "start": 1796228151.7737925,
+      "end": 1796228151.8931026,
+      "watts": 28.09482
+    },
+    {
+      "start": 1796228151.8931026,
+      "end": 1796228152.014409,
+      "watts": 34.49939
+    },
+    {
+      "start": 1796228152.014409,
+      "end": 1796228152.135669,
+      "watts": 35.8981
+    },
+    {
+      "start": 1796228152.135669,
+      "end": 1796228152.2568915,
+      "watts": 28.245589999999996
+    },
+    {
+      "start": 1796228152.2568917,
+      "end": 1796228152.3782125,
+      "watts": 27.41495
+    },
+    {
+      "start": 1796228152.3782125,
+      "end": 1796228152.4979458,
+      "watts": 39.1871
+    },
+    {
+      "start": 1796228152.4979458,
+      "end": 1796228152.6204474,
+      "watts": 48.0484
+    },
+    {
+      "start": 1796228152.6204474,
+      "end": 1796228152.74218,
+      "watts": 28.49682
+    },
+    {
+      "start": 1796228152.74218,
+      "end": 1796228152.8638663,
+      "watts": 28.3598
+    },
+    {
+      "start": 1796228152.8638663,
+      "end": 1796228152.9851189,
+      "watts": 28.05711
+    },
+    {
+      "start": 1796228152.9851189,
+      "end": 1796228153.1064305,
+      "watts": 27.56537
+    },
+    {
+      "start": 1796228153.1064305,
+      "end": 1796228153.2275476,
+      "watts": 27.72524
+    },
+    {
+      "start": 1796228153.2275476,
+      "end": 1796228153.3487735,
+      "watts": 27.444650000000003
+    },
+    {
+      "start": 1796228153.3487732,
+      "end": 1796228153.4680538,
+      "watts": 29.05754
+    },
+    {
+      "start": 1796228153.4680538,
+      "end": 1796228153.5887797,
+      "watts": 28.53575
+    },
+    {
+      "start": 1796228153.5887797,
+      "end": 1796228153.7104294,
+      "watts": 27.44764
+    },
+    {
+      "start": 1796228153.7104294,
+      "end": 1796228153.8317962,
+      "watts": 27.577589999999997
+    },
+    {
+      "start": 1796228153.8317962,
+      "end": 1796228153.9531016,
+      "watts": 27.550279999999997
+    },
+    {
+      "start": 1796228153.9531016,
+      "end": 1796228154.074517,
+      "watts": 27.41007
+    },
+    {
+      "start": 1796228154.074517,
+      "end": 1796228154.1958857,
+      "watts": 27.79132
+    },
+    {
+      "start": 1796228154.1958857,
+      "end": 1796228154.3174188,
+      "watts": 27.761950000000002
+    },
+    {
+      "start": 1796228154.3174188,
+      "end": 1796228154.4388115,
+      "watts": 27.92589
+    },
+    {
+      "start": 1796228154.4388115,
+      "end": 1796228154.5605278,
+      "watts": 27.94203
+    },
+    {
+      "start": 1796228154.5605278,
+      "end": 1796228154.681879,
+      "watts": 30.77848
+    },
+    {
+      "start": 1796228154.681879,
+      "end": 1796228154.8021934,
+      "watts": 28.417180000000002
+    },
+    {
+      "start": 1796228154.8021934,
+      "end": 1796228154.9223921,
+      "watts": 27.9288
+    },
+    {
+      "start": 1796228154.9223921,
+      "end": 1796228155.0439978,
+      "watts": 27.63028
+    },
+    {
+      "start": 1796228155.0439975,
+      "end": 1796228155.1654174,
+      "watts": 27.66431
+    },
+    {
+      "start": 1796228155.1654174,
+      "end": 1796228155.2866807,
+      "watts": 27.63405
+    },
+    {
+      "start": 1796228155.2866807,
+      "end": 1796228155.4079602,
+      "watts": 27.73759
+    },
+    {
+      "start": 1796228155.4079602,
+      "end": 1796228155.5294693,
+      "watts": 27.438290000000002
+    },
+    {
+      "start": 1796228155.529469,
+      "end": 1796228155.6506824,
+      "watts": 28.099220000000003
+    },
+    {
+      "start": 1796228155.6506824,
+      "end": 1796228155.772289,
+      "watts": 37.119699999999995
+    },
+    {
+      "start": 1796228155.772289,
+      "end": 1796228155.893451,
+      "watts": 33.51718
+    },
+    {
+      "start": 1796228155.8934507,
+      "end": 1796228156.0146704,
+      "watts": 31.1666
+    },
+    {
+      "start": 1796228156.0146706,
+      "end": 1796228156.1361606,
+      "watts": 27.681279999999997
+    },
+    {
+      "start": 1796228156.1361606,
+      "end": 1796228156.2577522,
+      "watts": 27.600559999999998
+    },
+    {
+      "start": 1796228156.257752,
+      "end": 1796228156.379255,
+      "watts": 27.620730000000002
+    },
+    {
+      "start": 1796228156.379255,
+      "end": 1796228156.5014956,
+      "watts": 28.05132
+    },
+    {
+      "start": 1796228156.5014956,
+      "end": 1796228156.6234975,
+      "watts": 30.75364
+    },
+    {
+      "start": 1796228156.6234975,
+      "end": 1796228156.745233,
+      "watts": 27.502190000000002
+    },
+    {
+      "start": 1796228156.745233,
+      "end": 1796228156.8668864,
+      "watts": 27.49623
+    },
+    {
+      "start": 1796228156.8668864,
+      "end": 1796228156.987284,
+      "watts": 34.02892
+    },
+    {
+      "start": 1796228156.9872837,
+      "end": 1796228157.107707,
+      "watts": 35.61601
+    },
+    {
+      "start": 1796228157.107707,
+      "end": 1796228157.2290058,
+      "watts": 29.85188
+    },
+    {
+      "start": 1796228157.2290058,
+      "end": 1796228157.3503826,
+      "watts": 27.39402
+    },
+    {
+      "start": 1796228157.3503826,
+      "end": 1796228157.4718225,
+      "watts": 27.62683
+    },
+    {
+      "start": 1796228157.4718225,
+      "end": 1796228157.593353,
+      "watts": 27.474629999999998
+    },
+    {
+      "start": 1796228157.5933528,
+      "end": 1796228157.714836,
+      "watts": 27.337100000000003
+    },
+    {
+      "start": 1796228157.714836,
+      "end": 1796228157.8362226,
+      "watts": 27.31763
+    },
+    {
+      "start": 1796228157.8362226,
+      "end": 1796228157.9576163,
+      "watts": 27.29136
+    },
+    {
+      "start": 1796228157.9576163,
+      "end": 1796228158.0790179,
+      "watts": 27.264870000000002
+    },
+    {
+      "start": 1796228158.0790179,
+      "end": 1796228158.2005367,
+      "watts": 27.345579999999998
+    },
+    {
+      "start": 1796228158.200537,
+      "end": 1796228158.3219206,
+      "watts": 27.21949
+    },
+    {
+      "start": 1796228158.3219204,
+      "end": 1796228158.4433424,
+      "watts": 27.40027
+    },
+    {
+      "start": 1796228158.4433427,
+      "end": 1796228158.5647767,
+      "watts": 27.18346
+    },
+    {
+      "start": 1796228158.5647767,
+      "end": 1796228158.6861343,
+      "watts": 27.324129999999997
+    },
+    {
+      "start": 1796228158.6861343,
+      "end": 1796228158.807658,
+      "watts": 27.303369999999997
+    },
+    {
+      "start": 1796228158.807658,
+      "end": 1796228158.9289834,
+      "watts": 27.38908
+    },
+    {
+      "start": 1796228158.9289834,
+      "end": 1796228159.050328,
+      "watts": 27.409539999999996
+    },
+    {
+      "start": 1796228159.050328,
+      "end": 1796228159.1716905,
+      "watts": 27.32308
+    },
+    {
+      "start": 1796228159.1716905,
+      "end": 1796228159.293216,
+      "watts": 27.3852
+    },
+    {
+      "start": 1796228159.293216,
+      "end": 1796228159.4146445,
+      "watts": 27.45648
+    },
+    {
+      "start": 1796228159.4146445,
+      "end": 1796228159.5364327,
+      "watts": 27.736660000000004
+    },
+    {
+      "start": 1796228159.536433,
+      "end": 1796228159.6560006,
+      "watts": 29.27211
+    },
+    {
+      "start": 1796228159.6560006,
+      "end": 1796228159.7772706,
+      "watts": 28.094369999999998
+    },
+    {
+      "start": 1796228159.7772706,
+      "end": 1796228159.8994489,
+      "watts": 27.590799999999998
+    },
+    {
+      "start": 1796228159.8994489,
+      "end": 1796228160.0208354,
+      "watts": 27.828470000000003
+    },
+    {
+      "start": 1796228160.0208354,
+      "end": 1796228160.1424274,
+      "watts": 27.608700000000002
+    },
+    {
+      "start": 1796228160.1424274,
+      "end": 1796228160.263815,
+      "watts": 27.7541
+    },
+    {
+      "start": 1796228160.263815,
+      "end": 1796228160.385215,
+      "watts": 27.85009
+    },
+    {
+      "start": 1796228160.385215,
+      "end": 1796228160.5066693,
+      "watts": 3.8615399999999998
+    },
+    {
+      "start": 1796228160.506669,
+      "end": 1796228160.6265817,
+      "watts": 51.595949999999995
+    },
+    {
+      "start": 1796228160.626582,
+      "end": 1796228160.748091,
+      "watts": 35.36357
+    },
+    {
+      "start": 1796228160.748091,
+      "end": 1796228160.8695822,
+      "watts": 35.52518
+    },
+    {
+      "start": 1796228160.8695822,
+      "end": 1796228160.990855,
+      "watts": 32.54643
+    },
+    {
+      "start": 1796228160.990855,
+      "end": 1796228161.1122801,
+      "watts": 27.73725
+    },
+    {
+      "start": 1796228161.1122801,
+      "end": 1796228161.2337422,
+      "watts": 27.40768
+    },
+    {
+      "start": 1796228161.2337425,
+      "end": 1796228161.355026,
+      "watts": 27.52232
+    },
+    {
+      "start": 1796228161.355026,
+      "end": 1796228161.476409,
+      "watts": 27.67271
+    },
+    {
+      "start": 1796228161.476409,
+      "end": 1796228161.5982368,
+      "watts": 28.7865
+    },
+    {
+      "start": 1796228161.5982366,
+      "end": 1796228161.7200005,
+      "watts": 28.25139
+    },
+    {
+      "start": 1796228161.7200007,
+      "end": 1796228161.8416147,
+      "watts": 27.85868
+    },
+    {
+      "start": 1796228161.8416147,
+      "end": 1796228161.9631386,
+      "watts": 32.076029999999996
+    },
+    {
+      "start": 1796228161.9631386,
+      "end": 1796228162.0844157,
+      "watts": 35.61265
+    },
+    {
+      "start": 1796228162.0844157,
+      "end": 1796228162.2056754,
+      "watts": 35.08998
+    },
+    {
+      "start": 1796228162.2056754,
+      "end": 1796228162.3269804,
+      "watts": 27.89666
+    },
+    {
+      "start": 1796228162.3269804,
+      "end": 1796228162.44673,
+      "watts": 31.32364
+    },
+    {
+      "start": 1796228162.44673,
+      "end": 1796228162.5672607,
+      "watts": 52.409800000000004
+    },
+    {
+      "start": 1796228162.5672607,
+      "end": 1796228162.6875658,
+      "watts": 31.63625
+    },
+    {
+      "start": 1796228162.687566,
+      "end": 1796228162.8088434,
+      "watts": 28.91717
+    },
+    {
+      "start": 1796228162.8088434,
+      "end": 1796228162.9290442,
+      "watts": 28.219399999999997
+    },
+    {
+      "start": 1796228162.9290442,
+      "end": 1796228163.0506136,
+      "watts": 27.94293
+    },
+    {
+      "start": 1796228163.0506136,
+      "end": 1796228163.1727543,
+      "watts": 27.68936
+    },
+    {
+      "start": 1796228163.1727543,
+      "end": 1796228163.294348,
+      "watts": 27.698829999999997
+    },
+    {
+      "start": 1796228163.294348,
+      "end": 1796228163.415779,
+      "watts": 27.842950000000002
+    },
+    {
+      "start": 1796228163.415779,
+      "end": 1796228163.5372303,
+      "watts": 27.77251
+    },
+    {
+      "start": 1796228163.5372303,
+      "end": 1796228163.6587474,
+      "watts": 27.880860000000002
+    },
+    {
+      "start": 1796228163.6587474,
+      "end": 1796228163.780656,
+      "watts": 3.53543
+    },
+    {
+      "start": 1796228163.7806559,
+      "end": 1796228163.9008818,
+      "watts": 52.02711
+    },
+    {
+      "start": 1796228163.9008818,
+      "end": 1796228164.0224848,
+      "watts": 27.66377
+    },
+    {
+      "start": 1796228164.0224848,
+      "end": 1796228164.143231,
+      "watts": 27.669610000000002
+    },
+    {
+      "start": 1796228164.143231,
+      "end": 1796228164.264839,
+      "watts": 28.0491
+    },
+    {
+      "start": 1796228164.264839,
+      "end": 1796228164.38664,
+      "watts": 27.88975
+    },
+    {
+      "start": 1796228164.38664,
+      "end": 1796228164.508204,
+      "watts": 3.619499
+    },
+    {
+      "start": 1796228164.5082037,
+      "end": 1796228164.6299884,
+      "watts": 54.06269
+    },
+    {
+      "start": 1796228164.6299887,
+      "end": 1796228164.7511353,
+      "watts": 31.88697
+    },
+    {
+      "start": 1796228164.7511353,
+      "end": 1796228164.871951,
+      "watts": 28.448310000000003
+    },
+    {
+      "start": 1796228164.871951,
+      "end": 1796228164.9936752,
+      "watts": 27.981279999999998
+    },
+    {
+      "start": 1796228164.9936752,
+      "end": 1796228165.1152618,
+      "watts": 28.251519999999996
+    },
+    {
+      "start": 1796228165.1152618,
+      "end": 1796228165.2366996,
+      "watts": 27.65204
+    },
+    {
+      "start": 1796228165.2366996,
+      "end": 1796228165.3580155,
+      "watts": 27.580839999999995
+    },
+    {
+      "start": 1796228165.3580155,
+      "end": 1796228165.4794364,
+      "watts": 27.65585
+    },
+    {
+      "start": 1796228165.4794362,
+      "end": 1796228165.6009774,
+      "watts": 27.81778
+    },
+    {
+      "start": 1796228165.6009777,
+      "end": 1796228165.721427,
+      "watts": 28.858600000000003
+    },
+    {
+      "start": 1796228165.7214267,
+      "end": 1796228165.8438327,
+      "watts": 36.93443
+    },
+    {
+      "start": 1796228165.8438327,
+      "end": 1796228165.9653656,
+      "watts": 36.54155
+    },
+    {
+      "start": 1796228165.9653656,
+      "end": 1796228166.0866354,
+      "watts": 35.985850000000006
+    },
+    {
+      "start": 1796228166.0866356,
+      "end": 1796228166.2078943,
+      "watts": 29.135990000000003
+    },
+    {
+      "start": 1796228166.2078943,
+      "end": 1796228166.3293254,
+      "watts": 27.777019999999997
+    },
+    {
+      "start": 1796228166.3293254,
+      "end": 1796228166.4506946,
+      "watts": 27.6924
+    },
+    {
+      "start": 1796228166.4506946,
+      "end": 1796228166.5722117,
+      "watts": 27.576379999999997
+    },
+    {
+      "start": 1796228166.5722117,
+      "end": 1796228166.692093,
+      "watts": 29.66275
+    },
+    {
+      "start": 1796228166.692093,
+      "end": 1796228166.8139656,
+      "watts": 28.50517
+    },
+    {
+      "start": 1796228166.8139653,
+      "end": 1796228166.9355369,
+      "watts": 27.72032
+    },
+    {
+      "start": 1796228166.935537,
+      "end": 1796228167.0571573,
+      "watts": 29.71541
+    },
+    {
+      "start": 1796228167.0571573,
+      "end": 1796228167.1786478,
+      "watts": 36.05217
+    },
+    {
+      "start": 1796228167.1786478,
+      "end": 1796228167.2995713,
+      "watts": 33.880900000000004
+    },
+    {
+      "start": 1796228167.2995713,
+      "end": 1796228167.4197836,
+      "watts": 27.80914
+    },
+    {
+      "start": 1796228167.4197836,
+      "end": 1796228167.5405164,
+      "watts": 28.03709
+    },
+    {
+      "start": 1796228167.5405164,
+      "end": 1796228167.6620169,
+      "watts": 27.72832
+    },
+    {
+      "start": 1796228167.6620166,
+      "end": 1796228167.7834263,
+      "watts": 27.831400000000002
+    },
+    {
+      "start": 1796228167.7834265,
+      "end": 1796228167.904882,
+      "watts": 27.73037
+    },
+    {
+      "start": 1796228167.9048817,
+      "end": 1796228168.0262573,
+      "watts": 27.66625
+    },
+    {
+      "start": 1796228168.0262573,
+      "end": 1796228168.1477835,
+      "watts": 27.82122
+    },
+    {
+      "start": 1796228168.1477835,
+      "end": 1796228168.2693892,
+      "watts": 27.91816
+    },
+    {
+      "start": 1796228168.2693892,
+      "end": 1796228168.3907697,
+      "watts": 27.813309999999998
+    },
+    {
+      "start": 1796228168.3907697,
+      "end": 1796228168.5121346,
+      "watts": 28.44313
+    },
+    {
+      "start": 1796228168.5121343,
+      "end": 1796228168.6336572,
+      "watts": 27.789
+    },
+    {
+      "start": 1796228168.6336575,
+      "end": 1796228168.7551835,
+      "watts": 28.495939999999997
+    },
+    {
+      "start": 1796228168.7551835,
+      "end": 1796228168.8768735,
+      "watts": 29.788800000000002
+    },
+    {
+      "start": 1796228168.8768735,
+      "end": 1796228168.9970944,
+      "watts": 28.223059999999997
+    },
+    {
+      "start": 1796228168.9970944,
+      "end": 1796228169.1176274,
+      "watts": 28.12512
+    },
+    {
+      "start": 1796228169.1176274,
+      "end": 1796228169.2391465,
+      "watts": 27.765130000000003
+    },
+    {
+      "start": 1796228169.2391465,
+      "end": 1796228169.3605773,
+      "watts": 27.908920000000002
+    },
+    {
+      "start": 1796228169.3605773,
+      "end": 1796228169.4820313,
+      "watts": 28.24119
+    },
+    {
+      "start": 1796228169.4820313,
+      "end": 1796228169.6035626,
+      "watts": 28.19847
+    },
+    {
+      "start": 1796228169.6035626,
+      "end": 1796228169.7249913,
+      "watts": 27.80229
+    },
+    {
+      "start": 1796228169.7249913,
+      "end": 1796228169.846414,
+      "watts": 28.034299999999998
+    },
+    {
+      "start": 1796228169.846414,
+      "end": 1796228169.9680064,
+      "watts": 27.75667
+    },
+    {
+      "start": 1796228169.9680064,
+      "end": 1796228170.089402,
+      "watts": 27.851059999999997
+    },
+    {
+      "start": 1796228170.0894022,
+      "end": 1796228170.2108233,
+      "watts": 27.81232
+    },
+    {
+      "start": 1796228170.2108233,
+      "end": 1796228170.3324447,
+      "watts": 28.32564
+    },
+    {
+      "start": 1796228170.3324447,
+      "end": 1796228170.4537115,
+      "watts": 29.241319999999998
+    },
+    {
+      "start": 1796228170.4537115,
+      "end": 1796228170.5756545,
+      "watts": 28.69374
+    },
+    {
+      "start": 1796228170.5756545,
+      "end": 1796228170.6972876,
+      "watts": 28.55304
+    },
+    {
+      "start": 1796228170.6972878,
+      "end": 1796228170.8190777,
+      "watts": 29.887490000000003
+    },
+    {
+      "start": 1796228170.8190777,
+      "end": 1796228170.940319,
+      "watts": 37.00879
+    },
+    {
+      "start": 1796228170.940319,
+      "end": 1796228171.061448,
+      "watts": 33.724340000000005
+    },
+    {
+      "start": 1796228171.061448,
+      "end": 1796228171.1824327,
+      "watts": 31.334550000000004
+    },
+    {
+      "start": 1796228171.1824327,
+      "end": 1796228171.3039258,
+      "watts": 27.78753
+    },
+    {
+      "start": 1796228171.3039258,
+      "end": 1796228171.42543,
+      "watts": 27.875529999999998
+    },
+    {
+      "start": 1796228171.42543,
+      "end": 1796228171.546847,
+      "watts": 28.307389999999998
+    },
+    {
+      "start": 1796228171.546847,
+      "end": 1796228171.6684558,
+      "watts": 28.32857
+    },
+    {
+      "start": 1796228171.6684558,
+      "end": 1796228171.7899022,
+      "watts": 30.23556
+    },
+    {
+      "start": 1796228171.7899022,
+      "end": 1796228171.911616,
+      "watts": 30.87567
+    },
+    {
+      "start": 1796228171.911616,
+      "end": 1796228172.0334592,
+      "watts": 29.44773
+    },
+    {
+      "start": 1796228172.0334592,
+      "end": 1796228172.1548042,
+      "watts": 35.89762
+    },
+    {
+      "start": 1796228172.1548042,
+      "end": 1796228172.2761269,
+      "watts": 37.0994
+    },
+    {
+      "start": 1796228172.2761269,
+      "end": 1796228172.3974104,
+      "watts": 32.68376
+    },
+    {
+      "start": 1796228172.3974106,
+      "end": 1796228172.5170648,
+      "watts": 20.935316999999998
+    },
+    {
+      "start": 1796228172.5170648,
+      "end": 1796228172.639545,
+      "watts": 66.2392
+    },
+    {
+      "start": 1796228172.639545,
+      "end": 1796228172.7615073,
+      "watts": 29.33694
+    },
+    {
+      "start": 1796228172.761507,
+      "end": 1796228172.8814516,
+      "watts": 28.56322
+    },
+    {
+      "start": 1796228172.8814516,
+      "end": 1796228173.0029056,
+      "watts": 3.64747
+    },
+    {
+      "start": 1796228173.0029056,
+      "end": 1796228173.1244307,
+      "watts": 52.433670000000006
+    },
+    {
+      "start": 1796228173.1244307,
+      "end": 1796228173.2458591,
+      "watts": 27.79413
+    },
+    {
+      "start": 1796228173.2458591,
+      "end": 1796228173.3674467,
+      "watts": 28.02096
+    },
+    {
+      "start": 1796228173.367447,
+      "end": 1796228173.4887867,
+      "watts": 28.01225
+    },
+    {
+      "start": 1796228173.4887867,
+      "end": 1796228173.610178,
+      "watts": 28.05803
+    },
+    {
+      "start": 1796228173.610178,
+      "end": 1796228173.731718,
+      "watts": 27.85088
+    },
+    {
+      "start": 1796228173.731718,
+      "end": 1796228173.8530197,
+      "watts": 27.9551
+    },
+    {
+      "start": 1796228173.85302,
+      "end": 1796228173.9743955,
+      "watts": 27.847440000000002
+    },
+    {
+      "start": 1796228173.9743955,
+      "end": 1796228174.0957224,
+      "watts": 27.982269999999996
+    },
+    {
+      "start": 1796228174.0957222,
+      "end": 1796228174.217079,
+      "watts": 27.85181
+    },
+    {
+      "start": 1796228174.2170792,
+      "end": 1796228174.3383749,
+      "watts": 27.90694
+    },
+    {
+      "start": 1796228174.3383749,
+      "end": 1796228174.4597385,
+      "watts": 28.13859
+    },
+    {
+      "start": 1796228174.4597385,
+      "end": 1796228174.58139,
+      "watts": 28.63924
+    },
+    {
+      "start": 1796228174.58139,
+      "end": 1796228174.703521,
+      "watts": 30.62281
+    },
+    {
+      "start": 1796228174.7035213,
+      "end": 1796228174.8235672,
+      "watts": 28.43073
+    },
+    {
+      "start": 1796228174.823567,
+      "end": 1796228174.9450173,
+      "watts": 30.21809
+    },
+    {
+      "start": 1796228174.9450173,
+      "end": 1796228175.065449,
+      "watts": 29.65169
+    },
+    {
+      "start": 1796228175.065449,
+      "end": 1796228175.187225,
+      "watts": 28.73311
+    },
+    {
+      "start": 1796228175.187225,
+      "end": 1796228175.3087823,
+      "watts": 27.99511
+    },
+    {
+      "start": 1796228175.3087823,
+      "end": 1796228175.4303591,
+      "watts": 28.21261
+    },
+    {
+      "start": 1796228175.430359,
+      "end": 1796228175.552028,
+      "watts": 28.37204
+    },
+    {
+      "start": 1796228175.5520282,
+      "end": 1796228175.6734846,
+      "watts": 28.33109
+    },
+    {
+      "start": 1796228175.6734846,
+      "end": 1796228175.7948456,
+      "watts": 28.61703
+    },
+    {
+      "start": 1796228175.7948456,
+      "end": 1796228175.916179,
+      "watts": 31.36813
+    },
+    {
+      "start": 1796228175.916179,
+      "end": 1796228176.0375342,
+      "watts": 37.344879999999996
+    },
+    {
+      "start": 1796228176.0375342,
+      "end": 1796228176.158738,
+      "watts": 32.54851
+    },
+    {
+      "start": 1796228176.158738,
+      "end": 1796228176.2799819,
+      "watts": 30.822200000000002
+    },
+    {
+      "start": 1796228176.2799819,
+      "end": 1796228176.401456,
+      "watts": 3.89383
+    },
+    {
+      "start": 1796228176.401456,
+      "end": 1796228176.5227492,
+      "watts": 52.533919999999995
+    },
+    {
+      "start": 1796228176.5227492,
+      "end": 1796228176.6442726,
+      "watts": 28.002879999999998
+    },
+    {
+      "start": 1796228176.6442726,
+      "end": 1796228176.7644594,
+      "watts": 28.63874
+    },
+    {
+      "start": 1796228176.7644594,
+      "end": 1796228176.886638,
+      "watts": 30.20169
+    },
+    {
+      "start": 1796228176.886638,
+      "end": 1796228177.0083885,
+      "watts": 28.26272
+    },
+    {
+      "start": 1796228177.0083885,
+      "end": 1796228177.1299012,
+      "watts": 29.387900000000002
+    },
+    {
+      "start": 1796228177.1299012,
+      "end": 1796228177.2511363,
+      "watts": 35.938410000000005
+    },
+    {
+      "start": 1796228177.2511363,
+      "end": 1796228177.3725767,
+      "watts": 36.108270000000005
+    },
+    {
+      "start": 1796228177.3725765,
+      "end": 1796228177.4939294,
+      "watts": 27.98447
+    },
+    {
+      "start": 1796228177.4939296,
+      "end": 1796228177.6153183,
+      "watts": 28.099809999999998
+    },
+    {
+      "start": 1796228177.615318,
+      "end": 1796228177.7370315,
+      "watts": 28.07421
+    },
+    {
+      "start": 1796228177.7370315,
+      "end": 1796228177.8584695,
+      "watts": 28.50011
+    },
+    {
+      "start": 1796228177.8584697,
+      "end": 1796228177.9787245,
+      "watts": 28.19011
+    },
+    {
+      "start": 1796228177.9787245,
+      "end": 1796228178.1004796,
+      "watts": 29.846790000000002
+    },
+    {
+      "start": 1796228178.1004796,
+      "end": 1796228178.2219577,
+      "watts": 28.18613
+    },
+    {
+      "start": 1796228178.2219577,
+      "end": 1796228178.3435152,
+      "watts": 28.06906
+    },
+    {
+      "start": 1796228178.3435152,
+      "end": 1796228178.4650202,
+      "watts": 28.089309999999998
+    },
+    {
+      "start": 1796228178.4650202,
+      "end": 1796228178.5864093,
+      "watts": 28.116229999999998
+    },
+    {
+      "start": 1796228178.5864093,
+      "end": 1796228178.707318,
+      "watts": 28.037670000000002
+    },
+    {
+      "start": 1796228178.707318,
+      "end": 1796228178.8275366,
+      "watts": 28.048939999999998
+    },
+    {
+      "start": 1796228178.8275366,
+      "end": 1796228178.9488919,
+      "watts": 28.157
+    },
+    {
+      "start": 1796228178.9488916,
+      "end": 1796228179.070316,
+      "watts": 27.984509999999997
+    },
+    {
+      "start": 1796228179.070316,
+      "end": 1796228179.1916974,
+      "watts": 28.010870000000004
+    },
+    {
+      "start": 1796228179.1916974,
+      "end": 1796228179.313083,
+      "watts": 27.952270000000002
+    },
+    {
+      "start": 1796228179.313083,
+      "end": 1796228179.433091,
+      "watts": 28.87313
+    },
+    {
+      "start": 1796228179.433091,
+      "end": 1796228179.555025,
+      "watts": 3.93654
+    },
+    {
+      "start": 1796228179.555025,
+      "end": 1796228179.676438,
+      "watts": 53.08332
+    },
+    {
+      "start": 1796228179.6764379,
+      "end": 1796228179.7981327,
+      "watts": 28.28389
+    },
+    {
+      "start": 1796228179.7981327,
+      "end": 1796228179.9196076,
+      "watts": 28.21979
+    },
+    {
+      "start": 1796228179.9196076,
+      "end": 1796228180.0410247,
+      "watts": 28.159110000000002
+    },
+    {
+      "start": 1796228180.0410247,
+      "end": 1796228180.1624937,
+      "watts": 28.303510000000003
+    },
+    {
+      "start": 1796228180.1624937,
+      "end": 1796228180.284519,
+      "watts": 28.559639999999998
+    },
+    {
+      "start": 1796228180.284519,
+      "end": 1796228180.4047337,
+      "watts": 28.14129
+    },
+    {
+      "start": 1796228180.4047337,
+      "end": 1796228180.526195,
+      "watts": 28.42051
+    },
+    {
+      "start": 1796228180.5261953,
+      "end": 1796228180.6477473,
+      "watts": 28.35818
+    },
+    {
+      "start": 1796228180.647747,
+      "end": 1796228180.7694616,
+      "watts": 28.837949999999996
+    },
+    {
+      "start": 1796228180.7694616,
+      "end": 1796228180.890821,
+      "watts": 29.68046
+    },
+    {
+      "start": 1796228180.890821,
+      "end": 1796228181.0120473,
+      "watts": 37.54954
+    },
+    {
+      "start": 1796228181.0120473,
+      "end": 1796228181.1321938,
+      "watts": 36.71355
+    },
+    {
+      "start": 1796228181.1321938,
+      "end": 1796228181.2537358,
+      "watts": 31.577630000000003
+    },
+    {
+      "start": 1796228181.2537358,
+      "end": 1796228181.3752291,
+      "watts": 28.28141
+    },
+    {
+      "start": 1796228181.375229,
+      "end": 1796228181.500762,
+      "watts": 28.17586
+    },
+    {
+      "start": 1796228181.5007622,
+      "end": 1796228181.622191,
+      "watts": 28.08231
+    },
+    {
+      "start": 1796228181.622191,
+      "end": 1796228181.7435677,
+      "watts": 28.57216
+    },
+    {
+      "start": 1796228181.7435677,
+      "end": 1796228181.8651161,
+      "watts": 28.951400000000003
+    },
+    {
+      "start": 1796228181.8651161,
+      "end": 1796228181.986868,
+      "watts": 29.77374
+    },
+    {
+      "start": 1796228181.986868,
+      "end": 1796228182.107763,
+      "watts": 29.79438
+    },
+    {
+      "start": 1796228182.107763,
+      "end": 1796228182.227865,
+      "watts": 36.17762
+    },
+    {
+      "start": 1796228182.227865,
+      "end": 1796228182.3491454,
+      "watts": 36.46912
+    },
+    {
+      "start": 1796228182.3491454,
+      "end": 1796228182.4687214,
+      "watts": 35.007
+    },
+    {
+      "start": 1796228182.4687214,
+      "end": 1796228182.5891395,
+      "watts": 52.79939999999999
+    },
+    {
+      "start": 1796228182.5891395,
+      "end": 1796228182.7094326,
+      "watts": 28.945980000000002
+    },
+    {
+      "start": 1796228182.7094326,
+      "end": 1796228182.829336,
+      "watts": 29.056720000000002
+    },
+    {
+      "start": 1796228182.829336,
+      "end": 1796228182.95086,
+      "watts": 28.331809999999997
+    },
+    {
+      "start": 1796228182.95086,
+      "end": 1796228183.0722501,
+      "watts": 28.4867
+    },
+    {
+      "start": 1796228183.0722501,
+      "end": 1796228183.1937795,
+      "watts": 28.445790000000002
+    },
+    {
+      "start": 1796228183.1937795,
+      "end": 1796228183.3152883,
+      "watts": 28.261269999999996
+    },
+    {
+      "start": 1796228183.3152883,
+      "end": 1796228183.4366596,
+      "watts": 28.46641
+    },
+    {
+      "start": 1796228183.4366596,
+      "end": 1796228183.5586255,
+      "watts": 28.58174
+    },
+    {
+      "start": 1796228183.5586257,
+      "end": 1796228183.6803875,
+      "watts": 28.169769999999996
+    },
+    {
+      "start": 1796228183.6803873,
+      "end": 1796228183.802214,
+      "watts": 28.548779999999997
+    },
+    {
+      "start": 1796228183.802214,
+      "end": 1796228183.9239025,
+      "watts": 28.41685
+    },
+    {
+      "start": 1796228183.9239025,
+      "end": 1796228184.0456784,
+      "watts": 28.09264
+    },
+    {
+      "start": 1796228184.0456781,
+      "end": 1796228184.1654024,
+      "watts": 29.876990000000003
+    },
+    {
+      "start": 1796228184.1654027,
+      "end": 1796228184.2884822,
+      "watts": 29.61496
+    },
+    {
+      "start": 1796228184.2884822,
+      "end": 1796228184.4103084,
+      "watts": 28.795089999999995
+    },
+    {
+      "start": 1796228184.4103084,
+      "end": 1796228184.5324593,
+      "watts": 28.8332
+    },
+    {
+      "start": 1796228184.5324593,
+      "end": 1796228184.6541793,
+      "watts": 34.33294
+    },
+    {
+      "start": 1796228184.6541793,
+      "end": 1796228184.7761784,
+      "watts": 29.22154
+    },
+    {
+      "start": 1796228184.7761781,
+      "end": 1796228184.8977232,
+      "watts": 28.69721
+    },
+    {
+      "start": 1796228184.8977234,
+      "end": 1796228185.0194483,
+      "watts": 28.54798
+    },
+    {
+      "start": 1796228185.0194483,
+      "end": 1796228185.1410654,
+      "watts": 28.31017
+    },
+    {
+      "start": 1796228185.1410654,
+      "end": 1796228185.2626288,
+      "watts": 28.38853
+    },
+    {
+      "start": 1796228185.2626288,
+      "end": 1796228185.3840392,
+      "watts": 28.48192
+    },
+    {
+      "start": 1796228185.3840392,
+      "end": 1796228185.5055728,
+      "watts": 3.678
+    },
+    {
+      "start": 1796228185.5055728,
+      "end": 1796228185.6256707,
+      "watts": 53.04843
+    },
+    {
+      "start": 1796228185.6256707,
+      "end": 1796228185.7463965,
+      "watts": 36.678079999999994
+    },
+    {
+      "start": 1796228185.7463968,
+      "end": 1796228185.8680606,
+      "watts": 36.49401
+    },
+    {
+      "start": 1796228185.8680604,
+      "end": 1796228185.9894245,
+      "watts": 32.62087
+    },
+    {
+      "start": 1796228185.9894245,
+      "end": 1796228186.1108975,
+      "watts": 28.063860000000002
+    },
+    {
+      "start": 1796228186.1108975,
+      "end": 1796228186.232426,
+      "watts": 28.429599999999997
+    },
+    {
+      "start": 1796228186.2324262,
+      "end": 1796228186.3526444,
+      "watts": 28.273509999999998
+    },
+    {
+      "start": 1796228186.3526444,
+      "end": 1796228186.474117,
+      "watts": 28.08857
+    },
+    {
+      "start": 1796228186.474117,
+      "end": 1796228186.5954642,
+      "watts": 28.167080000000002
+    },
+    {
+      "start": 1796228186.5954642,
+      "end": 1796228186.716833,
+      "watts": 28.28568
+    },
+    {
+      "start": 1796228186.716833,
+      "end": 1796228186.8382726,
+      "watts": 26.5235
+    },
+    {
+      "start": 1796228186.8382726,
+      "end": 1796228186.9594789,
+      "watts": 2.92889
+    },
+    {
+      "start": 1796228186.9594789,
+      "end": 1796228187.0918524,
+      "watts": 1.0878316
+    },
+    {
+      "start": 1796228187.0918524,
+      "end": 1796228187.2260435,
+      "watts": 1.4904089999999999
+    },
+    {
+      "start": 1796228187.2260435,
+      "end": 1796228187.3599977,
+      "watts": 1.739394
+    },
+    {
+      "start": 1796228187.3599977,
+      "end": 1796228187.496347,
+      "watts": 0.836089
+    },
+    {
+      "start": 1796228187.4963472,
+      "end": 1796228187.632365,
+      "watts": 0.6396219999999999
+    },
+    {
+      "start": 1796228187.6323647,
+      "end": 1796228187.7686749,
+      "watts": 1.093097
+    },
+    {
+      "start": 1796228187.768675,
+      "end": 1796228187.903884,
+      "watts": 0.783971
+    }
+  ]
+}
