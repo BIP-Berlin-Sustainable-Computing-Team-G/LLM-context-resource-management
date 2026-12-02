@@ -8,8 +8,8 @@ from experiments.rq2_strategies import analyze as rq2
 from experiments.rq4_summary_breakeven import analyze as rq4
 
 
-def generate(raw, destination, invocation):
-    runs, invocation = load_runs(raw, rq2.EXPERIMENT, invocation=invocation)
+def generate(raw, destination, invocation, *, dry_run=False):
+    runs, invocation = load_runs(raw, rq2.EXPERIMENT, invocation=invocation, dry_run=dry_run)
     for analysis in (rq2, rq4):
         analysis.render(runs, destination / invocation / analysis.EXPERIMENT)
 
