@@ -61,6 +61,13 @@ def parse_powermetrics(data):
     ]
 
 
+def decode_powermetrics(data):
+    try:
+        return parse_powermetrics(data)
+    except (KeyError, TypeError, ValueError, plistlib.InvalidFileException) as error:
+        raise ValueError(f"Verify the powermetrics plist schema in the pilot: {error}") from error
+
+
 def integrate(samples, start, end):
     """Integrate the overlap of the request and each average-power interval."""
     if end <= start:
@@ -143,10 +150,7 @@ class PowermetricsMeter:
                 errors.seek(0)
                 raise RuntimeError(f"powermetrics failed: {errors.read().decode(errors='replace')}")
             output.seek(0)
-            try:
-                self.samples = parse_powermetrics(output.read())
-            except (KeyError, TypeError, ValueError, plistlib.InvalidFileException) as error:
-                raise ValueError(f"Verify the powermetrics plist schema in the pilot: {error}") from error
+            self.samples = decode_powermetrics(output.read())
 
     def energy(self, start, end):
         return integrate(self.samples, start, end)

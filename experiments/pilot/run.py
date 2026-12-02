@@ -59,7 +59,7 @@ def inference_checks(turns, settings, criteria, cache):
     return checks
 
 
-def pilot(config_path, dry_run):
+def pilot(config_path, dry_run, *, power_policy=None):
     config, config_hash = load_config(config_path)
     server = ServerConfig.from_dict(config["server"])
     settings = Settings(**config["measurement"])
@@ -124,7 +124,7 @@ def pilot(config_path, dry_run):
     totals = {True: [], False: []}
     idle_checks = []
     runs = collect_runs(schedule, {conversation.id: conversation}, {conversation.id: sha256(source)},
-                        server, verified, settings, shared, destination)
+                        server, verified, settings, shared, destination, power_policy=power_policy)
     try:
         with closing(runs):
             for result in runs:
@@ -151,7 +151,8 @@ def pilot(config_path, dry_run):
             checks[3] = (all(check[0] for check in idle_checks), " | ".join(
                 f"{ms:.2f} ms, {watts:.3f} W, idle CV {cv:.3f}"
                 for _, ms, watts, cv in idle_checks
-            ) + "; CodeCarbon selected Apple powermetrics")
+            ) + ("; CodeCarbon selected Apple powermetrics" if settings.codecarbon_enabled else
+                 "; primary powermetrics sampler only"))
             cv = {cache: relative_spread(values) for cache, values in totals.items()}
             checks[5] = (
                 all(value <= criteria["maximum_energy_cv"] for value in cv.values()),
