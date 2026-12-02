@@ -2,8 +2,9 @@
 
 The harness replays scripted conversations against one local llama-server slot.
 The protocol is in [notes/implementation.md](../notes/implementation.md).
-The [reduced RQ2/RQ4 design](rq2_strategies/reduced.md) reuses the measured data
-from the stopped collection and needs at most three additional runs.
+The [completed reduced RQ2/RQ4 design](rq2_strategies/reduced.md) combines saved
+measurements with three additional runs. Use its regeneration command to
+produce the report figures. The 576-run protocol below is retained for reference.
 
 ## Set up on the Mac
 
@@ -36,7 +37,7 @@ by SHA256. Place the file in `~/Models/`, or update `server.model_path` across
 both configs. The harness checks the digest before loading the model. Keep the shared flags and measurement settings aligned across the
 pilot and RQ2 configs. The two server commands differ by `--no-cache-prompt` alone.
 
-## Collect RQ2 and RQ4 on the M5 Pro
+## Original 576-run protocol on the M5 Pro
 
 Run this from the repository root in an interactive Mac terminal. The
 checked-in configuration uses a fully charged battery, AC power and a
