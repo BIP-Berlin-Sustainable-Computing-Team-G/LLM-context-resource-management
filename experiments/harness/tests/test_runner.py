@@ -10,6 +10,16 @@ from experiments.harness.workload import Conversation, Turn
 
 
 class RunnerTests(unittest.TestCase):
+    def test_quality_smoke_records_selected_design(self):
+        from experiments.harness import runner
+
+        self.assertTrue(hasattr(runner, "quality_design"))
+        original = {"turns": [10, 20, 40], "repetitions": {"energy": 5, "quality": 1}}
+        chosen = runner.quality_design(original, ["code", "text"], ["code"], [10])
+        self.assertEqual(chosen, {**original, "turns": [10], "repetitions": {"quality": 1},
+                                  "conversations": ["code"]})
+        with self.assertRaises(ValueError):
+            runner.quality_design(original, ["code", "text"], ["unknown"], [10])
     def test_missing_cache_timing_invalidates_run(self):
         condition = Condition("full", True, 1, "energy", "demo", 1)
         rows = [{"turn": 1, "timings": {"cache_n": None, "predicted_n": 64},

@@ -2,6 +2,7 @@
 
 import argparse
 from contextlib import contextmanager, nullcontext
+import fcntl
 from pathlib import Path
 import subprocess
 from tempfile import mkdtemp
@@ -16,6 +17,19 @@ from figures.generate import generate
 CONFIG = Path("experiments/rq2_strategies/config.toml")
 PILOT_CONFIG = Path("experiments/pilot/config.toml")
 EXPERIMENT = "rq2_strategies"
+
+
+@contextmanager
+def mac_run_lock():
+    path = Path("scratch/rq2-rq4.lock")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            print("Waiting for the active RQ2 or RQ4 collection on this Mac.", flush=True)
+            fcntl.flock(lock, fcntl.LOCK_EX)
+        yield
 
 
 def check_pilot_config(pilot_config, main_config):
@@ -93,22 +107,28 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--pipeline", action="store_true", help="Run the pilot, collection and figure generator")
     mode.add_argument("--quality-only", action="store_true", help="Run natural answers without energy sampling")
+    parser.add_argument("--conversation", action="append", help="Select a conversation for a quality-only check")
+    parser.add_argument("--turns", type=int, action="append", help="Select a length for a quality-only check")
     parser.add_argument("--pilot-config", type=Path, default=PILOT_CONFIG)
     parser.add_argument("--battery-percent", type=int, choices=range(1, 101), default=100, metavar="1–100")
     args = parser.parse_args()
-    if args.pipeline:
-        root = Path("scratch/dry-run" if args.dry_run else "experiments/results/operations")
-        root.mkdir(parents=True, exist_ok=True)
-        log_dir = Path(mkdtemp(prefix="rq2-rq4-", dir=root))
-        print(f"Pipeline status: {log_dir}", flush=True)
-        try:
-            run_pipeline(config=args.config, pilot_config=args.pilot_config, dry_run=args.dry_run,
-                         battery_percent=args.battery_percent, log_dir=log_dir)
-        except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as error:
-            write_json(log_dir / "failure.json", {"error": str(error)})
-            parser.exit(1, f"{error}\n")
-    else:
-        run_block(args.config, EXPERIMENT, args.dry_run, quality_only=args.quality_only)
+    if not args.quality_only and (args.conversation or args.turns):
+        parser.error("--conversation and --turns require --quality-only")
+    with mac_run_lock():
+        if args.pipeline:
+            root = Path("scratch/dry-run" if args.dry_run else "experiments/results/operations")
+            root.mkdir(parents=True, exist_ok=True)
+            log_dir = Path(mkdtemp(prefix="rq2-rq4-", dir=root))
+            print(f"Pipeline status: {log_dir}", flush=True)
+            try:
+                run_pipeline(config=args.config, pilot_config=args.pilot_config, dry_run=args.dry_run,
+                             battery_percent=args.battery_percent, log_dir=log_dir)
+            except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as error:
+                write_json(log_dir / "failure.json", {"error": str(error)})
+                parser.exit(1, f"{error}\n")
+        else:
+            run_block(args.config, EXPERIMENT, args.dry_run, quality_only=args.quality_only,
+                      selected_conversations=args.conversation, selected_lengths=args.turns)
 
 
 if __name__ == "__main__":
