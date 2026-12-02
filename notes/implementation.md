@@ -7,12 +7,12 @@ tools were checked on 2026-11-18. Links are in the comments.
 
 | | Choice |
 |---|---|
-| Machine | MacBook, Apple M5, 48 GB unified memory (record the exact chip) |
+| Machine | MacBook, Apple M5 Pro, 48 GB unified memory (check run metadata) |
 | Backup | Science Club server (2 × RTX 4080), only if the Mac is not enough |
 | Engine | `llama-server` (llama.cpp), Metal backend, one pinned build |
 | Model | Qwen3.5-4B, GGUF Q4_K_M, one pinned file (SHA256 recorded) |
 | Options | text only (`--no-mmproj`), thinking off (`enable_thinking: false`), one slot (`-np 1`), KV cache f16 (default) |
-| Energy | `powermetrics` (CPU, GPU, ANE power) per turn; CodeCarbon per run |
+| Energy | `powermetrics` (CPU, GPU, ANE power) per request; optional CodeCarbon run estimate |
 | Harness | Python script that replays conversations against llama-server's OpenAI API |
 
 ## Design
@@ -24,7 +24,7 @@ conversation file → strategy (harness) → llama-server (cache on | off) → a
 ```
 
 - **Cache on/off** = two server configurations: default vs `--no-cache-prompt`.
-  Nothing else changes.
+  Both arms disable the separate prompt cache in RAM with `--cache-ram 0`.
 - **Strategies live in the harness.** The server only sees the prompt. Every
   strategy runs with cache on and off.
 
@@ -37,8 +37,8 @@ conversation file → strategy (harness) → llama-server (cache on | off) → a
 
 - **Workload:** our own scripted conversations, up to 40 turns: text, code,
   tokenization, reasoning. Facts are planted in early, middle or recent turns
-  and asked about later (exact-match grading). A LoCoMo subset is the
-  external quality check.
+  and asked about later (exact-match grading). LoCoMo remains a planned
+  external check.
 - **Frozen history:** assistant replies in the history are generated once and
   stored. Every condition gets the same prompts.
 - **Conditions:** 4 strategies × cache on/off × T ∈ {10, 20, 40}.
@@ -51,13 +51,14 @@ conversation file → strategy (harness) → llama-server (cache on | off) → a
 - Greedy decoding (`temperature 0`), fixed seed.
 - Per turn: energy (powermetrics, integrated over the request), `prompt_n`,
   `cache_n`, `predicted_n`, timings (from llama-server's `timings`).
-- Per run: CodeCarbon total; build, model hash, flags, macOS version, power
-  state.
+- Per run: build, model hash, flags, macOS version, power state, and the
+  parsed sampling intervals used to integrate request energy.
 - ≥ 5 repetitions per energy condition, random order, warm-up discarded, slot
   cache erased between runs (`POST /slots/0?action=erase`), idle baseline
   subtracted.
 - Mac on AC power, battery full, other apps closed, same power mode, cool-down
-  between runs.
+  between runs. The measurement owner approved a stable 80% charge on AC as
+  a deviation on the measurement Mac. The pipeline records the selected charge.
 
 ## Day-1 checks (pilot)
 
@@ -65,7 +66,7 @@ conversation file → strategy (harness) → llama-server (cache on | off) → a
    prompt length from turn 2 on. If not, tune context checkpoints
    (`--ctx-checkpoints`, `--checkpoint-min-step`) or use Qwen3-4B instead.
 2. `--no-cache-prompt` really gives `cache_n = 0`.
-3. powermetrics sampling interval and noise at idle; CodeCarbon runs with sudo.
+3. powermetrics access, sampling interval, schema, and noise at idle.
 4. Thinking is off, and answers have the expected length.
 5. Variance of a few runs → final number of repetitions.
 
@@ -111,13 +112,12 @@ Effect on results (our reasoning):
 - With 48 GB, Q8_0 (≈ 4.5 GB) or bf16 (≈ 9 GB) would also fit and remove this
   question. Worth deciding before the pilot.
 
-**Energy on a Mac.** No NVML here. `powermetrics` reports CPU, GPU and ANE
-power separately and needs sudo. CodeCarbon uses powermetrics on Apple
-Silicon and also needs sudo, otherwise it falls back to a constant estimate
-([CodeCarbon methodology](https://docs.codecarbon.io/latest/explanation/methodology/)).
-powermetrics is an estimate with undocumented accuracy, so we report the same
-source in every condition and compare relative differences. We report SoC
-energy (CPU + GPU + ANE), because llama.cpp also uses the CPU.
+**Energy on a Mac.** `powermetrics` reports CPU, GPU and ANE power and
+requires sudo. We integrate estimated SoC energy over the answer and summary
+request intervals. The pinned pipeline uses one sampler and leaves CodeCarbon
+disabled to avoid concurrent probes. The measurements cover CPU, GPU and ANE
+during the request. They exclude display, RAM and conversion losses at the
+power adapter. Report relative differences under the same conditions.
 
 **Determinism.** llama.cpp docs: with `cache_prompt` on, outputs are not
 guaranteed to be bit-identical, because the batch size differs. Quality is

@@ -59,7 +59,7 @@ def sudo_session():
 
 
 def run_pipeline(*, config=CONFIG, pilot_config=PILOT_CONFIG, dry_run=False,
-                 battery_percent=100, log_dir):
+                 battery_percent=100, log_dir, resume=None):
     main_config, _ = load_config(config)
     check_pilot_config(load_config(pilot_config)[0], main_config)
     log_dir.mkdir(parents=True, exist_ok=True)
@@ -90,7 +90,7 @@ def run_pipeline(*, config=CONFIG, pilot_config=PILOT_CONFIG, dry_run=False,
             raise RuntimeError(f"Pilot failed. See {log_dir / 'pilot.json'}")
         if not dry_run:
             check_power_state(environment_power()["power_state"], battery_percent)
-        invocation = run_block(config, EXPERIMENT, dry_run, power_policy=power_policy)
+        invocation = run_block(config, EXPERIMENT, dry_run, power_policy=power_policy, resume=resume)
     if dry_run:
         root = Path("scratch/dry-run")
         generate(root / EXPERIMENT, root / "figures", invocation, dry_run=True)
@@ -109,6 +109,7 @@ def main():
     mode.add_argument("--quality-only", action="store_true", help="Run natural answers without energy sampling")
     parser.add_argument("--conversation", action="append", help="Select a conversation for a quality-only check")
     parser.add_argument("--turns", type=int, action="append", help="Select a length for a quality-only check")
+    parser.add_argument("--resume", help="Continue a partial invocation with unchanged provenance")
     parser.add_argument("--pilot-config", type=Path, default=PILOT_CONFIG)
     parser.add_argument("--battery-percent", type=int, choices=range(1, 101), default=100, metavar="1–100")
     args = parser.parse_args()
@@ -122,13 +123,13 @@ def main():
             print(f"Pipeline status: {log_dir}", flush=True)
             try:
                 run_pipeline(config=args.config, pilot_config=args.pilot_config, dry_run=args.dry_run,
-                             battery_percent=args.battery_percent, log_dir=log_dir)
+                             battery_percent=args.battery_percent, log_dir=log_dir, resume=args.resume)
             except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as error:
                 write_json(log_dir / "failure.json", {"error": str(error)})
                 parser.exit(1, f"{error}\n")
         else:
             run_block(args.config, EXPERIMENT, args.dry_run, quality_only=args.quality_only,
-                      selected_conversations=args.conversation, selected_lengths=args.turns)
+                      selected_conversations=args.conversation, selected_lengths=args.turns, resume=args.resume)
 
 
 if __name__ == "__main__":

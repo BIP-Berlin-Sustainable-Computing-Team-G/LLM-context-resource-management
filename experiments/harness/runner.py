@@ -183,8 +183,44 @@ def quality_design(config, available, conversations, lengths):
             "conversations": selected}
 
 
+def run_file(destination, invocation, block, index):
+    return destination / f"{invocation}-{block:02d}-{index:03d}.json"
+
+
+def resume_positions(destination, blocks, hashes, shared, verified, power_policy):
+    invocation = shared["invocation_id"]
+    if not re.fullmatch(r"[a-f0-9]{32}", invocation):
+        raise ValueError("Resume requires an invocation ID of 32 lowercase hex digits")
+    existing = set(destination.glob(f"{invocation}-*.json"))
+    if not existing:
+        raise ValueError(f"No raw runs to resume for invocation {invocation}")
+    planned = [
+        (run_file(destination, invocation, block, index), block, index, condition)
+        for block, conditions in enumerate(blocks, 1)
+        for index, condition in enumerate(conditions, 1)
+    ]
+    prefix = planned[:len(existing)]
+    if existing != {file for file, _, _, _ in prefix}:
+        raise ValueError("Resume requires a contiguous prefix of the original schedule")
+    keys = ("invocation_id", "config", "config_sha256", "git_commit", "experiment", "dry_run",
+            "architecture", "chip", "macos_build")
+    for file, block, index, condition in prefix:
+        meta = json.loads(file.read_text(encoding="utf-8"))["metadata"]
+        if meta["measurement_mismatches"]:
+            raise ValueError(f"Cannot resume an invocation with a failed measurement: {file}")
+        if (meta["block"] != block or meta["condition_index"] != index or meta["condition"] != asdict(condition)
+                or meta["workload_sha256"] != hashes[condition.conversation]
+                or any(meta.get(key) != shared.get(key) for key in keys)
+                or meta.get("git_dirty") or shared.get("git_dirty")
+                or (verified and any(meta[key] != verified[key] for key in ("model_sha256", "llama_version")))
+                or meta.get("expected_battery_percent") != (power_policy[0] if power_policy else None)
+                or (power_policy and meta.get("power_mode") != power_policy[1])):
+            raise ValueError(f"Resume requires the original code, config, model, workload and power conditions: {file}")
+    return len(prefix)
+
+
 def run_block(config_path, experiment, dry_run, *, quality_only=False, power_policy=None,
-              selected_conversations=None, selected_lengths=None):
+              selected_conversations=None, selected_lengths=None, resume=None):
     config, config_hash = load_config(config_path)
     settings = Settings(**config["measurement"])
     server = ServerConfig.from_dict(config["server"])
@@ -227,22 +263,23 @@ def run_block(config_path, experiment, dry_run, *, quality_only=False, power_pol
         repetitions = dict.fromkeys(repetitions, 1)
 
     blocks = make_schedule(by_id, strategies, lengths, caches, repetitions, seed)
-    invocation_id = uuid4().hex
+    invocation_id = resume or uuid4().hex
     shared = {
         **environment(), "invocation_id": invocation_id, "config_path": str(config_path),
         "config_sha256": config_hash, "config": config, "seed": seed,
         "sampling_interval_ms": settings.interval_ms, "experiment": experiment,
         "dry_run": dry_run, "schema_version": 1, "workload_order": list(by_id),
     }
-    print(f"Invocation {invocation_id}: {sum(map(len, blocks))} runs ({experiment})", flush=True)
+    completed = resume_positions(destination, blocks, hashes, shared, verified, power_policy) if resume else 0
+    print(f"Invocation {invocation_id}: {completed}/{sum(map(len, blocks))} runs complete ({experiment})", flush=True)
     for _ in collect_runs(blocks, by_id, hashes, server, verified, settings, shared, destination,
-                          unmetered=quality_only, power_policy=power_policy):
+                          unmetered=quality_only, power_policy=power_policy, skip=completed):
         pass
     return invocation_id
 
 
 def collect_runs(blocks, by_id, hashes, server, verified, settings, shared, destination,
-                 *, unmetered=False, power_policy=None):
+                 *, unmetered=False, power_policy=None, skip=0):
     """Run one collection schedule and yield each complete, published record."""
     dry_run = shared["dry_run"]
     seed = shared["seed"]
@@ -250,11 +287,15 @@ def collect_runs(blocks, by_id, hashes, server, verified, settings, shared, dest
     meter = Unmetered(settings.interval_ms) if unmetered else make_meter(settings, dry_run)
     counts = None
     cache = None
+    resumed_after = skip if skip else None
     with ExitStack() as process:
         for block_index, block in enumerate(blocks, 1):
             idle = None
             order = [asdict(condition) for condition in block]
             for index, condition in enumerate(block, 1):
+                if skip:
+                    skip -= 1
+                    continue
                 if cache != condition.cache:
                     process.close()
                     cache = condition.cache
@@ -297,9 +338,10 @@ def collect_runs(blocks, by_id, hashes, server, verified, settings, shared, dest
                     "powermetrics_command": getattr(meter, "command", None),
                     "powermetrics_sample_count": len(meter.samples),
                     "power_after": power_after, "expected_battery_percent": power_policy[0] if power_policy else None,
+                    "resumed_after": resumed_after,
                     "measurement_mismatches": mismatches,
                 }
-                file = destination / f"{invocation_id}-{block_index:02d}-{index:03d}.json"
+                file = run_file(destination, invocation_id, block_index, index)
                 run = {"metadata": metadata, **result}
                 print(write_json(file, run), flush=True)
                 if mismatches:

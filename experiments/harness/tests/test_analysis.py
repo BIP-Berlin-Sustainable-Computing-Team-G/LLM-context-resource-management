@@ -83,6 +83,7 @@ class AnalysisTests(unittest.TestCase):
                         "expected": "code1", "text": "code2"},
                    ]}
             analyze.render_quality([run], target)
+            self.assertNotIn(b"\r\n", (target / "probes.csv").read_bytes())
             with (target / "probes.csv").open(newline="") as file:
                 [probe] = csv.DictReader(file)
             self.assertEqual((probe["conversation"], probe["expected"], probe["answer"], probe["correct"]),
