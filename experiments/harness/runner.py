@@ -172,7 +172,19 @@ def output_path(experiment, configured, dry_run):
     return result
 
 
-def run_block(config_path, experiment, dry_run, *, quality_only=False, power_policy=None):
+def quality_design(config, available, conversations, lengths):
+    selected = list(conversations or available)
+    if len(set(selected)) != len(selected) or set(selected) - set(available):
+        raise ValueError(f"Select distinct conversations from: {', '.join(available)}")
+    lengths = list(lengths or config["turns"])
+    if len(set(lengths)) != len(lengths) or set(lengths) - set(config["turns"]):
+        raise ValueError(f"Select distinct configured lengths from: {config['turns']}")
+    return {**config, "turns": lengths, "repetitions": {"quality": config["repetitions"]["quality"]},
+            "conversations": selected}
+
+
+def run_block(config_path, experiment, dry_run, *, quality_only=False, power_policy=None,
+              selected_conversations=None, selected_lengths=None):
     config, config_hash = load_config(config_path)
     settings = Settings(**config["measurement"])
     server = ServerConfig.from_dict(config["server"])
@@ -195,6 +207,12 @@ def run_block(config_path, experiment, dry_run, *, quality_only=False, power_pol
     if len(by_id) != len(conversations):
         raise ValueError("Conversation IDs must be unique")
     hashes = {conversation.id: sha256(path) for path, conversation in zip(files, conversations)}
+    if quality_only:
+        run = quality_design(run, list(by_id), selected_conversations, selected_lengths)
+        run["output_dir"] = str(configured_output)
+        config = {**config, "experiment": run}
+        by_id = {key: by_id[key] for key in run["conversations"]}
+        hashes = {key: hashes[key] for key in by_id}
     lengths, strategies, caches = run["turns"], run["strategies"], run["cache"]
     seed = run["seed"]
     if not lengths or min(lengths) < 1 or max(lengths) > min(len(c.turns) for c in conversations):
@@ -202,14 +220,9 @@ def run_block(config_path, experiment, dry_run, *, quality_only=False, power_pol
     if not strategies or set(strategies) - STRATEGIES.keys() or set(caches) != {True, False}:
         raise ValueError("Expected valid strategies and both cache conditions")
     repetitions = run["repetitions"]
-    if (set(repetitions) - {"energy", "quality"} or repetitions.get("energy", 0) < 5
+    if (set(repetitions) - {"energy", "quality"} or (not quality_only and repetitions.get("energy", 0) < 5)
             or any(count < 1 for count in repetitions.values())):
         raise ValueError("Expected at least five energy repetitions and positive counts for other modes")
-    if quality_only:
-        repetitions = {"quality": repetitions["quality"]}
-        # Preserve the source TOML hash and record the actual matrix for analysis.
-        config = {**config, "experiment": {**run, "repetitions": repetitions,
-                                             "output_dir": str(configured_output)}}
     if dry_run:
         repetitions = dict.fromkeys(repetitions, 1)
 
