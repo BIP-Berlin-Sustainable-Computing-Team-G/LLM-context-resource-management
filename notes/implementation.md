@@ -53,7 +53,8 @@ conversation file → strategy (harness) → llama-server (cache on | off) → a
   `cache_n`, `predicted_n`, timings (from llama-server's `timings`).
 - Per run: build, model hash, flags, macOS version, power state, and the
   parsed sampling intervals used to integrate request energy.
-- ≥ 5 repetitions per energy condition, random order, warm-up discarded, slot
+- Repetitions: ≥ 5 per energy condition in the original protocol; one replay
+  per arm in the re-run (see "Design revision" below). Random order, warm-up discarded, slot
   cache erased between runs (`POST /slots/0?action=erase`), idle baseline
   subtracted from a paired idle sample captured just before each run.
 - Mac on AC power, battery full, other apps closed, same power mode, cool-down
@@ -134,69 +135,66 @@ and with it energy, varies wildly.
 
 ## Design revision for the re-run (2026-12-13)
 
-The reduced RQ2/RQ4 run (`figures/rq2-rq4-reduced/`, one replay per arm) showed
-that several results come from our design rather than from the strategies.
-Numbers below are from the 40-turn `text` energy runs (raw JSONs listed in
-`figures/rq2-rq4-reduced/sources.csv`). The changes need a new protocol entry
-here, then a re-run with ≥ 5 repetitions per energy arm.
+The reduced RQ2/RQ4 run (`figures/rq2-rq4-reduced/`) showed that several
+results come from our design rather than from the strategies. Numbers below
+are from the 40-turn `text` energy runs (raw JSONs listed in
+`figures/rq2-rq4-reduced/sources.csv`). The re-run keeps the scope: the
+40-turn `text` conversation, 9 recall probes, one replay per arm.
 
-### Decided
+### Scope (fixed)
 
-- **Summaries every 10 turns.** Rolling summary made 39 calls in 40 turns, and
-  the calls alone used ≈ 4.0 kJ, more than 3× the whole cached full-history
-  conversation (1.1 kJ). New rule: update the summary every 10 turns, not
-  every turn. Open: does batch also switch to every 10 turns, or keep the
-  512-token trigger? If both use the same cadence, the two strategies differ
-  only in what they keep verbatim.
-- **Wider sliding window: last 10 messages.** To confirm: the current window
-  (`k = 5` pairs) already keeps 10 messages (5 user + 5 assistant). If the
-  intent is 10 turns, set `k = 10` (20 messages).
+- **One replay per arm.** Deliberate deviation from the ≥ 5-repetition rule
+  (CLAUDE.md §6): the runs use the owner's local Mac, and repeating them would
+  multiply the energy and machine time. Consequence for the analysis: the
+  pilot CV was 5.2% (cache on) and 10.4% (cache off), so differences of that
+  size are reported as not distinguishable; results are a case study.
+- **≈ 40 turns, same workload.** No longer conversations, no longer turns,
+  no new workloads. RQ4 is answered within this length (see below).
+- **9 recall probes** (3 early, 3 middle, 3 recent) stay as they are.
 
-### Proposed (not agreed yet)
+### Changes
 
-1. **Answer length vs summary length.** Energy runs force 64-token answers,
+1. **Summaries every 10 turns.** Rolling summary made 39 calls in 40 turns,
+   and the calls alone used ≈ 4.0 kJ, more than 3× the whole cached
+   full-history conversation (1.1 kJ). New rule: update the summary every 10
+   turns. Open: does batch also switch to every 10 turns, or keep the
+   512-token trigger? With the same cadence, the two strategies differ only
+   in what they keep verbatim.
+2. **Wider sliding window.** To confirm: the current window (`k = 5` pairs)
+   already keeps 10 messages (5 user + 5 assistant). If the intent is 10
+   turns, set `k = 10` (20 messages).
+3. **Chunked window.** The current window moves by one turn per turn, so its
+   prefix changes every turn and the cache cannot help: at turns 36–40 a
+   cached window answer cost ≈ 38.5 J vs ≈ 30.1 J for cached full history.
+   When the window reaches k + 5 turns, drop the oldest 5 at once; the prefix
+   then stays stable between drops.
+4. **Answer length vs summary length.** Energy runs force 64-token answers,
    while summaries may decode up to 256. Summaries averaged ≈ 250 tokens and
    35 of 39 rolling summaries hit the cap. One summary cost ≈ 110 J against
-   ≈ 30–39 J for an answer. This over-weights the summary calls and also
-   truncates the summaries. Fix: set the fixed answer length from the natural
-   answer lengths in the quality runs, and ask for a summary length below the
-   cap. Record how many summaries hit the cap.
-2. **Summary calls evict the conversation cache.** Summary calls run in the
-   same slot, so they overwrite the conversation's KV state. With the cache
-   on, rolling answers reused 0 tokens. Fix: serve summaries from a second slot
-   (`--parallel 2`) and check that `cache_n` recovers. Their energy is still
-   counted (CLAUDE.md §6).
-3. **The window moves by one turn per turn.** Its prefix changes on every
-   turn, so the cache cannot help. At turns 36–40 a cached window answer cost
-   ≈ 38.5 J vs ≈ 30.1 J for cached full history. Add a *chunked* window: when
-   it reaches k + 5 turns, drop the oldest 5. The prefix then stays stable
-   between drops.
-4. **Contexts are too short.** At turn 40, full history is only 3,598 tokens
-   (11% of the 32k limit). Cached full history then costs almost the same per
-   turn at turn 1 and turn 40 (≈ 29.0 vs 30.1 J), so shortening the prompt
-   cannot save much. Use longer turns or more turns (target: 16k–24k tokens
-   of history).
-5. **One replay per arm.** This breaks the ≥ 5-repetition rule. The pilot CV
-   was 5–10%, which is the same size as several of the differences we report.
-6. **Weak quality probe.** There are 9 exact-match questions in one
-   conversation. The window's 0/3 on early facts follows from its size by
-   construction. Add probes just inside and just outside the window, and more
-   probes per position.
+   ≈ 30–39 J for an answer, which over-weights the summary calls and
+   truncates the summaries. Set the fixed answer length from the natural
+   answer lengths in the quality runs, ask for a summary length below the
+   cap, and record how many summaries hit the cap.
+5. **Summaries in a second slot.** Summary calls run in the same slot and
+   overwrite the conversation's KV state; with the cache on, rolling answers
+   reused 0 tokens. Serve summaries from slot 1 (`--parallel 2`) and check
+   that `cache_n` recovers. Their energy still counts (CLAUDE.md §6).
 
-### RQ4 specifically
+### RQ4 within 40 turns
 
-- **The baseline cannot be beaten at this length (calculation).** A summary
-  costs ≈ 110–120 J. Against cached full history it saves at most ≈ 1 J per
-  turn here, because cached per-turn energy is flat. One summary would need
-  ≈ 100+ turns to pay back, so "no break-even in 40 turns" follows from the
-  design. Replace the empirical crossing with an estimate
-  `T* ≈ E_summary / (E_turn,full(L) − E_turn,summary(L))`, measured over
-  context length L, and test long contexts (point 4).
-- **Mixed baseline.** Cache-off summary arms are compared with *cached* full
-  history. Also compare each arm with full history at the same cache setting.
-  With the cache off, batch summary ended *below* full history (2,444 J vs
-  2,730 J), so it did pay back. The current framing hides this result.
-- **Payback from single independent runs.** Early statuses such as "below
-  the reference at turn 1" are run-to-run noise. With repetitions, report
-  `ΔE(T)` with a confidence band. Run the compared arms in the same session,
-  alternating.
+- **The empirical crossing cannot happen at this length (calculation).** A
+  summary costs ≈ 110–120 J. Against cached full history it saves at most
+  ≈ 1 J per turn here, because at ≤ 3.6k tokens of history the cached
+  per-turn energy is flat (≈ 29.0 J at turns 1–5, ≈ 30.1 J at turns 36–40).
+  So "no break-even in 40 turns" follows from the design. Keep the observed
+  curves, and add an estimate from the same 40 turns:
+  `T* ≈ E_summary / (E_turn,full − E_turn,summary)`, using the measured
+  per-turn energies. Report it as an extrapolation, not an observation.
+- **Same-cache baseline.** Cache-off summary arms are compared with *cached*
+  full history. Also compare each arm with full history at the same cache
+  setting. With the cache off, batch summary ended *below* full history
+  (2,444 J vs 2,730 J), so it did pay back; the current framing hides this.
+- **Noise in a single replay.** Early statuses such as "below the reference
+  at turn 1" are run-to-run differences, not payback. Count a payback only
+  when `ΔE(T)` exceeds the pilot CV of the reference curve, and run the
+  compared arms in the same session, alternating.
