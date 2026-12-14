@@ -301,3 +301,10 @@ beyond the pilot CV. Decided by the measurement owner on 2026-12-14.
   vs cached full; payback only where `ΔE(T)` exceeds the pilot CV; plus
   `T* ≈ E_summary / (E_turn,full − E_turn,summary)` from measured per-turn
   energy, reported as an extrapolation.
+- **Measured run (2026-12-15, invocation `859db265…`):** all 6 arms passed
+  their checks; raw JSONs in `experiments/results/raw/rq2_locomo/`, derived
+  tables and figures in `figures/rq2-locomo/`. An earlier invocation
+  (`a76175c1…`, 2026-12-14) stopped after 3 of 6 arms when the session
+  ended; it is incomplete and not analysed. Hand check: the automatic
+  grade counts one wrong answer as correct (summary arms, turn 42, "The
+  memory does not contain information about the number of points…").
