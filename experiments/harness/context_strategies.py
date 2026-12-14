@@ -116,9 +116,72 @@ class RollingSummaryStrategy(SummaryStrategy):
         return None
 
 
+class ChunkedWindowStrategy(ContextStrategy):
+    """Keep at least k turns; grow to k + step, then drop the oldest step turns at once.
+
+    Between drops the prompt prefix stays the same, so the prompt cache can reuse it.
+    """
+
+    def __init__(self, k_turns: int = 10, step: int = 5):
+        if k_turns < 1 or step < 1:
+            raise ValueError("Window size and step must be positive")
+        self.k_turns = k_turns
+        self.step = step
+
+    def first_kept(self, completed):
+        if completed <= self.k_turns + self.step:
+            return 0
+        return (completed - self.k_turns - 1) // self.step * self.step
+
+    def format_request(self, system_prompt, history, current_query):
+        start = self.first_kept(len(history) // 2)
+        return super().format_request(system_prompt, history[2 * start:], current_query)
+
+
+class PeriodicSummaryStrategy(SummaryStrategy):
+    """Every `every` turns, rewrite the memory from the previous memory and the new turns.
+
+    Turns since the last rewrite stay verbatim. The previous memory is marked as the
+    authoritative record, so new turns extend it rather than replace it.
+    """
+
+    label = "Memory"
+
+    def __init__(self, every: int = 10, names: tuple[str, str] = ("User", "Assistant")):
+        super().__init__()
+        if every < 1:
+            raise ValueError("Summary interval must be positive")
+        self.every = every
+        self.names = {"user": names[0], "assistant": names[1]}
+
+    def retained(self, history):
+        return history[2 * self.through_turn:]
+
+    def plan(self, history, through_turn, instruction):
+        new_turns = "\n".join(
+            f"{self.names[m.role]}: {m.content}"
+            for m in history[2 * self.through_turn:2 * through_turn]
+        )
+        content = (
+            "PREVIOUS MEMORY (authoritative record; keep every fact unless a new turn corrects it):\n"
+            f"{self.summary or '(none)'}\n\n"
+            f"NEW TURNS {self.through_turn + 1}-{through_turn} (add their important new facts):\n"
+            f"{new_turns}"
+        )
+        return SummaryRequest(through_turn, [Message("system", instruction), Message("user", content)])
+
+    def summary_request(self, history, instruction):
+        through_turn = len(history) // 2
+        if through_turn - self.through_turn >= self.every:
+            return self.plan(history, through_turn, instruction)
+        return None
+
+
 STRATEGIES = {
     "full": FullHistoryStrategy,
     "window": SlidingWindowStrategy,
     "batch": BatchSummaryStrategy,
     "rolling": RollingSummaryStrategy,
+    "chunked_window": ChunkedWindowStrategy,
+    "periodic_summary": PeriodicSummaryStrategy,
 }
