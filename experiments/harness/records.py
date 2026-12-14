@@ -30,7 +30,7 @@ def command_output(*args):
 def experiment_git_dirty(root="."):
     return bool(command_output(
         "git", "-C", str(root), "status", "--porcelain", "--", ".",
-        ":(exclude)experiments/results", ":(glob,exclude)figures/*/**",
+        ":(exclude)experiments/results", ":(glob,exclude)figures/*/**", ":(exclude)report",
     ))
 
 

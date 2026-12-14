@@ -34,9 +34,9 @@ class LlamaClient:
     def props(self):
         return self.request("/props")
 
-    def erase(self):
-        response = self.request("/slots/0?action=erase", {})
-        if response.get("id_slot") != 0 or not isinstance(response.get("n_erased"), int):
+    def erase(self, slot=0):
+        response = self.request(f"/slots/{slot}?action=erase", {})
+        if response.get("id_slot") != slot or not isinstance(response.get("n_erased"), int):
             raise RuntimeError(f"Slot erase was not acknowledged: {response}")
 
     def token_count(self, content):
@@ -44,8 +44,8 @@ class LlamaClient:
             "content": content, "add_special": False, "parse_special": False,
         })["tokens"])
 
-    def complete(self, messages, *, seed, max_tokens, fixed):
-        response = self.request("/v1/chat/completions", {
+    def complete(self, messages, *, seed, max_tokens, fixed, slot=None):
+        payload = {
             "messages": [m.to_dict() for m in messages],
             "temperature": 0,
             "seed": seed,
@@ -53,7 +53,10 @@ class LlamaClient:
             "ignore_eos": fixed,
             "chat_template_kwargs": {"enable_thinking": False},
             "stream": False,
-        })
+        }
+        if slot is not None:
+            payload["id_slot"] = slot
+        response = self.request("/v1/chat/completions", payload)
         timings = response.get("timings") or {}
         missing = [field for field in TIMING_FIELDS if timings.get(field) is None]
         if missing:

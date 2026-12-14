@@ -5,23 +5,31 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from io import BytesIO
 from itertools import takewhile
 import json
+import re
 
 
 class MockLlama:
-    def __init__(self, cache):
+    def __init__(self, cache, slots=1):
         self.cache = cache
-        self.prefix = []
+        self.slots = slots
+        self.prefixes = [[] for _ in range(slots)]
         self.requests = []
+
+    @property
+    def prefix(self):
+        return self.prefixes[0]
 
     def handle(self, method, route, payload):
         if method == "GET" and route == "/health":
             return {"status": "ok"}
         if method == "GET" and route == "/props":
-            return {"total_slots": 1, "build_info": "mock", "modalities": {"vision": False}}
-        if method == "POST" and route == "/slots/0?action=erase":
-            size = len(self.prefix)
-            self.prefix = []
-            return {"id_slot": 0, "n_erased": size}
+            return {"total_slots": self.slots, "build_info": "mock", "modalities": {"vision": False}}
+        erase = re.fullmatch(r"/slots/(\d+)\?action=erase", route)
+        if method == "POST" and erase and int(erase[1]) < self.slots:
+            slot = int(erase[1])
+            size = len(self.prefixes[slot])
+            self.prefixes[slot] = []
+            return {"id_slot": slot, "n_erased": size}
         if method == "POST" and route == "/tokenize":
             return {"tokens": list(range(len(payload["content"].split())))}
         if method != "POST" or route != "/v1/chat/completions":
@@ -31,9 +39,10 @@ class MockLlama:
         if any(m["role"] == "system" for m in messages[1:]):
             raise ValueError("System message must be at the beginning")
         tokens = " ".join(f"<{m['role']}> {m['content']}" for m in messages).split()
-        shared = sum(1 for _ in takewhile(lambda pair: pair[0] == pair[1], zip(tokens, self.prefix)))
+        slot = payload.get("id_slot", 0)
+        shared = sum(1 for _ in takewhile(lambda pair: pair[0] == pair[1], zip(tokens, self.prefixes[slot])))
         shared = min(shared, len(tokens) - 1) if self.cache else 0
-        self.prefix = tokens
+        self.prefixes[slot] = tokens
         fixed = payload["ignore_eos"]
         predicted = payload["max_tokens"] if fixed else 1
         return {
@@ -53,8 +62,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, required=True)
     parser.add_argument("--no-cache-prompt", action="store_true")
+    parser.add_argument("--slots", type=int, default=1)
     args = parser.parse_args()
-    mock = MockLlama(cache=not args.no_cache_prompt)
+    mock = MockLlama(cache=not args.no_cache_prompt, slots=args.slots)
 
     class Handler(BaseHTTPRequestHandler):
         def respond(self):
