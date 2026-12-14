@@ -1,0 +1,30 @@
+[server]
+binary = "/opt/homebrew/bin/llama-server"
+build = 12359
+model_path = "~/Models/Qwen_Qwen3.5-4B-Q4_K_M.gguf"
+model_sha256 = "13c16f426047e2de38cd075bdade4a7bcbc8c774384876f677740cda65f8a983"
+port = 18403
+slots = 2
+flags = ["--no-mmproj", "--ctx-size", "32768", "--no-context-shift", "--cache-ram", "0"]
+cache_on_flags = []
+cache_off_flags = ["--no-cache-prompt"]
+
+[measurement]
+probe_max_tokens = 64
+summary_max_tokens = 512
+summary_every = 10
+window_k = 10
+window_step = 5
+summary_prompt = "You maintain the memory of a conversation between two friends. The previous memory is the authoritative record: keep every fact in it (names, dates, places, events, numbers) unless a new turn corrects it. Add the important new facts from the new turns, with their dates. Write compact bullet points, at most 200 words. Return only the memory."
+cooldown_seconds = 15
+idle_seconds = 10
+interval_ms = 100
+codecarbon_country = "DEU"
+codecarbon_interval_seconds = 10
+warmup_turns = 3
+
+[experiment]
+workload = "experiments/workload/locomo/workload.json"
+strategies = ["full", "chunked_window", "periodic_summary"]
+seed = 42
+output_dir = "experiments/results/raw/rq2_locomo"

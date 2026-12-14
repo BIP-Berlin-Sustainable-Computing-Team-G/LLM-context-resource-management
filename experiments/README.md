@@ -6,6 +6,23 @@ The [completed reduced RQ2/RQ4 design](rq2_strategies/reduced.md) combines saved
 measurements with three additional runs. Use its regeneration command to
 produce the report figures. The 576-run protocol below is retained for reference.
 
+## RQ2/RQ4 re-run on LoCoMo (current)
+
+Protocol: [notes/implementation.md](../notes/implementation.md), "Re-run on
+LoCoMo". One replay per arm (3 strategies × cache on/off), energy and
+quality in the same replay. From the repository root:
+
+```sh
+.venv/bin/python -m experiments.rq2_locomo.workload          # build workload.json from locomo10.json
+.venv/bin/python -u -m experiments.rq2_locomo.run --dry-run  # mock server, no model
+.venv/bin/python -u -m experiments.rq2_locomo.run --pilot    # real model, no energy, no sudo
+/usr/bin/caffeinate -im .venv/bin/python -u -m experiments.rq2_locomo.run --measure --battery-percent 80
+.venv/bin/python -m experiments.rq2_locomo.analyze <invocation-id>   # writes figures/rq2-locomo/
+```
+
+`--measure` needs a clean git tree, AC power at a stable charge and the sudo
+password (powermetrics and CodeCarbon). It stops at the first failed check.
+
 ## Set up on the Mac
 
 From the repository root:
