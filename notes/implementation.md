@@ -308,3 +308,31 @@ beyond the pilot CV. Decided by the measurement owner on 2026-12-14.
   ended; it is incomplete and not analysed. Hand check: the automatic
   grade counts one wrong answer as correct (summary arms, turn 42, "The
   memory does not contain information about the number of points…").
+
+### Extension: all original strategies, two lengths (decided 2026-12-15)
+
+- **Strategies added:** sliding window (last k = 5 turns, moves every turn),
+  batch summary (rewrites the memory when the unsummarised backlog older
+  than the last 5 turns exceeds 512 tokens; last 5 turns verbatim), rolling
+  summary (rewrites the memory after every turn; keeps the latest turn
+  verbatim). All three summary strategies use the same memory prompt and
+  slot 1, so they differ only in cadence and in what stays verbatim.
+- **Cache off only** for sliding window and rolling summary: their prompt
+  changes after the system prompt on every turn, so with the cache on the
+  server can reuse at most the system prompt (≈ 100 tokens). Instead of a
+  cache-on replay, the analysis reports that bound from the measured
+  prompts (common message prefix with the previous request). Batch summary
+  keeps a stable prefix between rewrites, so it runs with cache on and off.
+- **Lengths:** medium = the 50-turn `conv-43` workload; long = 100 turns
+  (80 dialogue exchanges + 20 probes) from another conversation. Long
+  probes repeat the medium layout shifted by 50 turns (turns 6 … 50 and
+  56 … 100), same distance classes. The long conversation is chosen by the
+  same rule among the other nine.
+- **Arms:** medium adds 4 replays (sliding off, batch on/off, rolling off)
+  to the 6 measured in `859db265…`; long has all 10. Each arm runs once
+  (no repeated element). The new medium arms run in a different session
+  from the first six: cross-session comparisons carry this caveat.
+- **RQ4 / H4:** payback turn and `T*` for periodic, batch and rolling
+  summary against full history at the same cache setting; the rolling vs
+  batch comparison is made with the cache off (the only setting rolling
+  has), both lengths.

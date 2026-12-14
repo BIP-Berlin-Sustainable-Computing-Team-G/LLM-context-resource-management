@@ -177,6 +177,36 @@ class PeriodicSummaryStrategy(SummaryStrategy):
         return None
 
 
+class BatchMemoryStrategy(PeriodicSummaryStrategy):
+    """Rewrite the memory when the backlog older than the last k turns exceeds a token budget."""
+
+    def __init__(self, k_recent_turns: int = 5, token_budget: int = 512, names=("User", "Assistant"),
+                 count_tokens: Callable[[list[Message]], int] = whitespace_tokens):
+        super().__init__(every=1, names=names)
+        if k_recent_turns < 1 or token_budget < 1:
+            raise ValueError("Recent window and budget must be positive")
+        self.k_recent_turns = k_recent_turns
+        self.token_budget = token_budget
+        self.count_tokens = count_tokens
+
+    def summary_request(self, history, instruction):
+        through_turn = len(history) // 2 - self.k_recent_turns
+        pending = history[2 * self.through_turn:2 * through_turn]
+        if through_turn > self.through_turn and self.count_tokens(pending) > self.token_budget:
+            return self.plan(history, through_turn, instruction)
+        return None
+
+
+class RollingMemoryStrategy(PeriodicSummaryStrategy):
+    """Rewrite the memory after every completed turn; keep the latest turn verbatim."""
+
+    def __init__(self, names=("User", "Assistant")):
+        super().__init__(every=1, names=names)
+
+    def retained(self, history):
+        return history[-2:]
+
+
 STRATEGIES = {
     "full": FullHistoryStrategy,
     "window": SlidingWindowStrategy,
@@ -184,4 +214,7 @@ STRATEGIES = {
     "rolling": RollingSummaryStrategy,
     "chunked_window": ChunkedWindowStrategy,
     "periodic_summary": PeriodicSummaryStrategy,
+    "sliding_window": SlidingWindowStrategy,
+    "batch_summary": BatchMemoryStrategy,
+    "rolling_summary": RollingMemoryStrategy,
 }

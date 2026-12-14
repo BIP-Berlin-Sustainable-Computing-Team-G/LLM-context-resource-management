@@ -21,7 +21,8 @@ import tomllib
 from uuid import uuid4
 
 from experiments.harness.context_strategies import (
-    ChunkedWindowStrategy, FullHistoryStrategy, Message, PeriodicSummaryStrategy,
+    BatchMemoryStrategy, ChunkedWindowStrategy, FullHistoryStrategy, Message, PeriodicSummaryStrategy,
+    RollingMemoryStrategy, SlidingWindowStrategy,
 )
 from experiments.harness.energy import (
     CodeCarbonRun, FakeMeter, PowermetricsMeter, Unmetered, decode_powermetrics, idle_baseline,
@@ -29,7 +30,7 @@ from experiments.harness.energy import (
 from experiments.harness.records import environment, sha256, timestamp, write_json
 from experiments.harness.runner import check_power_state, environment_power, validate_power_measurement
 from experiments.harness.server import ServerConfig, running_server
-from experiments.rq2_locomo.workload import TOTAL_TURNS, f1, recall
+from experiments.rq2_locomo.workload import f1, recall
 
 CONFIG = Path("experiments/rq2_locomo/config.toml")
 EXPERIMENT = "rq2_locomo"
@@ -54,9 +55,21 @@ class Settings:
     codecarbon_country: str
     codecarbon_interval_seconds: float
     warmup_turns: int
+    sliding_k: int = 5
+    batch_k_recent: int = 5
+    batch_token_budget: int = 512
 
 
-def make_strategy(name, settings, names):
+def make_strategy(name, settings, names, counts=None):
+    if name == "sliding_window":
+        return SlidingWindowStrategy(settings.sliding_k)
+    if name == "batch_summary":
+        if counts is None:
+            raise ValueError("Batch summary needs model token counts")
+        return BatchMemoryStrategy(settings.batch_k_recent, settings.batch_token_budget, tuple(names),
+                                   count_tokens=lambda messages: sum(counts[m.content] for m in messages))
+    if name == "rolling_summary":
+        return RollingMemoryStrategy(tuple(names))
     if name == "full":
         return FullHistoryStrategy()
     if name == "chunked_window":
@@ -69,11 +82,18 @@ def make_strategy(name, settings, names):
 def load_workload(path):
     workload = json.loads(Path(path).read_text(encoding="utf-8"))
     turns = workload["turns"]
-    if len(turns) != TOTAL_TURNS or any(not t["user"].strip() or not t["assistant"].strip() for t in turns):
-        raise ValueError(f"{path}: expected {TOTAL_TURNS} turns with frozen replies")
-    if sum(t["expected"] is not None for t in turns) != 10:
-        raise ValueError(f"{path}: expected 10 recall probes")
+    if any(not t["user"].strip() or not t["assistant"].strip() for t in turns):
+        raise ValueError(f"{path}: every turn needs a frozen reply")
+    probes = [i for i, t in enumerate(turns, 1) if t["expected"] is not None]
+    if probes != [turn for turn, _ in workload["probes"]]:
+        raise ValueError(f"{path}: probe turns do not match the recorded layout")
     return workload
+
+
+def token_counts(client, workload):
+    """Model token count of every message content (batch summary budget), before measuring."""
+    return {text: client.token_count(text) for text in sorted(
+        {t[key] for t in workload["turns"] for key in ("user", "assistant")})}
 
 
 def answer_tokens(client, workload):
@@ -82,17 +102,19 @@ def answer_tokens(client, workload):
     return int(round(median(lengths)))
 
 
-def arm_order(strategies, seed):
-    """Strategies in seeded order; cache alternates on every consecutive replay."""
+def arm_order(strategies, seed, cache_off_only=()):
+    """Strategies in seeded order; each runs cache on and off in alternating order, except
+    strategies whose prompt changes every turn, which run with the cache off only."""
     rng = random.Random(seed)
     order = list(strategies)
     rng.shuffle(order)
     first = rng.choice([True, False])
-    return [(strategy, cache) for strategy in order for cache in (first, not first)]
+    return [(strategy, cache) for strategy in order
+            for cache in ((False,) if strategy in cache_off_only else (first, not first))]
 
 
-def replay(client, meter, tracker, workload, strategy_name, settings, seed, n_answer, *, limit=TOTAL_TURNS):
-    strategy = make_strategy(strategy_name, settings, workload["names"])
+def replay(client, meter, tracker, workload, strategy_name, settings, seed, n_answer, *, limit=None, counts=None):
+    strategy = make_strategy(strategy_name, settings, workload["names"], counts)
     records, history, previous = [], [], None
 
     def complete(messages, turn, *, kind, slot, cap, fixed, expected=None):
@@ -118,7 +140,7 @@ def replay(client, meter, tracker, workload, strategy_name, settings, seed, n_an
     client.erase(0)
     client.erase(1)
     with meter.capture(), tracker.capture():
-        for index, turn in enumerate(workload["turns"][:limit], 1):
+        for index, turn in enumerate(workload["turns"][:limit or len(workload["turns"])], 1):
             request = strategy.summary_request(history, settings.summary_prompt)
             if request is not None:
                 text = complete(request.messages, index, kind="summary", slot=1,
@@ -181,30 +203,35 @@ def sudo_probe(settings, log):
     log(f"CodeCarbon smoke test: {tracker.total['energy_j']:.1f} J at idle")
 
 
+def plan_arms(experiment, mode):
+    """[(workload_path, strategy, cache, limit)] for the whole invocation."""
+    if mode == "pilot":
+        path = experiment["runs"][0]["workload"]
+        return [(path, strategy, cache, limit) for (strategy, cache), limit in PILOT]
+    return [(run["workload"], strategy, cache, None)
+            for run in experiment["runs"]
+            for strategy, cache in arm_order(run["strategies"], experiment["seed"],
+                                             experiment.get("cache_off_only", ()))]
+
+
 def run(mode, *, config_path=CONFIG, battery_percent=None, log=print):
     config, config_hash = load_config(config_path)
     settings = Settings(**config["measurement"])
     server = ServerConfig.from_dict(config["server"])
     experiment = config["experiment"]
     dry_run, metered = mode == "dry-run", mode in {"dry-run", "measure"}
-    workload_path = Path(experiment["workload"])
-    workload = load_workload(workload_path)
     seed = experiment["seed"]
+    arms = plan_arms(experiment, mode)
+    workloads = {path: load_workload(path) for path in dict.fromkeys(path for path, *_ in arms)}
     name = EXPERIMENT + ("_pilot" if mode == "pilot" else "")
     destination = Path("scratch/dry-run" if dry_run else "experiments/results/raw") / name
     verified = None if dry_run else server.verify()
     shared = {**environment(), "invocation_id": uuid4().hex, "mode": mode, "config_path": str(config_path),
               "config_sha256": config_hash, "config": config, "seed": seed,
-              "workload_path": str(workload_path), "workload_sha256": sha256(workload_path),
-              "workload_id": workload["id"], "experiment": name, "dry_run": dry_run, "schema_version": 2}
+              "experiment": name, "dry_run": dry_run, "schema_version": 2,
+              "arm_order": [[workloads[path]["id"], strategy, cache] for path, strategy, cache, _ in arms]}
     if mode == "measure" and shared["git_dirty"]:
         raise RuntimeError("Commit the code and config before measuring (git tree is dirty)")
-    if mode == "pilot":
-        arms, limits = [arm for arm, _ in PILOT], [turns for _, turns in PILOT]
-    else:
-        arms = arm_order(experiment["strategies"], seed)
-        limits = [TOTAL_TURNS] * len(arms)
-    shared["arm_order"] = arms
     policy = None
     if mode == "measure":
         power = environment_power()
@@ -212,17 +239,21 @@ def run(mode, *, config_path=CONFIG, battery_percent=None, log=print):
         policy = battery_percent, power["power_mode"]
     meter = FakeMeter(settings.interval_ms) if dry_run else (
         PowermetricsMeter(settings.interval_ms) if metered else Unmetered(settings.interval_ms))
-    log(f"Invocation {shared['invocation_id']} ({mode}): {len(arms)} replays of {workload['id']}")
+    log(f"Invocation {shared['invocation_id']} ({mode}): {len(arms)} replays of "
+        f"{', '.join(w['id'] for w in workloads.values())}")
     if mode == "measure":
         sudo_probe(settings, log)
-    n_answer, failures = None, []
-    for index, ((strategy, cache), limit) in enumerate(zip(arms, limits), 1):
+    answers, counts, failures = {}, {}, []
+    for index, (path, strategy, cache, limit) in enumerate(arms, 1):
+        workload = workloads[path]
         with running_server(server, cache, verified, dry_run=dry_run) as (client, server_meta):
             if server_meta["cache_enabled"] != cache:
                 raise RuntimeError("Launched server cache configuration differs from the arm")
-            if n_answer is None:
-                n_answer = answer_tokens(client, workload)
-                log(f"Fixed answer length: {n_answer} tokens")
+            if path not in answers:
+                answers[path] = answer_tokens(client, workload)
+                counts[path] = token_counts(client, workload)
+                log(f"{workload['id']}: fixed answer length {answers[path]} tokens")
+            n_answer = answers[path]
             replay(client, FakeMeter(settings.interval_ms), CodeCarbonRun("DEU", 10, dry_run=True),
                    workload, "full", settings, seed, n_answer, limit=settings.warmup_turns)
             power_before = environment_power()
@@ -238,21 +269,24 @@ def run(mode, *, config_path=CONFIG, battery_percent=None, log=print):
             tracker = CodeCarbonRun(settings.codecarbon_country, settings.codecarbon_interval_seconds,
                                     dry_run=mode != "measure")
             started = timestamp()
-            result = replay(client, meter, tracker, workload, strategy, settings, seed, n_answer, limit=limit)
+            result = replay(client, meter, tracker, workload, strategy, settings, seed, n_answer,
+                            limit=limit, counts=counts[path])
             power_after = environment_power()
             mismatches = validate(result["records"], cache)
             if policy:
                 mismatches += validate_power_measurement(power_before, power_after, *policy)
             metadata = {**shared, **server_meta, "arm_index": index, "strategy": strategy, "cache": cache,
-                        "turns": limit, "answer_tokens": n_answer, "started_at": started, "idle": idle,
+                        "workload_path": str(path), "workload_sha256": sha256(path), "workload_id": workload["id"],
+                        "turns": limit or len(workload["turns"]), "answer_tokens": n_answer,
+                        "started_at": started, "idle": idle,
                         "power_before": power_before, "power_after": power_after,
                         "expected_battery_percent": battery_percent,
                         "powermetrics_command": getattr(meter, "command", None),
                         "measurement_mismatches": mismatches}
-            path = write_json(destination / f"{shared['invocation_id']}-{index:02d}.json",
-                              {"metadata": metadata, **result})
-            log(f"[{index}/{len(arms)}] {strategy} cache={'on' if cache else 'off'}: {summarize(result, mismatches)}"
-                f" -> {path}")
+            out = write_json(destination / f"{shared['invocation_id']}-{index:02d}.json",
+                             {"metadata": metadata, **result})
+            log(f"[{index}/{len(arms)}] {workload['id']} {strategy} cache={'on' if cache else 'off'}: "
+                f"{summarize(result, mismatches)} -> {out}")
             if mismatches:
                 failures.append((strategy, cache, mismatches))
                 if mode == "measure":

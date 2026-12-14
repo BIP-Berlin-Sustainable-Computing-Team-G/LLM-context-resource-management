@@ -9,15 +9,18 @@ produce the report figures. The 576-run protocol below is retained for reference
 ## RQ2/RQ4 re-run on LoCoMo (current)
 
 Protocol: [notes/implementation.md](../notes/implementation.md), "Re-run on
-LoCoMo". One replay per arm (3 strategies × cache on/off), energy and
-quality in the same replay. From the repository root:
+LoCoMo". One replay per arm (6 strategies; cache on and off, except sliding
+window and rolling summary: cache off only), energy and quality in the same
+replay, medium (50 turns) and long (100 turns) conversations. From the repository root:
 
 ```sh
-.venv/bin/python -m experiments.rq2_locomo.workload          # build workload.json from locomo10.json
+.venv/bin/python -m experiments.rq2_locomo.workload          # build workload.json (medium, 50 turns)
+.venv/bin/python -m experiments.rq2_locomo.workload --length long --exclude conv-43 \
+    --output experiments/workload/locomo/workload-long.json  # long, 100 turns
 .venv/bin/python -u -m experiments.rq2_locomo.run --dry-run  # mock server, no model
 .venv/bin/python -u -m experiments.rq2_locomo.run --pilot    # real model, no energy, no sudo
 /usr/bin/caffeinate -im .venv/bin/python -u -m experiments.rq2_locomo.run --measure --battery-percent 80
-.venv/bin/python -m experiments.rq2_locomo.analyze <invocation-id>   # writes figures/rq2-locomo/
+.venv/bin/python -m experiments.rq2_locomo.analyze <invocation-id> [...]  # writes figures/rq2-locomo/{medium,long}/
 ```
 
 `--measure` needs a clean git tree, AC power at a stable charge and the sudo

@@ -93,3 +93,51 @@ class PeriodicSummaryTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class BatchMemoryTest(unittest.TestCase):
+    def setUp(self):
+        from experiments.harness.context_strategies import BatchMemoryStrategy
+        # Every message counts 10 tokens: one turn = 20 tokens.
+        self.batch = BatchMemoryStrategy(k_recent_turns=5, token_budget=100, names=("A", "B"),
+                                         count_tokens=lambda messages: 10 * len(messages))
+
+    def test_waits_until_the_old_backlog_exceeds_the_budget(self):
+        # 10 completed turns: backlog of 5 turns = 100 tokens, not above the budget.
+        self.assertIsNone(self.batch.summary_request(history(10), "instr"))
+        request = self.batch.summary_request(history(11), "instr")
+        self.assertEqual(request.through_turn, 6)
+        self.assertIn("A: u1", request.messages[1].content)
+        self.assertIn("PREVIOUS MEMORY", request.messages[1].content)
+
+    def test_keeps_unsummarised_turns_verbatim(self):
+        self.batch.apply_summary(self.batch.summary_request(history(11), "instr"), "MEM")
+        request = self.batch.format_request("s", history(14), "q")
+        self.assertIn("MEM", request[0].content)
+        self.assertEqual(kept_turns(request), list(range(7, 15)))
+        self.assertIsNone(self.batch.summary_request(history(16), "instr"))
+        self.assertEqual(self.batch.summary_request(history(17), "instr").through_turn, 12)
+
+
+class RollingMemoryTest(unittest.TestCase):
+    def setUp(self):
+        from experiments.harness.context_strategies import RollingMemoryStrategy
+        self.rolling = RollingMemoryStrategy(names=("A", "B"))
+
+    def test_rewrites_after_every_turn_and_keeps_the_latest(self):
+        self.assertIsNone(self.rolling.summary_request(history(0), "instr"))
+        for n in range(1, 6):
+            request = self.rolling.summary_request(history(n), "instr")
+            self.assertEqual(request.through_turn, n)
+            self.assertIn(f"A: u{n}", request.messages[1].content)
+            self.assertNotIn(f"A: u{n - 1}\n", request.messages[1].content)
+            self.rolling.apply_summary(request, f"MEM{n}")
+            self.assertEqual(kept_turns(self.rolling.format_request("s", history(n), "q")), [n])
+
+
+class RegistryTest(unittest.TestCase):
+    def test_new_names(self):
+        from experiments.harness.context_strategies import BatchMemoryStrategy, RollingMemoryStrategy, SlidingWindowStrategy
+        self.assertIs(STRATEGIES["sliding_window"], SlidingWindowStrategy)
+        self.assertIs(STRATEGIES["batch_summary"], BatchMemoryStrategy)
+        self.assertIs(STRATEGIES["rolling_summary"], RollingMemoryStrategy)

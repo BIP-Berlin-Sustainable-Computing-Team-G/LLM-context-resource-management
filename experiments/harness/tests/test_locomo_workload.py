@@ -120,3 +120,41 @@ class BuildTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class LongBuildTest(unittest.TestCase):
+    def test_long_layout_has_100_turns_and_20_probes(self):
+        from experiments.rq2_locomo.workload import PROBES_LONG, layout
+        plan = layout(PROBES_LONG)
+        self.assertEqual(len(plan), 100)
+        self.assertEqual(sum(kind == "probe" for kind, _ in plan.values()), 20)
+        self.assertEqual(plan[100][0], "probe")
+
+    def test_long_build_and_exclusion(self):
+        from experiments.rq2_locomo.workload import PROBES_LONG
+        qa = [{"question": f"q{k}", "answer": f"a{k}", "evidence": [f"D{(k - 1) // 10 + 1}:{2 * ((k - 1) % 10) + 1}"],
+               "category": 4} for k in range(1, 81)]
+        long = sample("long", sessions=9, qa=qa)
+        workload = build(long, PROBES_LONG)
+        self.assertEqual(len(workload["turns"]), 100)
+        self.assertEqual(sum(t["expected"] is not None for t in workload["turns"]), 20)
+        other = sample("other", sessions=9, qa=qa)
+        self.assertEqual(select_conversation([long, other], PROBES_LONG, exclude=("long",))["sample_id"], "other")
+
+
+class MissingSlotTest(unittest.TestCase):
+    def test_unfilled_slot_becomes_dialogue_and_length_stays(self):
+        from experiments.rq2_locomo.workload import PROBES_LONG
+        qa = [{"question": f"q{k}", "answer": f"a{k}", "evidence": [f"D{(k - 1) // 10 + 1}:{2 * ((k - 1) % 10) + 1}"],
+               "category": 4} for k in range(1, 81)]
+        del qa[1:5]  # exchanges 2-5 are the only ones 1-4 turns before the first probe (turn 6)
+        data = sample("x", sessions=9, qa=qa)
+        with self.assertRaises(ValueError):
+            build(data, PROBES_LONG)
+        workload = build(data, PROBES_LONG, allow_missing=True)
+        self.assertEqual(len(workload["turns"]), 100)
+        probes = [t for t in workload["turns"] if t["expected"] is not None]
+        self.assertEqual(len(probes), len(workload["probes"]))
+        self.assertLess(len(probes), 20)
+        for turn, (index, position) in zip(probes, workload["probes"]):
+            self.assertEqual(turn["position"], position)

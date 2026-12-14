@@ -22,6 +22,9 @@ PROBES = (
     (32, "early"), (37, "recent"), (42, "early"), (46, "middle"), (50, "early"),
 )
 TOTAL_TURNS = DIALOGUE_TURNS + len(PROBES)
+# Long conversation: the medium layout twice (80 exchanges + 20 probes = 100 turns).
+PROBES_LONG = PROBES + tuple((turn + TOTAL_TURNS, position) for turn, position in PROBES)
+LENGTHS = {"medium": PROBES, "long": PROBES_LONG}
 CATEGORIES = {1, 2, 4}  # multi-hop, temporal, single-hop; no open-domain (3) or adversarial (5)
 PROBE_PREFIX = "[Memory check] "
 PROBE_SUFFIX = " Answer with only the fact."
@@ -111,11 +114,19 @@ def f1(prediction, gold):
     return 2 * precision * recall / (precision + recall)
 
 
-def layout():
+def total_turns(probes):
+    return probes[-1][0]
+
+
+def dialogue_turns(probes):
+    return total_turns(probes) - len(probes)
+
+
+def layout(probes=PROBES, total=None):
     """Turn number -> exchange index (0-based) or probe slot."""
-    probe_turns = dict(PROBES)
+    probe_turns = dict(probes)
     plan, exchange = {}, 0
-    for turn in range(1, TOTAL_TURNS + 1):
+    for turn in range(1, (total or total_turns(probes)) + 1):
         if turn in probe_turns:
             plan[turn] = ("probe", probe_turns[turn])
         else:
@@ -131,15 +142,15 @@ def evidence_ids(qa):
     return ids
 
 
-def assign_probes(sample, pairs):
-    plan = layout()
+def assign_probes(sample, pairs, probes=PROBES, total=None):
+    plan = layout(probes, total)
     turn_of = {}
     for turn, (kind, value) in plan.items():
         if kind == "dialogue":
             for dia_id in pairs[value].dia_ids:
                 turn_of[dia_id] = turn
     candidates = {}
-    for turn, position in PROBES:
+    for turn, position in probes:
         candidates[turn] = []
         for index, qa in enumerate(sample["qa"]):
             ids = evidence_ids(qa)
@@ -181,16 +192,23 @@ def system_prompt(user, assistant):
     )
 
 
-def build(sample):
+def build(sample, probes=PROBES, *, allow_missing=False):
+    """With allow_missing, a probe slot without an eligible question becomes a dialogue turn
+    (repeated until every remaining slot is filled); the total length stays the same."""
+    total = total_turns(probes)
     pairs = exchanges(sample)
-    if len(pairs) < DIALOGUE_TURNS:
-        raise ValueError(f"{sample['sample_id']} has only {len(pairs)} exchanges")
-    chosen = assign_probes(sample, pairs)
-    missing = [turn for turn, _ in PROBES if turn not in chosen]
-    if missing:
-        raise ValueError(f"{sample['sample_id']}: no eligible question for probe turns {missing}")
+    while True:
+        if len(pairs) < total - len(probes):
+            raise ValueError(f"{sample['sample_id']} has only {len(pairs)} exchanges")
+        chosen = assign_probes(sample, pairs, probes, total)
+        missing = [turn for turn, _ in probes if turn not in chosen]
+        if not missing:
+            break
+        if not allow_missing:
+            raise ValueError(f"{sample['sample_id']}: no eligible question for probe turns {missing}")
+        probes = tuple(p for p in probes if p[0] not in missing)
     turns = []
-    for turn, (kind, value) in layout().items():
+    for turn, (kind, value) in layout(probes, total).items():
         if kind == "dialogue":
             pair = pairs[value]
             turns.append({"user": pair.user, "assistant": pair.assistant, "expected": None,
@@ -205,23 +223,24 @@ def build(sample):
     user = conversation[sessions(conversation)[0]][0]["speaker"]
     assistant = next(s for s in (conversation["speaker_a"], conversation["speaker_b"]) if s != user)
     return {"id": f"locomo-{sample['sample_id']}", "names": [user, assistant],
-            "system": system_prompt(user, assistant), "turns": turns}
+            "system": system_prompt(user, assistant), "turns": turns, "probes": [list(p) for p in probes]}
 
 
-def coverage(sample):
+def coverage(sample, probes=PROBES):
     try:
         pairs = exchanges(sample)
     except (KeyError, IndexError, ValueError):
         return (0, 0)
-    if len(pairs) < DIALOGUE_TURNS:
+    if len(pairs) < dialogue_turns(probes):
         return (0, 0)
     eligible = sum(1 for qa in sample["qa"] if qa.get("category") in CATEGORIES)
-    return (len(assign_probes(sample, pairs)), eligible)
+    return (len(assign_probes(sample, pairs, probes)), eligible)
 
 
-def select_conversation(data):
-    """Most filled probe slots, then most eligible questions, then dataset order."""
-    best = max(range(len(data)), key=lambda i: (*coverage(data[i]), -i))
+def select_conversation(data, probes=PROBES, exclude=()):
+    """Most filled probe slots, then most eligible questions, then dataset order; skips `exclude`."""
+    allowed = [i for i in range(len(data)) if data[i]["sample_id"] not in exclude]
+    best = max(allowed, key=lambda i: (*coverage(data[i], probes), -i))
     return data[best]
 
 
@@ -229,13 +248,16 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", type=Path, default=SOURCE)
     parser.add_argument("--output", type=Path, default=OUTPUT)
+    parser.add_argument("--length", choices=LENGTHS, default="medium")
+    parser.add_argument("--exclude", action="append", default=[], help="sample_id not to choose")
     args = parser.parse_args()
+    probes = LENGTHS[args.length]
     data = json.loads(args.source.read_text(encoding="utf-8"))
     for sample in data:
-        print(sample["sample_id"], "probe slots filled / eligible questions:", coverage(sample))
-    chosen = select_conversation(data)
-    workload = {**build(chosen), "source": str(args.source), "source_sha256": sha256(args.source),
-                "probes": [list(p) for p in PROBES], "categories": sorted(CATEGORIES)}
+        print(sample["sample_id"], "probe slots filled / eligible questions:", coverage(sample, probes))
+    chosen = select_conversation(data, probes, args.exclude)
+    workload = {**build(chosen, probes, allow_missing=args.length == "long"), "source": str(args.source),
+                "source_sha256": sha256(args.source), "categories": sorted(CATEGORIES)}
     print("Selected", workload["id"], "->", write_json(args.output, workload))
 
 
