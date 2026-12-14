@@ -25,7 +25,9 @@ How do context strategies (full history, sliding window, summarised history)
 compare in energy and answer quality?
 
 - Strategies: full history, sliding window (last k = 5 turns), batch summary,
-  rolling summary.
+  rolling summary. Re-run on LoCoMo (2026-12-14): full history, chunked
+  window (k = 10, step 5) and a summary updated every 10 turns
+  (`implementation.md`).
 - **H2:** Truncation and summaries lower energy only when the prompt cache is
   off. With the cache on, a sliding window can cost more prefill than full
   history, because its prefix changes every turn. Quality: windows lose early

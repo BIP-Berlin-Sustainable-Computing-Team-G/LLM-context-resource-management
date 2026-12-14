@@ -198,3 +198,106 @@ are from the 40-turn `text` energy runs (raw JSONs listed in
   at turn 1" are run-to-run differences, not payback. Count a payback only
   when `ΔE(T)` exceeds the pilot CV of the reference curve, and run the
   compared arms in the same session, alternating.
+
+---
+
+## Re-run on LoCoMo (2026-12-14)
+
+Replaces the workload and strategy set of the re-run above. Scope rules
+stay: one replay per arm, alternating arms in one session, payback only
+beyond the pilot CV. Decided by the measurement owner on 2026-12-14.
+
+### Workload
+
+- **Source:** LoCoMo, Maharana et al., ACL 2024, arXiv:2402.17753,
+  `locomo10.json` from `github.com/snap-research/locomo` (CC BY-NC 4.0,
+  downloaded 2026-12-14, SHA256 `79fa87e9…a698ff4`). 10 human-like
+  two-speaker dialogues, 369–689 utterances each, with QA pairs that cite
+  their evidence utterances (`D<session>:<n>`).
+- **Role play:** speaker A is the user, the model plays speaker B. The
+  history keeps B's real lines, so the frozen history is human-written and
+  needs no generation step. Consecutive lines of one speaker (only at
+  session borders) are joined. Each session's first message carries its
+  date (`[New session: <date>]`), because temporal questions need it.
+  Shared photos become `[shares a photo: <caption>]`.
+- **Length:** 50 turns = first 40 dialogue exchanges + 10 recall probes.
+- **Probes:** `[Memory check] <LoCoMo question> Answer with only the fact.`
+  at turns 6, 12, 17, 22, 27, 32, 37, 42, 46, 50; the stored reply is the
+  gold answer. Distance classes, counted in turns from the evidence to the
+  probe: recent 1–4 (3 probes), middle 5–11 (3), early ≥ 16 (4). Middle
+  facts are always inside the window (it keeps ≥ 11 turns), early facts
+  always outside it; 12–15 is excluded because there it depends on when
+  the window was last cut. Questions are matched to slots by maximum
+  bipartite matching (no conversation fills all slots greedily). Categories 1, 2, 4
+  only (multi-hop, temporal, single-hop; open-domain and adversarial
+  excluded). Category meanings inferred from the dataset examples
+  [UNVERIFIED against the paper].
+- **Conversation choice (fixed before any measurement):** the conversation
+  that fills most probe slots; ties go to the most eligible questions,
+  then dataset order. Result: `conv-43` (John = user, Tim = model), the
+  only one besides `conv-30` that fills all 10 slots, with more eligible
+  questions. Built by `python -m experiments.rq2_locomo.workload`.
+- **Grading:** a probe is correct when the answer contains at least half of
+  the gold-answer tokens (token recall ≥ 0.5, our threshold). Token F1
+  after normalisation (lower case, no punctuation or articles) is also
+  reported, close to the LoCoMo evaluation [UNVERIFIED: same
+  normalisation]. F1 alone penalises correct but wordy answers: in the
+  pilot, "John is a shooting guard for the Minnesota Wolves." scored
+  F1 = 0.44 against "shooting guard". All 60 answers are also checked by
+  hand (`probes.csv`, column `hand_check`).
+
+### Strategies (3 × cache on/off = 6 arms)
+
+| Strategy | Prompt at turn t | Extra calls |
+|---|---|---|
+| Full | system + all turns | none |
+| Window | system + last 11–15 turns: grows to 15, then drops the oldest 5 at once (k = 10, step 5) | none |
+| Summary | system + memory + every turn since the last memory update | one every 10 turns (after 10, 20, 30, 40) |
+
+- **Summary rule:** after turn 10 the memory covers turns 1–10; turns
+  11–20 stay verbatim; after turn 20 the memory is rewritten from the
+  previous memory + turns 11–20, and so on. The prompt marks the previous
+  memory as the authoritative record and the new turns as additions, so
+  old facts are not diluted. Asked for ≤ 200 words, cap 512 tokens; cap
+  hits are recorded.
+- Rolling-per-turn and the 512-token batch trigger are dropped.
+- Summaries run in slot 1 (`--parallel 2`, `id_slot`), the conversation in
+  slot 0. Both slots are erased before every replay.
+
+### Measurement
+
+- **One replay per arm gives energy and quality.** Dialogue turns use a
+  fixed answer length N (`ignore_eos`), N = median token length of B's
+  replies in the 40 exchanges. Probe turns answer naturally (cap 64) and
+  are graded; their decode length is recorded. 6 replays, about 300 model
+  calls plus 6 × 3 warm-up turns.
+- **Energy:** `powermetrics` at 100 ms, integrated per request (primary);
+  CodeCarbon per replay, 10 s interval, DEU grid (secondary, whole-replay
+  cross-check and gCO₂). CodeCarbon on Apple silicon starts its own
+  `powermetrics`, so two samplers run at once; the overhead is the same in
+  every arm. A CodeCarbon smoke test runs before the first replay.
+- **Order:** strategies in seeded random order, cache on/off alternating;
+  server restart, 3-turn warm-up, 15 s cool-down with a 10 s idle sample
+  before each replay. AC power, stable 80% charge.
+- **Pilot (no energy, ~30 calls):** full with cache (12 turns), summary
+  with cache (13 turns), full without cache (3 turns). Every run checks:
+  `cache_n = 0` on the first request per slot and with cache off; with
+  cache on, `cache_n` ≥ 0.9 × the previous prompt whenever the prompt
+  extends the previous one; fixed lengths hold; no thinking.
+  Window drops are covered by unit tests.
+- **Pilot result (2026-12-14, `06008b98…`, raw in
+  `experiments/results/raw/rq2_locomo_pilot/`):** all checks passed.
+  Reuse ≈ previous prompt (turn 3: 163 cached of 167); right after the
+  summary call in slot 1, slot 0 reused 280 of 284 tokens at turn 12.
+  First summary 187 tokens, no cap hit. Fixed answer length N = 26
+  tokens. The pilot used the probe wording without "Answer with only the
+  fact."; the cache checks do not depend on it.
+
+### Analysis
+
+- RQ2: idle-adjusted energy per conversation, CodeCarbon total, probes
+  correct (by distance class), mean F1.
+- RQ4: cumulative `E(T)` of summary vs full at the same cache setting and
+  vs cached full; payback only where `ΔE(T)` exceeds the pilot CV; plus
+  `T* ≈ E_summary / (E_turn,full − E_turn,summary)` from measured per-turn
+  energy, reported as an extrapolation.
