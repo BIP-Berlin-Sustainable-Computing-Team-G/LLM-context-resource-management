@@ -229,6 +229,7 @@ class CodeCarbonRun:
                 "cpu_energy_kwh": data.cpu_energy,
                 "gpu_energy_kwh": data.gpu_energy,
                 "ram_energy_kwh": data.ram_energy,
+                "emissions_kg": data.emissions,
                 "backend": "AppleSiliconChip",
             }
 

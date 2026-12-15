@@ -6,7 +6,7 @@ Main question (course brief):
 > conversations, and what does it cost in answer quality?
 
 Everything below the questions is a **hypothesis or a calculation**, not a
-result. Setup: [`implementation.md`](implementation.md).
+result. Setup: [`design.md`](design.md).
 
 ## RQ1: Energy growth
 
@@ -16,7 +16,7 @@ is re-sent, with and without cache reuse?
 - **H1:** Without reuse, energy per turn grows about linearly with history
   length, so a whole conversation costs about quadratically more. With
   reuse, energy per turn stays nearly flat.
-- **Measured:** energy per turn vs turn index (1–40), full history,
+- **Measured:** energy per turn vs turn index (1–50 and 1–100 on LoCoMo), full history,
   prompt cache on/off.
 
 ## RQ2: Strategies compared
@@ -25,7 +25,9 @@ How do context strategies (full history, sliding window, summarised history)
 compare in energy and answer quality?
 
 - Strategies: full history, sliding window (last k = 5 turns), batch summary,
-  rolling summary.
+  rolling summary. Re-run on LoCoMo (2026-12-14): full history, chunked
+  window (k = 10, step 5) and a summary updated every 10 turns
+  (`data-collection.md`).
 - **H2:** Truncation and summaries lower energy only when the prompt cache is
   off. With the cache on, a sliding window can cost more prefill than full
   history, because its prefix changes every turn. Quality: windows lose early
@@ -42,7 +44,8 @@ trade-off between energy efficiency and answer quality?
   history with cache wins for short and medium chats; a summary with cache
   wins only for long ones.
 - **Measured:** energy per correct answer per combination, and an
-  energy–accuracy Pareto plot for each conversation length (10, 20, 40 turns).
+  energy–accuracy Pareto plot for each conversation length (50 and 100 turns
+  on LoCoMo; 10, 20, 40 in the original design).
 
 ## RQ4: Summarisation break-even
 
@@ -86,7 +89,7 @@ measured rather than assumed.
 Without them, summarisation would always look cheap.
 
 **Hybrid model.** Qwen3.5-4B mixes linear-attention layers with a few
-full-attention layers (see `implementation.md`). Its cache is mostly a
+full-attention layers (see `design.md`). Its cache is mostly a
 fixed-size state, not a growing KV cache. This may make reuse work
 differently from the papers' pure-transformer models. If the pilot shows
 that, it becomes a finding we discuss, not a reason to change the RQs.

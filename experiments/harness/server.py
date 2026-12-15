@@ -30,6 +30,7 @@ class ServerConfig:
     cache_off_flags: tuple[str, ...]
     startup_seconds: float = 180
     request_seconds: float = 300
+    slots: int = 1
 
     @classmethod
     def from_dict(cls, config):
@@ -65,11 +66,13 @@ class ServerConfig:
 
     def command(self, cache, verified, dry_run):
         if dry_run:
-            argv = [sys.executable, "-m", "experiments.harness.tests.mock_llama_server"]
+            argv = [sys.executable, "-m", "experiments.tests.mock_llama_server"]
+            if self.slots != 1:
+                argv += ["--slots", str(self.slots)]
         else:
             argv = [
                 str(Path(self.binary).expanduser()), "--host", "127.0.0.1",
-                "-m", verified["model_path"], "-np", "1", "--offline",
+                "-m", verified["model_path"], "-np", str(self.slots), "--offline",
                 "--slot-save-path", str(SLOT_DIRECTORY.resolve()), *self.flags,
             ]
         return [*argv, "--port", str(self.port), *(self.cache_on_flags if cache else self.cache_off_flags)]
@@ -105,8 +108,8 @@ def running_server(config, cache, verified=None, *, dry_run=False):
                 log.seek(max(0, log.seek(0, os.SEEK_END) - 4000))
                 raise RuntimeError(f"llama-server startup failed:\n{log.read().decode(errors='replace')}")
             props = client.props()
-            if props.get("total_slots") != 1:
-                raise RuntimeError(f"Expected one llama-server slot, got {props.get('total_slots')}")
+            if props.get("total_slots") != config.slots:
+                raise RuntimeError(f"Expected {config.slots} llama-server slot(s), got {props.get('total_slots')}")
             if not dry_run and Path(props.get("model_path", "")).resolve() != Path(verified["model_path"]):
                 raise RuntimeError("llama-server /props did not confirm the pinned model")
             if props.get("modalities", {}).get("vision"):

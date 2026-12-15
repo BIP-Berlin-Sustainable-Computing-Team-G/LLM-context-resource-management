@@ -121,8 +121,8 @@ def analysis_cli(source, destination):
             raise ValueError("Dry-run analysis must stay inside scratch/dry-run")
         directory = root / source
     else:
-        root = Path("experiments/results")
-        directory, target = root / "raw" / source, root / "derived" / destination
+        root = Path("data")
+        directory, target = root / "raw/first_version" / source, root / "derived" / destination
     runs, invocation = load_runs(directory, source, dry_run=args.dry_run, invocation=args.invocation)
     target = (target / invocation).resolve()
     if args.dry_run and not target.is_relative_to(root):

@@ -5,18 +5,20 @@ Student research project (Sustainable Computing, TU Berlin, Erasmus, 2026/27).
 > How much energy can context management and KV-cache reuse save in multi-turn
 > conversations, and what does it cost in answer quality?
 
-- **Phase 1:** poster and oral exam on theory, research questions and plan.
-- **Phase 2 (until January 2027):** experiments, results, 8–10 page report.
+| Question | Plan, analysis, results |
+|---|---|
+| RQ1 Energy growth with conversation length | [`experiments/rq1_energy_growth/`](experiments/rq1_energy_growth/) |
+| RQ2 Context strategies compared | [`experiments/rq2_strategies/`](experiments/rq2_strategies/) |
+| RQ3 Best energy–quality combination | [`experiments/rq3_tradeoff/`](experiments/rq3_tradeoff/) |
+| RQ4 Break-even of summaries | [`experiments/rq4_summary_breakeven/`](experiments/rq4_summary_breakeven/) |
 
-Read in this order:
-1. [`BIP-note-topic-requirements.txt`](BIP-note-topic-requirements.txt): course brief
-2. [`notes/research-questions.md`](notes/research-questions.md): RQ1–RQ4
-3. [`notes/implementation.md`](notes/implementation.md): llama-server + Qwen3.5-4B on a Mac
-4. [`notes/study-guide.md`](notes/study-guide.md): definitions and exam questions
-5. [`papers/`](papers/): the four papers with our summaries
-6. [`CLAUDE.md`](CLAUDE.md): repository rules
+| Folder | Content |
+|---|---|
+| [`notes/`](notes/) | [research questions](notes/research-questions.md), [design](notes/design.md), [data collection](notes/data-collection.md), [study guide](notes/study-guide.md) |
+| [`data/`](data/) | raw runs, judge grades, **filtered tables to work with**, conversations |
+| [`experiments/`](experiments/) | what was run and how to reproduce it |
+| [`papers/`](papers/) | the four papers with our summaries |
+| [`poster/`](poster/) | Phase 1 poster |
+| [`report/`](report/) | Phase 2 report (Typst). RQ2 and RQ4 still describe the first version; the final data is not integrated yet. |
 
-## RQ2 and RQ4
-
-See the [Mac runbook and report evidence](experiments/README.md) for collection,
-quality checks, and offline regeneration of the experimental tables and figures.
+Course brief: [`BIP-note-topic-requirements.txt`](BIP-note-topic-requirements.txt). Repository rules: [`CLAUDE.md`](CLAUDE.md).
