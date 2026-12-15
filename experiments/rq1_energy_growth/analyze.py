@@ -1,36 +1,17 @@
 """RQ1: energy per turn vs conversation length, full history, cache on and off.
 
-Main data: the long-reply conversation measured by collect.py (data/raw/rq1_cache/).
+Main data: the long-reply conversation measured by collect.py (data/processed/rq1_cache/, written by process.py).
 Control: the full-history replays on LoCoMo (data/processed/locomo/). One replay per arm. Plan and result: README.md in this folder.
 """
 
 import argparse
-import json
 from pathlib import Path
 
 from experiments.harness.analysis import adjusted_energy, plot_axes, save_plot, write_csv
 from experiments.pipeline.dataset import length, load
 
 RESULTS = Path("experiments/rq1_energy_growth/results")
-LONG_REPLIES = Path("data/raw/rq1_cache")
-
-
-def load_long_replies(raw=LONG_REPLIES):
-    """{("full", cache): (path, run)} of the measured collection; None if it has not been measured yet."""
-    runs = {}
-    for path in sorted(Path(raw).glob("*.json")):
-        run = json.loads(path.read_text(encoding="utf-8"))
-        meta = run["metadata"]
-        key = meta["condition"]["strategy"], meta["condition"]["cache"]
-        if meta["dry_run"] or meta["measurement_mismatches"] or key in runs:
-            raise ValueError(f"Invalid or duplicate run: {path}")
-        runs[key] = path, run
-    if not runs:
-        return None
-    if (set(runs) != {("full", True), ("full", False)}
-            or len({run["metadata"]["invocation_id"] for _, run in runs.values()}) != 1):
-        raise ValueError(f"{raw} needs one run with and one without the cache, from one invocation")
-    return runs
+LONG_REPLIES = Path("data/processed/rq1_cache")
 
 
 def linear_fit(xs, ys):
@@ -115,12 +96,7 @@ def main():
     args = parser.parse_args()
     for workload_id, runs in load().items():
         analyse(workload_id, runs, args.output / "locomo" / length(runs))
-    long_replies = load_long_replies()
-    if long_replies is None:
-        print(f"No measurement in {LONG_REPLIES} yet: only the LoCoMo control was analysed")
-    else:
-        conversation = long_replies["full", True][1]["metadata"]["condition"]["conversation"]
-        analyse(f"long replies ({conversation})", long_replies, args.output / "long_replies")
+    analyse("long replies (text)", load(LONG_REPLIES)["rq1-text"], args.output / "long_replies")
 
 
 if __name__ == "__main__":

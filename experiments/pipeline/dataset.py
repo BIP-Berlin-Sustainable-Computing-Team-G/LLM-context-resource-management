@@ -56,7 +56,7 @@ def load(tables=TABLES):
             "extends_previous": flag(row["extends_previous"]), "correct": None}
         answer = answers.get((row["workload"], row["strategy"], row["cache"], row["turn"]))
         if answer and row["kind"] == "turn":
-            record.update(position=answer["position"], category=int(answer["category"]),
+            record.update(position=answer["position"], category=number(answer["category"], int),
                           expected=answer["gold"], text=answer["answer"], f1=float(answer["token_f1"]),
                           explicit=flag(answer["explicit"]), auto_correct=flag(answer["auto_correct"]))
             if not answer["excluded"]:

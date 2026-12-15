@@ -6,6 +6,7 @@ re-sent, with and without cache reuse?
 ```sh
 .venv/bin/python -m experiments.rq1_energy_growth.collect data      # done: conversation is in data/workloads/rq1_cache/
 /usr/bin/caffeinate -im .venv/bin/python -u -m experiments.rq1_energy_growth.collect collect --battery-percent 80
+.venv/bin/python -m experiments.rq1_energy_growth.process tables   # raw runs + judge grades -> data/processed/rq1_cache/
 .venv/bin/python -m experiments.rq1_energy_growth.analyze
 ```
 
@@ -57,6 +58,17 @@ energy of this conversation (4.8×).
   5% of the active power and inside the pilot limit of 20%. Over idle values from 0.75 to
   2.53 W the ratio stays between 4.6× and 4.9×.
 - CodeCarbon was disabled in this script, so there is no second energy reading.
+
+**Answers** ([LLM judge](../../notes/data-collection.md#rq1-answers-decided-2026-12-15-before-grading), Claude Sonnet 5.5):
+
+| | Cache off | Cache on |
+|---|---|---|
+| Recall of a code given earlier (`correct`) | 9/9 | 9/9 |
+| Open requests, first 64 tokens on task (`on_task`) | 31/31 | 31/31 |
+
+- All 40 answers are identical with and without the cache: here it saves energy at no cost in quality.
+- The test cannot separate good from very good. The codes are easy to find (the model repeated
+  each one when it got it), and the open answers are cut off. Quality differences between strategies come from LoCoMo (RQ2).
 
 LoCoMo control (`results/locomo/`):
 

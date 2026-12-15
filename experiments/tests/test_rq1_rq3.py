@@ -107,25 +107,71 @@ class CollectTest(unittest.TestCase):
                 collect.rq1_pipeline(battery_percent=80)
 
 
-class RunLoadingTest(unittest.TestCase):
-    def test_both_cache_settings_of_one_invocation_are_required(self):
-        from experiments.rq1_energy_growth.analyze import load_long_replies
+class Rq1ProcessTest(unittest.TestCase):
+    WORKLOAD = {"turns": [
+        {"user": "The code is A1. Explain x.", "assistant": "Noted.", "expected": None, "position": None},
+        {"user": "What is the code?", "assistant": "A1", "expected": "A1", "position": "early"}]}
 
-        def write(directory, name, cache, mismatches=()):
-            (Path(directory) / name).write_text(json.dumps({"metadata": {
-                "condition": {"strategy": "full", "cache": cache, "conversation": "text"}, "dry_run": False,
-                "measurement_mismatches": list(mismatches), "invocation_id": "i"}, "records": []}))
+    def run_with(self, cache, probe="A1\n</think>"):
+        records = [{"kind": "turn", "turn": t, "text": text, "expected": gold, "fact_position": pos,
+                    "timings": {"prompt_n": 5, "cache_n": 0, "predicted_n": 64}, "energy_j": 2.0, "wall_s": 1.0,
+                    "started_unix_s": 0.0, "ended_unix_s": 1.0, "ignore_eos": True}
+                   for t, text, gold, pos in ((1, "x is", None, None), (2, probe, "A1", "early"))]
+        return {"metadata": {"condition": {"strategy": "full", "cache": cache, "conversation": "text", "turns": 2},
+                             "dry_run": False, "measurement_mismatches": [], "invocation_id": "i",
+                             "idle": {"raw_watts": 0.5}, "workload_sha256": "w"},
+                "codecarbon": None, "records": records}
+
+    def write(self, directory, name, run):
+        (Path(directory) / name).write_text(json.dumps(run), encoding="utf-8")
+
+    def test_one_run_per_cache_setting_is_required(self):
+        from experiments.rq1_energy_growth.process import load_raw
 
         with tempfile.TemporaryDirectory() as directory:
-            self.assertIsNone(load_long_replies(Path(directory)))
-            write(directory, "a.json", True)
+            self.write(directory, "a.json", self.run_with(True))
             with self.assertRaises(ValueError):
-                load_long_replies(Path(directory))
-            write(directory, "b.json", False)
-            self.assertEqual(set(load_long_replies(Path(directory))), {("full", True), ("full", False)})
-            write(directory, "c.json", False)
+                load_raw(directory, "w")
+            self.write(directory, "b.json", self.run_with(False))
+            self.assertEqual(set(load_raw(directory, "w")), {("full", True), ("full", False)})
             with self.assertRaises(ValueError):
-                load_long_replies(Path(directory))
+                load_raw(directory, "other workload")
+            self.write(directory, "c.json", self.run_with(False))
+            with self.assertRaises(ValueError):
+                load_raw(directory, "w")
+
+    def test_sheet_is_blind_and_grades_equal_answers_once(self):
+        from experiments.rq1_energy_growth.process import build_sheet
+
+        runs = {("full", c): ("p", self.run_with(c)) for c in (True, False)}
+        items = build_sheet(runs, self.WORKLOAD)
+        self.assertEqual(sorted((i["task"], i["turn"], i["gold"]) for i in items),
+                         [("open", 1, None), ("recall", 2, "A1")])
+        self.assertNotIn("cache", json.dumps(items))
+        recall = next(i for i in items if i["task"] == "recall")
+        self.assertEqual(recall["evidence"], "The code is A1. Explain x.")
+        runs["full", True] = ("p", self.run_with(True, "B2"))
+        self.assertEqual(len(build_sheet(runs, self.WORKLOAD)), 3)
+
+    def test_recall_and_open_grades_land_in_separate_tables(self):
+        from experiments.pipeline.dataset import load, read_csv
+        from experiments.rq1_energy_growth.process import build_sheet, grade_items, write_rq1_tables
+
+        with tempfile.TemporaryDirectory() as directory:
+            for cache in (True, False):
+                self.write(directory, f"{cache}.json", self.run_with(cache))
+            runs = {("full", c): (Path(directory) / f"{c}.json", self.run_with(c)) for c in (True, False)}
+            sheet = build_sheet(runs, self.WORKLOAD)
+            grades = grade_items(sheet, [{"id": i["id"], "correct": 1, "reason": "r"} for i in sheet])
+            with self.assertRaises(ValueError):
+                grade_items(sheet, [{"id": 1, "correct": 1, "reason": "r"}])
+            write_rq1_tables(runs, self.WORKLOAD, grades, directory)
+            answers = read_csv(Path(directory) / "answers.csv")
+            self.assertEqual([(a["turn"], a["correct"], a["auto_correct"]) for a in answers], [("2", "True", "True")] * 2)
+            opened = read_csv(Path(directory) / "open_answers.csv")
+            self.assertEqual([(a["turn"], a["on_task"]) for a in opened], [("1", "True")] * 2)
+            loaded = load(directory)["rq1-text"]["full", True][1]
+            self.assertEqual([r["correct"] for r in loaded["records"]], [None, True])
 
 
 if __name__ == "__main__":

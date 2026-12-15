@@ -12,7 +12,8 @@ Everything ran on one Mac (Apple M5 Pro), each arm once.
 
 ```
 data/raw/locomo → pipeline/process.py + judge grades → data/processed/locomo → rq2, rq3, rq4 (and the RQ1 control)
-data/workloads/rq1_cache → rq1_energy_growth/collect.py → data/raw/rq1_cache → rq1
+data/workloads/rq1_cache → rq1_energy_growth/collect.py → data/raw/rq1_cache
+    → rq1_energy_growth/process.py + judge grades → data/processed/rq1_cache → rq1
 ```
 
 The `first_version/` folders of RQ2, RQ3 and RQ4 hold the earlier results on
