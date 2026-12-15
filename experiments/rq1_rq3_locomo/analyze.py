@@ -130,16 +130,19 @@ def rq3(workload_id, runs, output):
 
     fig, ax = plot_axes()
     for row in rows:
-        ax.scatter(row["energy_j"], row["accuracy"], marker="o" if row["cache"] else "s",
-                   facecolors="black" if row["pareto_optimal"] else "none", edgecolors="black")
+        color = f"C{STRATEGIES.index(row['strategy'])}"
         note = "" if row["cache_on_measured"] else " (off only)"
-        ax.annotate(label(row) + note, (row["energy_j"], row["accuracy"]), fontsize="x-small",
-                    xytext=(4, 4), textcoords="offset points")
+        ax.scatter(row["energy_j"], row["accuracy"], marker="o" if row["cache"] else "s", s=60 if row["cache"] else 40,
+                   facecolors=color if row["pareto_optimal"] else "none", edgecolors=color,
+                   label=label(row) + note)
+    ax.legend(fontsize="x-small", ncol=2, loc="upper right")
     front = sorted((r for r in rows if r["pareto_optimal"]), key=lambda r: r["energy_j"])
     ax.step([r["energy_j"] for r in front], [r["accuracy"] for r in front], "k--", lw=0.8, where="post")
     ax.set(xlabel="Idle-adjusted energy per conversation (J)",
            ylabel=f"Accuracy (of {rows[0]['probes']} probes, provisional grade)", ylim=(-0.05, 1.05),
-           title=f"RQ3 · {workload_id}: filled = Pareto-optimal; circle = cache on, square = off")
+           title=f"RQ3 · {workload_id}, one replay per arm")
+    ax.text(0.99, 0.01, "filled = Pareto-optimal · circle = cache on · square = cache off",
+            transform=ax.transAxes, ha="right", va="bottom", fontsize="x-small")
     save_plot(fig, output / "rq3_pareto.png")
     return rows
 
