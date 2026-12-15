@@ -12,6 +12,7 @@ from pathlib import Path
 
 from experiments.harness.analysis import adjusted_energy, plot_axes, save_plot, write_csv
 from experiments.harness.records import sha256
+from experiments.rq2_locomo.judge import GRADES, apply_grades
 from experiments.rq2_locomo.workload import f1, recall
 
 CORRECT_RECALL = 0.5
@@ -38,8 +39,11 @@ def regrade(run):
                           category=workload["turns"][record["turn"] - 1]["category"])
 
 
-def load(raw_dirs, invocations):
-    """{workload_id: {(strategy, cache): (path, run)}} from complete, check-passing runs."""
+def load(raw_dirs, invocations, grades=GRADES):
+    """{workload_id: {(strategy, cache): (path, run)}} from complete, check-passing runs.
+
+    Probes carry the judge's grade; grades=None keeps the automatic one.
+    """
     workloads = defaultdict(dict)
     for invocation in invocations:
         paths = sorted(path for raw_dir in raw_dirs for path in Path(raw_dir).glob(f"{invocation}-*.json"))
@@ -58,6 +62,8 @@ def load(raw_dirs, invocations):
     for workload_id, runs in workloads.items():
         if ("full", True) not in runs or ("full", False) not in runs:
             raise ValueError(f"{workload_id}: full history with and without cache is required")
+    if grades is not None:
+        apply_grades(workloads, json.loads(Path(grades).read_text(encoding="utf-8"))["grades"])
     return dict(workloads)
 
 
@@ -83,6 +89,8 @@ def arm_row(strategy, cache, run):
     probes = [r for r in answers if r["correct"] is not None]
     by_class = {pos: [r for r in probes if r["position"] == pos] for pos in ("recent", "middle", "early")}
     carbon = run["codecarbon"] or {}
+    correct = sum(r["correct"] for r in probes)
+    judged = any("auto_correct" in r for r in probes)
     return {
         "strategy": strategy, "cache": cache,
         "energy_j": sum(per_turn(run)),
@@ -95,14 +103,16 @@ def arm_row(strategy, cache, run):
         "decoded_tokens": sum(r["timings"]["predicted_n"] for r in records),
         "wall_s": sum(r["wall_s"] for r in records),
         "summaries": len(summaries), "summaries_at_cap": sum(r["hit_cap"] for r in summaries),
-        "correct": sum(r["correct"] for r in probes), "probes": len(probes),
+        "correct": correct, "probes": len(probes),
         **{f"correct_{pos}": f"{sum(r['correct'] for r in rows)}/{len(rows)}" for pos, rows in by_class.items()},
         "correct_temporal": f"{sum(r['correct'] for r in probes if r.get('category') == TEMPORAL)}"
                             f"/{sum(r.get('category') == TEMPORAL for r in probes)}",
         "correct_other": f"{sum(r['correct'] for r in probes if r.get('category') != TEMPORAL)}"
                          f"/{sum(r.get('category') != TEMPORAL for r in probes)}",
+        "correct_explicit": sum(r["explicit"] for r in probes) if judged else None,
+        "correct_auto": sum(r["auto_correct"] for r in probes) if judged else None,
         "mean_f1": sum(r["f1"] for r in probes) / len(probes),
-        "energy_per_correct_j": sum(per_turn(run)) / max(1, sum(r["correct"] for r in probes)),
+        "energy_per_correct_j": sum(per_turn(run)) / correct if correct else None,
     }
 
 
@@ -212,10 +222,11 @@ def analyse(workload_id, runs, output):
     write_csv(output / "probes.csv", [
         {"strategy": s, "cache": c, "turn": r["turn"], "position": r["position"], "category": r["category"],
          "expected": r["expected"],
-         "answer": r["text"], "f1": r["f1"], "recall": r["recall"], "correct": r["correct"], "hand_check": ""}
+         "answer": r["text"], "f1": r["f1"], "recall": r["recall"], "correct": r["correct"],
+         "explicit": r.get("explicit"), "auto_correct": r.get("auto_correct"), "judge_reason": r.get("judge_reason")}
         for s, c in keys for r in runs[s, c][1]["records"] if r["correct"] is not None
     ], ["strategy", "cache", "turn", "position", "category", "expected", "answer", "f1", "recall", "correct",
-        "hand_check"])
+        "explicit", "auto_correct", "judge_reason"])
     write_csv(output / "sources.csv", [
         {"raw_path": str(path), "sha256": sha256(path)} for path, _ in runs.values()
     ], ["raw_path", "sha256"])
@@ -229,9 +240,10 @@ def main():
     parser.add_argument("--raw-dir", type=Path, action="append",
                         help="default: experiments/results/raw/rq2_locomo; repeatable")
     parser.add_argument("--output", type=Path, default=Path("figures/rq2-locomo"))
+    parser.add_argument("--auto-grade", action="store_true", help="token recall instead of the judge's grades")
     args = parser.parse_args()
     raw_dirs = args.raw_dir or [Path("experiments/results/raw/rq2_locomo")]
-    for workload_id, runs in load(raw_dirs, args.invocations).items():
+    for workload_id, runs in load(raw_dirs, args.invocations, None if args.auto_grade else GRADES).items():
         table, _ = analyse(workload_id, runs, args.output)
         print(f"== {workload_id}")
         for row in table:

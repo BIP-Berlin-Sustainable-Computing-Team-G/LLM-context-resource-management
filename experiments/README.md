@@ -24,6 +24,12 @@ replay, medium (50 turns) and long (100 turns) conversations. From the repositor
 .venv/bin/python -m experiments.rq1_rq3_locomo.analyze <invocation-id> [...]  # RQ1/RQ3: figures/rq{1,3}-locomo/
 ```
 
+Probes are graded 0/1 by Claude Sonnet 5.5; the stored grades are in
+`experiments/results/judge/rq2_locomo.json` and both analyses read them
+(`--auto-grade` uses token recall instead). New answers need a new grading:
+`python -m experiments.rq2_locomo.judge sheet <sheet.json> <invocation-id> [...]`,
+give the sheet to the judge, then `judge import <sheet.json> <verdicts.json>`.
+
 `--measure` needs a clean git tree, AC power at a stable charge and the sudo
 password (powermetrics and CodeCarbon). It stops at the first failed check.
 

@@ -1,7 +1,7 @@
 """RQ1 energy growth and RQ3 energy-accuracy trade-off from the LoCoMo raw runs.
 
 Reads the same raw JSONs as experiments.rq2_locomo.analyze; writes figures/rq1-locomo/ and figures/rq3-locomo/.
-One replay per arm: fits describe that replay, and accuracy uses the provisional automatic grade.
+One replay per arm: fits describe that replay, and accuracy uses the LLM judge's 0/1 grades.
 """
 
 import argparse
@@ -9,7 +9,7 @@ from pathlib import Path
 
 from experiments.harness.analysis import adjusted_energy, plot_axes, save_plot, write_csv
 from experiments.harness.records import sha256
-from experiments.rq2_locomo.analyze import LENGTH, PILOT_CV, STRATEGIES, arm_row, load
+from experiments.rq2_locomo.analyze import GRADES, LENGTH, PILOT_CV, STRATEGIES, arm_row, load
 
 CACHE_OFF_ONLY = ("sliding_window", "rolling_summary")  # prompt changes every turn; no cache-on replay
 
@@ -118,9 +118,11 @@ def rq3(workload_id, runs, output):
             "codecarbon_energy_per_correct_j": per_correct(arm["codecarbon_energy_j"], arm["correct"]),
             "codecarbon_g_co2_per_correct": per_correct(arm["codecarbon_emissions_g"], arm["correct"]),
             "correct_temporal": arm["correct_temporal"], "correct_other": arm["correct_other"],
+            "correct_explicit": arm["correct_explicit"], "correct_auto": arm["correct_auto"],
             "cache_on_measured": strategy not in CACHE_OFF_ONLY,
             "energy_noise_threshold_pct": 100 * PILOT_CV[cache],
             "invocation": run["metadata"]["invocation_id"], "raw_path": str(path), "raw_sha256": sha256(path)})
+    grader = "automatic grade" if rows[0]["correct_auto"] is None else "graded by Claude Sonnet 5.5"
     label = lambda row: f"{row['strategy']}/{'on' if row['cache'] else 'off'}"
     dominance = dominated_by({label(r): (r["energy_j"], r["accuracy"]) for r in rows})
     for row in rows:
@@ -139,7 +141,7 @@ def rq3(workload_id, runs, output):
     front = sorted((r for r in rows if r["pareto_optimal"]), key=lambda r: r["energy_j"])
     ax.step([r["energy_j"] for r in front], [r["accuracy"] for r in front], "k--", lw=0.8, where="post")
     ax.set(xlabel="Idle-adjusted energy per conversation (J)",
-           ylabel=f"Accuracy (of {rows[0]['probes']} probes, provisional grade)", ylim=(-0.05, 1.05),
+           ylabel=f"Accuracy (of {rows[0]['probes']} probes, {grader})", ylim=(-0.05, 1.05),
            title=f"RQ3 · {workload_id}, one replay per arm")
     ax.text(0.99, 0.01, "filled = Pareto-optimal · circle = cache on · square = cache off",
             transform=ax.transAxes, ha="right", va="bottom", fontsize="x-small")
@@ -153,9 +155,10 @@ def main():
     parser.add_argument("--raw-dir", type=Path, action="append",
                         help="default: experiments/results/raw/rq2_locomo; repeatable")
     parser.add_argument("--output", type=Path, default=Path("figures"))
+    parser.add_argument("--auto-grade", action="store_true", help="token recall instead of the judge's grades")
     args = parser.parse_args()
     raw_dirs = args.raw_dir or [Path("experiments/results/raw/rq2_locomo")]
-    for workload_id, runs in load(raw_dirs, args.invocations).items():
+    for workload_id, runs in load(raw_dirs, args.invocations, None if args.auto_grade else GRADES).items():
         print(f"== {workload_id}")
         for fit in rq1(workload_id, runs, args.output / "rq1-locomo"):
             print({k: round(v, 3) if isinstance(v, float) else v for k, v in fit.items()

@@ -31,6 +31,10 @@ class AnalyzeTest(unittest.TestCase):
         self.assertEqual((row["correct"], row["correct_early"], row["correct_recent"]), (1, "1/1", "0/1"))
         self.assertEqual(row["mean_f1"], 0.25)
 
+    def test_energy_per_correct_is_undefined_without_correct_answers(self):
+        data = run([record(1, correct=False, f1=0.0, position="early")], turns=1)
+        self.assertIsNone(arm_row("rolling_summary", False, data)["energy_per_correct_j"])
+
     def test_payback_needs_to_exceed_noise_and_last(self):
         reference = [100, 200, 300, 400]
         self.assertIsNone(sustained_payback([99, 198, 297, 396], reference, 0.05))

@@ -243,8 +243,8 @@ beyond the pilot CV. Decided by the measurement owner on 2026-12-14.
   reported, close to the LoCoMo evaluation [UNVERIFIED: same
   normalisation]. F1 alone penalises correct but wordy answers: in the
   pilot, "John is a shooting guard for the Minnesota Wolves." scored
-  F1 = 0.44 against "shooting guard". All 60 answers are also checked by
-  hand (`probes.csv`, column `hand_check`).
+  F1 = 0.44 against "shooting guard". Replaced as the primary
+  grade by the LLM judge (see "Quality grading by an LLM judge").
 
 ### Strategies (3 × cache on/off = 6 arms)
 
@@ -348,8 +348,68 @@ beyond the pilot CV. Decided by the measurement owner on 2026-12-14.
   relative to the session ("Yesterday", "last year"), which is often right
   in context but fails token matching. 14 of 19 long probes are temporal,
   so long-conversation accuracy is reported separately for temporal and
-  other probes and needs the hand check before any claim. Remaining known
+  other probes. Resolved by the LLM judge (below). Remaining known
   false positive: "…the number of points…" vs "40 points" (medium, summary).
+
+## Quality grading by an LLM judge (decided 2026-12-15, before grading)
+
+Replaces the automatic token-recall grade as the accuracy used in RQ2 and
+RQ3. No new model replays: the judge reads the stored answers.
+
+- **Judge:** Claude Sonnet 5.5, run as a Claude Code subagent. One pass; the
+  sampling parameters are not under our control, so the stored grades, not
+  the judge call, are the reproducible artefact.
+- **Blind:** the judge sees question, gold answer, the evidence exchange,
+  the session date at the evidence and at the probe, and the model answer.
+  It does not see strategy, cache setting, automatic grade or the purpose
+  of the comparison. Identical answers to the same probe are graded once,
+  so arms with equal answers always get equal grades. Items are shuffled
+  (fixed seed).
+- **`correct` (0/1, primary):** is the fact we ask for in the output?
+  Paraphrases and extra correct detail count; a missing essential part, a
+  contradiction or "I don't know" is 0. A relative date ("yesterday") is 1
+  only if, counted from the session date at the probe, it gives the gold
+  date: the model was never asked for absolute dates.
+- **`explicit` (0/1, sensitivity):** same, but a relative date is always 0.
+- **Reported:** accuracy from `correct`; `explicit` and the old automatic
+  grade next to it, to show how far the ranking depends on the grader.
+- **Code:** `experiments/rq2_locomo/judge.py` (rules, blind sheet, import of
+  grades); grades in `experiments/results/judge/rq2_locomo.json`.
+
+### Judge result (2026-12-15)
+
+290 answers (20 arms), 133 distinct, 54 of the distinct ones correct. Cache
+on and off give the same number correct for every strategy measured both
+ways, so one row per strategy. Correct probes by grader:
+
+| Strategy | medium: judge | explicit | automatic | long: judge | explicit | automatic |
+|---|---|---|---|---|---|---|
+| Full history | **8/10** | 8 | 8 | **14/19** | 8 | 7 |
+| Batch summary | **8/10** | 7 | 6 | **11/19** | 7 | 7 |
+| Chunked window | **4/10** | 4 | 5 | **11/19** | 6 | 6 |
+| Periodic summary | **6/10** | 6 | 7 | **9/19** | 4 | 5 |
+| Sliding window | **4/10** | 4 | 6 | **9/19** | 6 | 5 |
+| Rolling summary | **0/10** | 0 | 1 | **3/19** | 3 | 3 |
+
+By distance (judge): early facts, full history 3/4 and 4/8; batch 2/4 and
+0/8; chunked window and periodic summary 0/4 and 0/8; sliding window 0/4
+and 2/8. Recent facts are 3/3 and at least 5/6 for every strategy except
+rolling summary (0/3 and 2/6).
+
+- **Agreement with the automatic grade:** 89/100 answers (medium), 134/190
+  (long). In long, 50 of the 56 disagreements are answers only the judge
+  accepts; 34 of those 50 are relative dates.
+- **Robust to the grader:** cached full history has the lowest energy and
+  the highest (or tied) accuracy under all three grades, so the RQ3 Pareto
+  front does not change. **Not robust:** absolute accuracy in long (14/19 vs
+  8/19 for full history) and the order of the middle strategies.
+- **Limitations:** one judge, one pass, no human second rater; differences of
+  1–3 probes are not evidence of a real difference. One long gold answer is
+  vague (turn 92, "a few years before 2023"): guessed years (2018, 2019)
+  count as correct. Likewise an invented exact date in the right year
+  (turn 82, "15 March 2022") counts. Both early facts credited to the sliding
+  window in long are such guesses (the evidence is outside its window), and
+  so is the only one credited to rolling summary.
 
 ## RQ1 and RQ3 from the LoCoMo runs (decided 2026-12-15)
 
@@ -382,8 +442,7 @@ hold too few probes (4 by turn 20) to grade.
 
 - **Data:** all arms per length (10 medium, 10 long), from raw JSONs.
 - **Metrics:** idle-adjusted energy per conversation including summary
-  calls; accuracy = correct probes / probes (automatic grade, provisional
-  until the hand check or LLM judge); energy per correct answer, also from
+  calls; accuracy = correct probes / probes (LLM judge, `correct`); energy per correct answer, also from
   CodeCarbon, and gCO₂ per correct answer. Undefined with 0 correct.
 - **Pareto front per length:** an arm is dominated if another arm has no
   more energy and no lower accuracy, and is strictly better in one. The
@@ -392,8 +451,8 @@ hold too few probes (4 by turn 20) to grade.
   cache on, 10% off) are not distinguishable; one probe is 10 (medium) or
   5 (long) accuracy points; sliding window and rolling summary have no
   cache-on arm (marked in the plot); long accuracy rests mostly on
-  temporal probes, graded unreliably.
-- **Result (2026-12-15, provisional quality):**
+  temporal probes (14 of 19).
+- **Result (2026-12-15, quality from the LLM judge):**
 
   | | medium (50 turns) | long (100 turns) |
   |---|---|---|
@@ -403,14 +462,14 @@ hold too few probes (4 by turn 20) to grade.
   | RQ1 total, off / on | 2374 / 621 J = 3.8× | 7446 / 1105 J = 6.7× |
   | RQ1 CodeCarbon / powermetrics | 0.83 (on), 0.94 (off) | 0.89 (on), 0.95 (off) |
   | RQ3 Pareto front | full / cache on only | full / cache on only |
-  | RQ3 energy per correct, best | full / on, 78 J (8/10) | full / on, 158 J (7/19) |
-  | RQ3 runner-up | batch / on, 159 J (6/10) | chunked window / on, 223 J (6/19) |
+  | RQ3 energy per correct, best | full / on, 78 J (8/10) | full / on, 79 J (14/19) |
+  | RQ3 runner-up | batch / on, 120 J (8/10) | chunked window / on, 122 J (11/19) |
 
   H1 holds in both lengths. Our interpretation: the cache-on energy is
   driven by the few newly prefilled tokens (slope on `prompt_n`
   14–23 mJ/token, close to the cache-off slope, but R² ≤ 0.3). H3 is not
   supported in this data: cached full history is the only Pareto-optimal
-  arm at 100 turns too. At 100 turns, batch / on matches its accuracy
-  (7/19) at 1.8× the energy. The 100-turn context (≈ 6k tokens) is far below
+  arm at 100 turns too. At 50 turns, batch / on matches its accuracy
+  (8/10) at 1.5× the energy; at 100 turns it is lower (11/19 vs 14/19) at 1.8×. The 100-turn context (≈ 6k tokens) is far below
   the configured context (`--ctx-size 32768`). A summary could win only at lengths where full
   history no longer fits or degrades, which we did not measure.
