@@ -21,6 +21,7 @@ replay, medium (50 turns) and long (100 turns) conversations. From the repositor
 .venv/bin/python -u -m experiments.rq2_locomo.run --pilot    # real model, no energy, no sudo
 /usr/bin/caffeinate -im .venv/bin/python -u -m experiments.rq2_locomo.run --measure --battery-percent 80
 .venv/bin/python -m experiments.rq2_locomo.analyze <invocation-id> [...]  # writes figures/rq2-locomo/{medium,long}/
+.venv/bin/python -m experiments.rq1_rq3_locomo.analyze <invocation-id> [...]  # RQ1/RQ3: figures/rq{1,3}-locomo/
 ```
 
 `--measure` needs a clean git tree, AC power at a stable charge and the sudo

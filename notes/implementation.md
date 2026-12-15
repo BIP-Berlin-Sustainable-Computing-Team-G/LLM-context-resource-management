@@ -393,3 +393,24 @@ hold too few probes (4 by turn 20) to grade.
   5 (long) accuracy points; sliding window and rolling summary have no
   cache-on arm (marked in the plot); long accuracy rests mostly on
   temporal probes, graded unreliably.
+- **Result (2026-12-15, provisional quality):**
+
+  | | medium (50 turns) | long (100 turns) |
+  |---|---|---|
+  | RQ1 slope, cache off | 20.5 mJ/token, R² = 0.995 | 21.9 mJ/token, R² = 0.997 |
+  | RQ1 slope, cache on | 0.37 mJ/token, R² = 0.14 | 0.31 mJ/token, R² = 0.21 |
+  | RQ1 per turn, first → last, off | 13.6 → 79.6 J | 12.2 → 139.2 J |
+  | RQ1 total, off / on | 2374 / 621 J = 3.8× | 7446 / 1105 J = 6.7× |
+  | RQ1 CodeCarbon / powermetrics | 0.83 (on), 0.94 (off) | 0.89 (on), 0.95 (off) |
+  | RQ3 Pareto front | full / cache on only | full / cache on only |
+  | RQ3 energy per correct, best | full / on, 78 J (8/10) | full / on, 158 J (7/19) |
+  | RQ3 runner-up | batch / on, 159 J (6/10) | chunked window / on, 223 J (6/19) |
+
+  H1 holds in both lengths. Our interpretation: the cache-on energy is
+  driven by the few newly prefilled tokens (slope on `prompt_n`
+  14–23 mJ/token, close to the cache-off slope, but R² ≤ 0.3). H3 is not
+  supported in this data: cached full history is the only Pareto-optimal
+  arm at 100 turns too. At 100 turns, batch / on matches its accuracy
+  (7/19) at 1.8× the energy. The 100-turn context (≈ 6k tokens) is far below
+  the configured context (`--ctx-size 32768`). A summary could win only at lengths where full
+  history no longer fits or degrades, which we did not measure.
