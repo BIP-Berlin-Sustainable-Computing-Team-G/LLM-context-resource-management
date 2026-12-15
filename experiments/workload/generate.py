@@ -7,6 +7,10 @@ import random
 from experiments.harness.records import write_json
 
 CONVERSATIONS = Path("experiments/workload/conversations")
+DEFAULT_SYSTEM = (
+    "Answer in at most three sentences. Remember any labelled facts. "
+                      "For recall questions, output only the requested value."
+)
 TOPICS = {
     "text": (
         "Explain why a paragraph needs a clear topic sentence.",
@@ -39,7 +43,7 @@ TOPICS = {
 }
 
 
-def generate(seed=42):
+def generate(seed=42, system=DEFAULT_SYSTEM):
     rng = random.Random(seed)
     drafts = []
     for topic, prompts in TOPICS.items():
@@ -69,8 +73,7 @@ def generate(seed=42):
             turns.append({"user": user})
         drafts.append({
             "id": topic,
-            "system": "Answer in at most three sentences. Remember any labelled facts. "
-                      "For recall questions, output only the requested value.",
+            "system": system,
             "turns": turns,
         })
     return drafts
@@ -80,6 +83,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--output", type=Path, default=CONVERSATIONS)
+    parser.add_argument("--system", default=DEFAULT_SYSTEM, )
     args = parser.parse_args()
     for draft in generate(args.seed):
         print(write_json(args.output / f"{draft['id']}.draft.json", draft))
