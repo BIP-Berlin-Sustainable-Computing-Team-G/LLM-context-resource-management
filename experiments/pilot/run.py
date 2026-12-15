@@ -92,7 +92,7 @@ def pilot(config_path, dry_run, *, power_policy=None):
     else:
         draft = load_conversation(source, require_frozen=False)
         with running_server(server, False, verified) as (client, _):
-            conversation = freeze_conversation(
+            conversation, _ = freeze_conversation(
                 client, replace(draft, turns=draft.turns[:length]), seed=seed,
                 max_tokens=settings.quality_max_tokens,
             )

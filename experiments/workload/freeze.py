@@ -1,6 +1,7 @@
 """Generate natural assistant replies once with the pinned llama-server and model."""
 
 import argparse
+import json
 from dataclasses import asdict, replace
 from pathlib import Path
 
@@ -16,6 +17,7 @@ def freeze_conversation(client, conversation, *, seed, max_tokens):
     strategy = FullHistoryStrategy()
     history = []
     turns = []
+    stats = []
     for turn in conversation.turns:
         reply = client.complete(
             strategy.format_request(conversation.system, history, turn.user),
@@ -23,14 +25,21 @@ def freeze_conversation(client, conversation, *, seed, max_tokens):
         )
         if not reply.text.strip() or reply.reasoning or "<think>" in reply.text:
             raise RuntimeError(f"Invalid reference reply at {conversation.id} turn {len(turns) + 1}")
+        # save token stats to analyze cut off answers ratio
+        stats.append({
+            "prompt_tokens": reply.timings["prompt_n"] + reply.timings["cache_n"],
+            "reply_tokens": reply.timings["predicted_n"],
+            "finish_reason": reply.finish_reason,
+        })
         turns.append(replace(turn, assistant=reply.text))
         history.extend((Message("user", turn.user), Message("assistant", reply.text)))
-    return replace(conversation, turns=tuple(turns))
+    return replace(conversation, turns=tuple(turns)), stats
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path, required=True)
+    parser.add_argument("--stats-dir", type=Path) # folder for per-turn token stats
     args = parser.parse_args()
     config, config_hash = load_config(args.config)
     settings = Settings(**config["measurement"])
@@ -56,7 +65,13 @@ def main():
                     raise ValueError(f"Existing frozen history has different provenance: {output}")
                 print(f"Reusing {output}")
                 continue
-            frozen = freeze_conversation(client, draft, seed=run["seed"], max_tokens=settings.quality_max_tokens)
+            frozen, stats = freeze_conversation(client, draft, seed=run["seed"], max_tokens=settings.quality_max_tokens)
+            
+            if args.stats_dir:
+                args.stats_dir.mkdir(parents=True, exist_ok=True)
+                stats_name = output.name.replace(".frozen.json", ".stats.json")
+                (args.stats_dir / stats_name).write_text(json.dumps(stats, indent=2), encoding="utf-8")
+
             frozen = replace(frozen, freeze={**provenance, "config_sha256": config_hash, "timestamp": timestamp()})
             print(write_json(output, asdict(frozen)))
 
