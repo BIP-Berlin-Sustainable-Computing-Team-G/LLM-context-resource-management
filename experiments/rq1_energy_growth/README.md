@@ -21,8 +21,8 @@ re-sent, with and without cache reuse?
   and answer length are checked after the run.
 - **Control:** the full-history replays on LoCoMo (50 and 100 turns, up to 6k
   tokens, short replies; [`notes/data-collection.md`](../../notes/data-collection.md)).
-  Absolute joules are not comparable with the main data: different replies and
-  answer lengths. The slopes are.
+  Totals are not comparable with the main data: different replies and
+  answer lengths.
 - **Fit:** fixed-length turns only (`ignore_eos`); probe turns answer
   naturally (2–64 tokens), so they are plotted but not fitted. Least
   squares `E_turn = a + b · n_ctx`, `n_ctx = prompt_n + cache_n` (history
@@ -36,7 +36,27 @@ re-sent, with and without cache reuse?
 
 ## Result
 
-**Main data: not measured yet.** Results will be in `results/long_replies/`.
+Main data (`results/long_replies/`, 40 turns, up to 11,799 tokens):
+
+| | Cache off | Cache on |
+|---|---|---|
+| Slope | 26.5 mJ/token, R² = 0.98 | 0.61 mJ/token, R² = 0.17 |
+| Per turn, first → last | 26 → 323 J | 28 → 28 J |
+| Total | 6915 J | 1452 J |
+
+**H1 holds:** without the cache the energy per turn grows about linearly up to
+12k tokens; with it, it stays nearly flat (26–47 J). The cache saves 79% of the
+energy of this conversation (4.8×).
+
+- The slope does not change visibly with length: 25.3 mJ/token below 6.1k
+  tokens, 24.7 above.
+- It is higher than in the LoCoMo control (20.5–21.9) although prefill is equally fast
+  (0.59 ms/token in the same range). One replay cannot tell whether this is
+  the workload or variation between runs.
+- Idle power before the cache-on replay was unstable (1.06 W in the first half, 2.53 W in the second),
+  5% of the active power and inside the pilot limit of 20%. Over idle values from 0.75 to
+  2.53 W the ratio stays between 4.6× and 4.9×.
+- CodeCarbon was disabled in this script, so there is no second energy reading.
 
 LoCoMo control (`results/locomo/`):
 

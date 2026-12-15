@@ -8,7 +8,7 @@ Everything ran on one Mac (Apple M5 Pro), each arm once.
 |---|---|---|
 | RQ2, RQ4 | LoCoMo pipeline: 20 replays of two conversations (50 and 100 turns), all strategies × cache settings, energy and answers at once | `analyze.py` in their folders |
 | RQ3 | same 20 replays | its own script, reading the filtered tables |
-| RQ1 | own conversation with long replies, full history with and without cache (**measurement pending**); LoCoMo full-history replays as a control | its own collection script; line fit from the LoCoMo analysis |
+| RQ1 | own conversation with long replies, full history with and without cache (2 replays); LoCoMo full-history replays as a control | its own collection script; line fit from the LoCoMo analysis |
 
 ```
 data/raw/locomo → pipeline/process.py + judge grades → data/processed/locomo → rq2, rq3, rq4 (and the RQ1 control)

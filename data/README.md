@@ -4,7 +4,7 @@
 |---|---|
 | `raw/locomo/` | the 20 measured replays, one JSON each. **Never edit.** |
 | `raw/locomo_pilot/`, `raw/locomo_incomplete/` | cache checks without energy; a run stopped after 3 arms. Not analysed. |
-| `raw/rq1_cache/` | the two RQ1 replays (not measured yet) |
+| `raw/rq1_cache/` | the two RQ1 replays (cache off, cache on) |
 | `raw/first_version/` | runs on the scripted conversations |
 | `judge/locomo_grades.json` | 0/1 grades by Claude Sonnet 5.5 with the rules and a reason per answer |
 | **`processed/locomo/`** | **start here:** filtered tables with the grades joined |
