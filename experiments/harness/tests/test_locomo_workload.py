@@ -72,6 +72,11 @@ class GradingTest(unittest.TestCase):
         self.assertEqual(recall("guard", "shooting guard"), 0.5)
         self.assertEqual(recall("", "x"), 0.0)
 
+    def test_recall_ignores_function_words(self):
+        self.assertEqual(recall("I don't have any information in our conversation.", "in 2010"), 0.0)
+        self.assertEqual(recall("1993", "in 1993"), 1.0)
+        self.assertEqual(recall("in", "in"), 1.0)  # gold with only function words falls back to all tokens
+
     def test_classify(self):
         self.assertEqual([classify(b) for b in (1, 4, 5, 11, 12, 15, 16, 40)],
                          ["recent", "recent", "middle", "middle", None, None, "early", "early"])

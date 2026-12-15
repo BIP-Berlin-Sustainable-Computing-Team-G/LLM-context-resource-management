@@ -12,6 +12,10 @@ from pathlib import Path
 
 from experiments.harness.analysis import adjusted_energy, plot_axes, save_plot, write_csv
 from experiments.harness.records import sha256
+from experiments.rq2_locomo.workload import f1, recall
+
+CORRECT_RECALL = 0.5
+TEMPORAL = 2  # LoCoMo category of date questions
 
 # Pilot coefficient of variation of whole-conversation energy (implementation.md, "Scope (fixed)").
 # Measured on the earlier scripted workload, not on LoCoMo.
@@ -19,6 +23,19 @@ PILOT_CV = {True: 0.052, False: 0.104}
 STRATEGIES = ("full", "chunked_window", "sliding_window", "periodic_summary", "batch_summary", "rolling_summary")
 SUMMARIES = ("periodic_summary", "batch_summary", "rolling_summary")
 LENGTH = {50: "medium", 100: "long"}
+
+
+def regrade(run):
+    """Grade probes from the raw answers with the current metric (raw files stay unchanged)."""
+    workload = json.loads(Path(run["metadata"]["workload_path"]).read_text(encoding="utf-8"))
+    if workload["id"] != run["metadata"]["workload_id"]:
+        raise ValueError("Workload file does not match the run")
+    for record in run["records"]:
+        if record["kind"] == "turn" and record["expected"] is not None:
+            found = recall(record["text"], record["expected"])
+            record.update(recall=found, f1=f1(record["text"], record["expected"]),
+                          correct=found >= CORRECT_RECALL,
+                          category=workload["turns"][record["turn"] - 1]["category"])
 
 
 def load(raw_dirs, invocations):
@@ -33,6 +50,7 @@ def load(raw_dirs, invocations):
             meta = run["metadata"]
             if meta["measurement_mismatches"] or meta["mode"] not in {"measure", "dry-run"}:
                 raise ValueError(f"Not a valid measured run: {path}")
+            regrade(run)
             key = meta["strategy"], meta["cache"]
             if key in workloads[meta["workload_id"]]:
                 raise ValueError(f"Duplicate arm {meta['workload_id']} {key}: {path}")
@@ -79,6 +97,10 @@ def arm_row(strategy, cache, run):
         "summaries": len(summaries), "summaries_at_cap": sum(r["hit_cap"] for r in summaries),
         "correct": sum(r["correct"] for r in probes), "probes": len(probes),
         **{f"correct_{pos}": f"{sum(r['correct'] for r in rows)}/{len(rows)}" for pos, rows in by_class.items()},
+        "correct_temporal": f"{sum(r['correct'] for r in probes if r.get('category') == TEMPORAL)}"
+                            f"/{sum(r.get('category') == TEMPORAL for r in probes)}",
+        "correct_other": f"{sum(r['correct'] for r in probes if r.get('category') != TEMPORAL)}"
+                         f"/{sum(r.get('category') != TEMPORAL for r in probes)}",
         "mean_f1": sum(r["f1"] for r in probes) / len(probes),
         "energy_per_correct_j": sum(per_turn(run)) / max(1, sum(r["correct"] for r in probes)),
     }
@@ -188,10 +210,12 @@ def analyse(workload_id, runs, output):
         for (s, c), curve in sorted(curves.items()) for t, v in enumerate(curve, 1)
     ], ["strategy", "cache", "turn", "cumulative_j"])
     write_csv(output / "probes.csv", [
-        {"strategy": s, "cache": c, "turn": r["turn"], "position": r["position"], "expected": r["expected"],
+        {"strategy": s, "cache": c, "turn": r["turn"], "position": r["position"], "category": r["category"],
+         "expected": r["expected"],
          "answer": r["text"], "f1": r["f1"], "recall": r["recall"], "correct": r["correct"], "hand_check": ""}
         for s, c in keys for r in runs[s, c][1]["records"] if r["correct"] is not None
-    ], ["strategy", "cache", "turn", "position", "expected", "answer", "f1", "recall", "correct", "hand_check"])
+    ], ["strategy", "cache", "turn", "position", "category", "expected", "answer", "f1", "recall", "correct",
+        "hand_check"])
     write_csv(output / "sources.csv", [
         {"raw_path": str(path), "sha256": sha256(path)} for path, _ in runs.values()
     ], ["raw_path", "sha256"])
@@ -214,7 +238,8 @@ def main():
             print({k: (round(v, 1) if isinstance(v, float) else v) for k, v in row.items()
                    if k in ("strategy", "cache", "energy_j", "summary_energy_j", "codecarbon_energy_j",
                             "summaries", "summaries_at_cap", "correct", "probes", "correct_early",
-                            "correct_middle", "correct_recent", "stable_prefix_turns")})
+                            "correct_middle", "correct_recent", "correct_temporal", "correct_other",
+                            "stable_prefix_turns")})
 
 
 if __name__ == "__main__":

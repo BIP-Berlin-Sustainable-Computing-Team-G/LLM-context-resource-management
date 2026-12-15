@@ -99,9 +99,21 @@ def normalize_tokens(text):
     return [token for token in text.split() if token not in {"a", "an", "the"}]
 
 
+FUNCTION_WORDS = {
+    "in", "on", "at", "of", "to", "for", "by", "with", "from", "and", "or", "is", "was", "were", "be",
+    "did", "do", "does", "has", "have", "had", "it", "that", "this", "her", "his", "their", "our",
+}
+
+
 def recall(prediction, gold):
-    """Share of gold-answer tokens that appear in the prediction (verbose answers are not penalised)."""
-    predicted, expected = Counter(normalize_tokens(prediction)), Counter(normalize_tokens(gold))
+    """Share of the gold answer's content tokens found in the prediction (wordy answers are not penalised).
+
+    Function words are ignored, otherwise "I don't have any information in our chat" would match
+    half of "in 2010". A gold answer made only of function words keeps all its tokens.
+    """
+    gold_tokens = normalize_tokens(gold)
+    content = [token for token in gold_tokens if token not in FUNCTION_WORDS] or gold_tokens
+    predicted, expected = Counter(normalize_tokens(prediction)), Counter(content)
     return sum((predicted & expected).values()) / sum(expected.values()) if expected else 0.0
 
 

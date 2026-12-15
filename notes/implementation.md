@@ -336,3 +336,17 @@ beyond the pilot CV. Decided by the measurement owner on 2026-12-14.
   summary against full history at the same cache setting; the rolling vs
   batch comparison is made with the cache off (the only setting rolling
   has), both lengths.
+- **Extension run (2026-12-15, invocation `782ec9cf…`):** 14 arms (4 medium,
+  10 long), all checks passed. Analysis: `analyze 859db265… 782ec9cf…`,
+  output in `figures/rq2-locomo/{medium,long}/`.
+- **Grading fix (analysis only, raw unchanged):** recall now ignores
+  function words ("in", "of", …); before, "I don't have any information in
+  our conversation" counted as half of "in 2010". The analysis regrades
+  every probe from the raw answer text.
+- **Temporal probes are graded unreliably.** LoCoMo gold answers are
+  absolute dates ("January 26, 2023"); in the role play the model answers
+  relative to the session ("Yesterday", "last year"), which is often right
+  in context but fails token matching. 14 of 19 long probes are temporal,
+  so long-conversation accuracy is reported separately for temporal and
+  other probes and needs the hand check before any claim. Remaining known
+  false positive: "…the number of points…" vs "40 points" (medium, summary).
