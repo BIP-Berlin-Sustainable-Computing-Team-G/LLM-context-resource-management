@@ -163,10 +163,10 @@ def output_path(experiment, configured, dry_run):
         root = Path("scratch/dry-run").resolve()
         result = (root / experiment).resolve()
     else:
-        root = Path("data/raw/first_version").resolve()
+        root = Path("data/raw").resolve()
         result = Path(configured).resolve()
-    if result.parent != root or result.name != experiment:
-        raise ValueError(f"Output must be {root / experiment}")
+    if not result.is_relative_to(root) or result.name != experiment:
+        raise ValueError(f"Output must be a folder named {experiment} inside {root}")
     if dry_run and root != Path.cwd() / "scratch/dry-run":
         raise ValueError("Dry-run output root must be inside scratch/dry-run")
     return result
@@ -256,9 +256,10 @@ def run_block(config_path, experiment, dry_run, *, quality_only=False, power_pol
     if not strategies or set(strategies) - STRATEGIES.keys() or set(caches) != {True, False}:
         raise ValueError("Expected valid strategies and both cache conditions")
     repetitions = run["repetitions"]
-    if (set(repetitions) - {"energy", "quality"} or (not quality_only and repetitions.get("energy", 0) < 5)
+    minimum = run.get("minimum_energy_repetitions", 5)
+    if (set(repetitions) - {"energy", "quality"} or (not quality_only and repetitions.get("energy", 0) < minimum)
             or any(count < 1 for count in repetitions.values())):
-        raise ValueError("Expected at least five energy repetitions and positive counts for other modes")
+        raise ValueError(f"Expected at least {minimum} energy repetitions and positive counts for other modes")
     if dry_run:
         repetitions = dict.fromkeys(repetitions, 1)
 

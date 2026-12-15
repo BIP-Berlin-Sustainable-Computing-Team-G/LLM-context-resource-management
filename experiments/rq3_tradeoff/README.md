@@ -12,16 +12,15 @@ trade-off between energy and answer quality?
 ## Plan
 
 - **Data:** all arms per length (10 medium, 10 long), from the filtered tables.
-- **Metrics:** idle-adjusted energy per conversation including summary
-  calls; accuracy = correct probes / probes (LLM judge, `correct`); energy per correct answer, also from
-  CodeCarbon, and gCO₂ per correct answer. Undefined with 0 correct.
+- **Metrics:** idle-adjusted energy per conversation including summary calls;
+  accuracy = correct probes / probes (LLM judge); energy per correct answer,
+  undefined with 0 correct.
 - **Pareto front per length:** an arm is dominated if another arm has no
-  more energy and no lower accuracy, and is strictly better in one. The
-  table lists the dominating arms.
+  more energy and no lower accuracy, and is strictly better in one.
 - **Caveats in every claim:** energy differences below the pilot CV (5%
   cache on, 10% off) are not distinguishable; one probe is 11 (medium) or
   6 (long) accuracy points; sliding window and rolling summary have no
-  cache-on arm (marked in the plot); long accuracy rests mostly on
+  cache-on arm; long accuracy rests mostly on
   temporal probes (13 of 18).
 
 Scope change: lengths are 50 and 100 turns, not 10/20/40; shorter prefixes of a
@@ -42,6 +41,11 @@ win only where full history no longer fits or degrades, which we did not measure
 
 ## First version
 
-[`first_version/`](first_version/) computes the same metrics (energy per correct answer, Pareto
-front) from the first version of RQ2, i.e. the 40-turn scripted conversation.
-There, too, cached full history is the only Pareto-optimal arm.
+[`first_version/results/`](first_version/results/): the same script on the first version of RQ2 (40-turn
+scripted conversation). There, too, cached full history is the only Pareto-optimal arm.
+
+```sh
+.venv/bin/python -m experiments.rq3_tradeoff.analyze \
+    --input experiments/rq2_strategies/first_version/results/reduced/rq2_text_40/strategies.csv \
+    --output experiments/rq3_tradeoff/first_version/results
+```

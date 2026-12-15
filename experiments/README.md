@@ -2,36 +2,29 @@
 
 ## What was run
 
-All final numbers come from **one measurement campaign** on one Mac (Apple M5
-Pro), on two LoCoMo conversations (50 and 100 turns), 20 replays. Every replay
-gives energy and answers at once, so the same data serves all four questions:
+Everything ran on one Mac (Apple M5 Pro), each arm once.
 
-| Pipeline | What it does | Covers |
+| Question | Data | Analysis |
 |---|---|---|
-| 2+4 | measures all strategies × cache settings, compares them, summary break-even | RQ2, RQ4 |
-| 1+3 | no new measurement: energy growth from the full-history replays, Pareto front from all replays | RQ1, RQ3 |
+| RQ2, RQ4 | LoCoMo pipeline: 20 replays of two conversations (50 and 100 turns), all strategies × cache settings, energy and answers at once | `analyze.py` in their folders |
+| RQ3 | same 20 replays | its own script, reading the filtered tables |
+| RQ1 | own conversation with long replies, full history with and without cache (**measurement pending**); LoCoMo full-history replays as a control | its own collection script; line fit from the LoCoMo analysis |
 
 ```
-data/raw/locomo → pipeline/process.py + judge grades → data/processed/locomo → rq1 … rq4 analyze.py → results/
+data/raw/locomo → pipeline/process.py + judge grades → data/processed/locomo → rq2, rq3, rq4 (and the RQ1 control)
+data/workloads/rq1_cache → rq1_energy_growth/collect.py → data/raw/rq1_cache → rq1
 ```
 
-Each `first_version/` holds the separate implementation written for that
-question alone. The pipeline above adapts the questions to one shared setup on
-the measurement Mac:
-
-- **RQ2, RQ4:** measured on scripted conversations; its harness and the lessons
-  from it are the basis of the pipeline.
-- **RQ3:** same metrics, computed from the first RQ2/RQ4 results.
-- **RQ1:** own workload with long replies; no measurements in the repository.
-
-Their numbers are not mixed with the final ones.
+The `first_version/` folders of RQ2, RQ3 and RQ4 hold the earlier results on
+scripted conversations. Their harness and lessons are the basis of the pipeline; their
+numbers are not mixed with the final ones.
 
 ## Folders
 
 | Folder | Content |
 |---|---|
-| [`rq1_energy_growth/`](rq1_energy_growth/) | plan, analysis, results, first version |
-| [`rq2_strategies/`](rq2_strategies/) | same |
+| [`rq1_energy_growth/`](rq1_energy_growth/) | plan, collection, analysis, results |
+| [`rq2_strategies/`](rq2_strategies/) | plan, analysis, results, first version |
 | [`rq3_tradeoff/`](rq3_tradeoff/) | same |
 | [`rq4_summary_breakeven/`](rq4_summary_breakeven/) | same |
 | `pipeline/` | what was run: workload builder, measurement, judge, filtering |

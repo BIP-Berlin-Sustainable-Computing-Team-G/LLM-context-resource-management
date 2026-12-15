@@ -1,14 +1,18 @@
-"""Analyze the RQ3 energy--accuracy trade-off using results from RQ2 ``strategies.csv``."""
+"""Analyze the RQ3 energy--accuracy trade-off.
 
+Input: the filtered LoCoMo tables (data/processed/locomo/), or with --input an RQ2 ``strategies.csv``
+of the first version.
+"""
+
+import argparse
 from pathlib import Path
 import pandas as pd
 
 from experiments.harness.analysis import plot_axes, save_plot
+from experiments.pipeline.dataset import CACHE_OFF_ONLY, arm_row, load
 
 
-STRATEGIES = ("full", "window", "batch", "rolling")
-CACHE_VALUES = (False, True)
-LENGTHS = (10, 20, 40)
+RESULTS = Path("experiments/rq3_tradeoff/results")
 
 KEYS = ["length", "strategy", "cache"]
 TRADEOFF_COLUMNS = [
@@ -21,6 +25,11 @@ COLORS = {
     "full": "tab:orange",
     "rolling": "tab:green",
     "window": "tab:red",
+    "batch_summary": "tab:blue",
+    "rolling_summary": "tab:green",
+    "sliding_window": "tab:red",
+    "chunked_window": "tab:purple",
+    "periodic_summary": "tab:brown",
 }
 
 
@@ -51,6 +60,17 @@ def read_strategies_csv(path):
     )[[*KEYS, "energy_j", "correct", "graded", "accuracy"]]
             .sort_values(KEYS)
             .reset_index(drop=True))
+
+def read_filtered_data():
+    """One row per measured arm of the LoCoMo runs, graded by the LLM judge."""
+    rows = []
+    for runs in load().values():
+        for (strategy, cache), (_, run) in runs.items():
+            arm = arm_row(strategy, cache, run)
+            rows.append({"length": run["metadata"]["turns"], "strategy": strategy, "cache": cache,
+                         "energy_j": arm["energy_j"], "correct": arm["correct"], "graded": arm["probes"],
+                         "accuracy": arm["correct"] / arm["probes"]})
+    return pd.DataFrame(rows).sort_values(KEYS).reset_index(drop=True)
 
 def add_rq3_metrics(data):
     """Add energy per correct answer and the length-specific Pareto label."""
@@ -133,7 +153,7 @@ def plot_pareto_front(data, conversation_length, output_path):
         )
 
     ax.set(
-        xlabel="Median idle-adjusted energy (J)",
+        xlabel="Idle-adjusted energy per conversation (J)",
         ylabel="Accuracy",
         title=f"{conversation_length} turns",
         ylim=(-0.02, 1.05),
@@ -145,13 +165,17 @@ def plot_pareto_front(data, conversation_length, output_path):
     return True
 
 def coverage_table(data):
-    """Summarize how many of the eight RQ3 conditions are complete."""
+    """Summarize how many of the planned RQ3 conditions are complete (some strategies run only without cache)."""
     complete = data["energy_j"].notna() & data["accuracy"].notna()
     coverage = (data.assign(complete=complete)
                     .groupby("length", as_index=False)
                     .agg(conditions=("strategy", "size"),
                          complete_conditions=("complete", "sum")))
-    coverage["expected_conditions"] = len(STRATEGIES) * len(CACHE_VALUES)
+    strategies = data.groupby("length")["strategy"].unique()
+    coverage["expected_conditions"] = [
+        sum(1 if strategy in CACHE_OFF_ONLY else 2 for strategy in strategies[length])
+        for length in coverage["length"]
+    ]
     coverage["complete_for_pareto"] = (
         coverage["complete_conditions"] == coverage["expected_conditions"]
     )
@@ -188,12 +212,12 @@ def best_energy_per_correct(data):
     ].sort_values(KEYS)
 
 
-def render(input_path, target):
+def render(conditions, target):
     """Write RQ3 tables and one Pareto plot per available length."""
     target = Path(target)
     target.mkdir(parents=True, exist_ok=True)
 
-    data = add_rq3_metrics(read_strategies_csv(input_path))
+    data = add_rq3_metrics(conditions)
 
     data[TRADEOFF_COLUMNS].to_csv(target / "tradeoffs.csv", index=False)
     coverage = coverage_table(data)
@@ -213,14 +237,15 @@ def render(input_path, target):
     for _, row in coverage.iterrows():
         if not row["complete_for_pareto"]:
             print(f"RQ3 incomplete for T={int(row['length'])}: "
-                  f"{int(row['complete_conditions'])}/8 complete conditions")
+                  f"{int(row['complete_conditions'])}/{int(row['expected_conditions'])} complete conditions")
 
 
 def main():
-    rf2_result_paths = "experiments/rq2_strategies/first_version/results/reduced/rq2_text_40/strategies.csv"
-    output = "experiments/rq3_tradeoff/first_version/results"
-    
-    render(rf2_result_paths, output)
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--input", type=Path, help="strategies.csv of the first version instead of the filtered data")
+    parser.add_argument("--output", type=Path, default=RESULTS)
+    args = parser.parse_args()
+    render(read_strategies_csv(args.input) if args.input else read_filtered_data(), args.output)
 
 
 if __name__ == "__main__":
