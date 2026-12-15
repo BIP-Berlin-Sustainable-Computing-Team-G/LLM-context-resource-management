@@ -6,7 +6,7 @@ Main question (course brief):
 > conversations, and what does it cost in answer quality?
 
 Everything below the questions is a **hypothesis or a calculation**, not a
-result. Setup: [`implementation.md`](implementation.md).
+result. Setup: [`design.md`](design.md).
 
 ## RQ1: Energy growth
 
@@ -27,7 +27,7 @@ compare in energy and answer quality?
 - Strategies: full history, sliding window (last k = 5 turns), batch summary,
   rolling summary. Re-run on LoCoMo (2026-12-14): full history, chunked
   window (k = 10, step 5) and a summary updated every 10 turns
-  (`implementation.md`).
+  (`data-collection.md`).
 - **H2:** Truncation and summaries lower energy only when the prompt cache is
   off. With the cache on, a sliding window can cost more prefill than full
   history, because its prefix changes every turn. Quality: windows lose early
@@ -89,7 +89,7 @@ measured rather than assumed.
 Without them, summarisation would always look cheap.
 
 **Hybrid model.** Qwen3.5-4B mixes linear-attention layers with a few
-full-attention layers (see `implementation.md`). Its cache is mostly a
+full-attention layers (see `design.md`). Its cache is mostly a
 fixed-size state, not a growing KV cache. This may make reuse work
 differently from the papers' pure-transformer models. If the pilot shows
 that, it becomes a finding we discuss, not a reason to change the RQs.

@@ -10,4 +10,4 @@ In the measured case, cached full history combined the lowest energy with correc
 
 #todo[Revise once RQ1 and RQ3 are written; answer the overarching question in two or three sentences.]
 
-The raw data, their SHA-256 digests and the generator of all tables and figures are in the project repository. All artefacts can be regenerated from the saved JSON files with `python -m experiments.rq2_strategies.reduced`.
+The raw data, their SHA-256 digests and the generator of all tables and figures are in the project repository. All artefacts can be regenerated from the saved JSON files with `python -m experiments.rq2_strategies.first_version.reduced`.

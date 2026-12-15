@@ -14,7 +14,7 @@ Topic: **context windows and KV-cache reuse** in multi-turn LLM conversations.
 
 The four research questions (RQ1–RQ4) and their hypotheses are in
 [`notes/research-questions.md`](notes/research-questions.md), the setup in
-[`notes/implementation.md`](notes/implementation.md).
+[`notes/design.md`](notes/design.md).
 The original course brief is in [`BIP-note-topic-requirements.txt`](BIP-note-topic-requirements.txt) — it is the source of truth for requirements.
 
 ## 2. Two phases — always know which one you are in
@@ -50,11 +50,15 @@ CLAUDE.md                         this file
 README.md                         short entry point for the team
 notes/
   research-questions.md           RQ1–RQ4, hypotheses, comments
-  implementation.md               setup, design, measurement, comments
+  design.md                       setup, first design and its revision
+  data-collection.md              final protocol: measurement, judge, filtering
   study-guide.md                  definitions + likely exam questions
 papers/                           PDFs + one summary per paper (<firstauthor>-<year>.pdf/.md)
 poster/                           figures (+ script) and exported PDF (Phase 1)
-experiments/                      Phase 2: harness/, configs/, spikes/, results/raw/, analysis/
+data/                             raw/ (immutable), judge/, processed/ (filtered tables), workloads/
+experiments/rq1_* … rq4_*         one folder per question: README (plan, result), analyze.py,
+                                  results/, first_version/ (separate earlier code)
+experiments/{pipeline,harness,scripted,tests}   shared code
 report/                           Phase 2: final report
 scratch/, temp/                   personal throwaway space (git-ignored)
 ```
@@ -82,7 +86,7 @@ table or section of the paper. Our own interpretation is marked as such.
 - Backup only: Science Club server, 2 × NVIDIA RTX 4080 (16 GB each).
 - **Engine: `llama-server` (llama.cpp)**, model Qwen3.5-4B GGUF Q4_K_M
   (decided 2026-11-18). Prompt cache on vs off = two server configurations.
-  Details and risks: `notes/implementation.md`.
+  Details and risks: `notes/design.md`.
 
 ## 5. Working with AI (allowed — but we must understand everything)
 
@@ -112,7 +116,7 @@ Rules for the assistant:
 ## 6. Research & experiment rules (mainly Phase 2, but design them now)
 
 - **Protocol before code.** Every experiment is first described in
-  `notes/implementation.md` (hypothesis, independent/dependent variables,
+  `notes/data-collection.md` or the README of its RQ folder (hypothesis, independent/dependent variables,
   controls, metrics, number of repetitions, analysis) before implementation.
 - **Reproducibility:** fixed seeds, `temperature=0` (or fixed sampling params),
   pinned package versions, record model name + revision, hardware (GPU/CPU model,
@@ -121,7 +125,7 @@ Rules for the assistant:
   (more if variance is high), randomised run order, measure and subtract idle
   baseline power, report medians + spread, note the sampling rate of the meter
   (e.g. `powermetrics` interval; `nvidia-smi` limitations in Zine et al., §VII).
-- **Raw data is immutable.** Raw measurements go to `experiments/results/raw/`
+- **Raw data is immutable.** Raw measurements go to `data/raw/`
   (one file per run, with metadata); analysis reads raw data and writes derived
   data/figures elsewhere. Never hand-edit results.
 - **Tests for measurement code.** Token counting, context-strategy

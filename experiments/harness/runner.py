@@ -163,7 +163,7 @@ def output_path(experiment, configured, dry_run):
         root = Path("scratch/dry-run").resolve()
         result = (root / experiment).resolve()
     else:
-        root = Path("experiments/results/raw").resolve()
+        root = Path("data/raw/first_version").resolve()
         result = Path(configured).resolve()
     if result.parent != root or result.name != experiment:
         raise ValueError(f"Output must be {root / experiment}")

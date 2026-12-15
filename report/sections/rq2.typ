@@ -24,13 +24,13 @@
 ) <rq2-table>
 
 #figure(
-  image("/figures/rq2-rq4-reduced/rq2_text_40/energy_t40.png", width: 72%),
+  image("/experiments/rq2_strategies/first_version/results/reduced/rq2_text_40/energy_t40.png", width: 72%),
   caption: [Idle-adjusted conversation energy per strategy and cache setting, 40-turn `text` conversation (one run per bar).],
 ) <rq2-energy>
 
 Cached full history used the least energy, #joules(energy("full", "True")) J, and answered all nine recall questions correctly (@rq2-table, @rq2-energy). Turning the cache on reduced the energy of full history by #percent(1 - energy("full", "True") / energy("full", "False")). Across the 40 answer requests, the number of newly processed input tokens (`prompt_n`) fell from 77,138 to 3,754, and the server reported 73,384 reused tokens (`cache_n`). Because every answer in the energy runs was exactly 64 tokens, differences in output length do not explain this gap.
 // Token counts: sum of timings.prompt_n / timings.cache_n over the `turn` records of the two
-// 40-turn `full` energy runs listed in figures/rq2-rq4-reduced/sources.csv.
+// 40-turn `full` energy runs listed in experiments/rq2_strategies/first_version/results/reduced/sources.csv.
 
 Without the cache, the sliding window and batch summary used less energy than full history (#percent(energy("window", "False") / energy("full", "False") - 1) and #percent(energy("batch", "False") / energy("full", "False") - 1)). With the cache, both cost more than cached full history, by #percent(vs-full-cached("window", "True")) and #percent(vs-full-cached("batch", "True")) respectively. For the window, the shorter prompt came with little prefix reuse and with a drop in quality to 4/9. In both cache settings it recalled 0/3 early facts, 1/3 middle facts and 3/3 recent facts. Moving the window removes earlier information and also shortens the prefix that consecutive prompts share, which may explain both effects.
 

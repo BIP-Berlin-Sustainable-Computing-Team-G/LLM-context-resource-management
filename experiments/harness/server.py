@@ -66,7 +66,7 @@ class ServerConfig:
 
     def command(self, cache, verified, dry_run):
         if dry_run:
-            argv = [sys.executable, "-m", "experiments.harness.tests.mock_llama_server"]
+            argv = [sys.executable, "-m", "experiments.tests.mock_llama_server"]
             if self.slots != 1:
                 argv += ["--slots", str(self.slots)]
         else:

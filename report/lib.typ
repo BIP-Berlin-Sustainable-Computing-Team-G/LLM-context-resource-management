@@ -1,6 +1,6 @@
 // Shared helpers: result data, number formatting and draft markers.
 // All numbers in the report are read from the CSVs that
-// `python -m experiments.rq2_strategies.reduced` writes; never type them in by hand.
+// `python -m experiments.rq2_strategies.first_version.reduced` writes; never type them in by hand.
 
 #let draft = true
 
@@ -10,7 +10,7 @@
       text(size: 0.9em, fill: rgb("#7a4b00"))[*TODO:* #body])
 }
 
-#let results = "/figures/rq2-rq4-reduced/"
+#let results = "/experiments/rq2_strategies/first_version/results/reduced/"
 #let strategy-data = csv(results + "rq2_text_40/strategies.csv", row-type: dictionary)
 #let position-data = csv(results + "rq2_text_40/accuracy_by_position.csv", row-type: dictionary)
 #let payback-data = csv(results + "rq4_text_40/breakeven.csv", row-type: dictionary)
