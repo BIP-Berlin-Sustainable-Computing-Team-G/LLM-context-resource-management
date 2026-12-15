@@ -113,10 +113,10 @@ class Rq1ProcessTest(unittest.TestCase):
         {"user": "What is the code?", "assistant": "A1", "expected": "A1", "position": "early"}]}
 
     def run_with(self, cache, probe="A1\n</think>"):
-        records = [{"kind": "turn", "turn": t, "text": text, "expected": gold, "fact_position": pos,
+        records = [{"kind": "turn", "turn": t, "text": text, "expected": None, "fact_position": pos,  # energy runs store no gold
                     "timings": {"prompt_n": 5, "cache_n": 0, "predicted_n": 64}, "energy_j": 2.0, "wall_s": 1.0,
                     "started_unix_s": 0.0, "ended_unix_s": 1.0, "ignore_eos": True}
-                   for t, text, gold, pos in ((1, "x is", None, None), (2, probe, "A1", "early"))]
+                   for t, text, pos in ((1, "x is", None), (2, probe, "early"))]
         return {"metadata": {"condition": {"strategy": "full", "cache": cache, "conversation": "text", "turns": 2},
                              "dry_run": False, "measurement_mismatches": [], "invocation_id": "i",
                              "idle": {"raw_watts": 0.5}, "workload_sha256": "w"},

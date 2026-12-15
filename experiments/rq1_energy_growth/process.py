@@ -91,6 +91,7 @@ def write_rq1_tables(runs, workload, grades, output=TABLES):
         meta.update(turns=meta["condition"]["turns"])
         for r in run["records"]:
             grade = lookup[r["turn"], r["text"]]
+            r["expected"] = workload["turns"][r["turn"] - 1]["expected"]  # not stored in energy runs
             if r["expected"] is None:
                 opened.append({"workload": WORKLOAD_ID, "strategy": strategy, "cache": cache, "turn": r["turn"],
                                "request": workload["turns"][r["turn"] - 1]["user"], "answer": r["text"],
