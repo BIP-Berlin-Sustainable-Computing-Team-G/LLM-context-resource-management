@@ -16,7 +16,7 @@ is re-sent, with and without cache reuse?
 - **H1:** Without reuse, energy per turn grows about linearly with history
   length, so a whole conversation costs about quadratically more. With
   reuse, energy per turn stays nearly flat.
-- **Measured:** energy per turn vs turn index (1–40), full history,
+- **Measured:** energy per turn vs turn index (1–50 and 1–100 on LoCoMo), full history,
   prompt cache on/off.
 
 ## RQ2: Strategies compared
@@ -44,7 +44,8 @@ trade-off between energy efficiency and answer quality?
   history with cache wins for short and medium chats; a summary with cache
   wins only for long ones.
 - **Measured:** energy per correct answer per combination, and an
-  energy–accuracy Pareto plot for each conversation length (10, 20, 40 turns).
+  energy–accuracy Pareto plot for each conversation length (50 and 100 turns
+  on LoCoMo; 10, 20, 40 in the original design).
 
 ## RQ4: Summarisation break-even
 

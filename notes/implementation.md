@@ -350,3 +350,46 @@ beyond the pilot CV. Decided by the measurement owner on 2026-12-14.
   so long-conversation accuracy is reported separately for temporal and
   other probes and needs the hand check before any claim. Remaining known
   false positive: "…the number of points…" vs "40 points" (medium, summary).
+
+## RQ1 and RQ3 from the LoCoMo runs (decided 2026-12-15)
+
+No new measurement: both questions are answered from the 20 measured arms
+(`859db265…`, `782ec9cf…`). Analysis: `python -m
+experiments.rq1_rq3_locomo.analyze 859db265… 782ec9cf…`, output in
+`figures/rq1-locomo/` and `figures/rq3-locomo/`. Scope change: lengths are
+50 and 100 turns, not 40 (RQ1) or 10/20/40 (RQ3); shorter prefixes of a run
+hold too few probes (4 by turn 20) to grade.
+
+### RQ1: energy per turn vs conversation length
+
+- **Data:** full history, cache on and off, medium and long; idle-adjusted
+  `powermetrics` energy per request.
+- **Fit:** fixed-length turns only (`ignore_eos`); probe turns answer
+  naturally (2–64 tokens), so they are plotted but not fitted. Least
+  squares `E_turn = a + b · n_ctx`, `n_ctx = prompt_n + cache_n` (history
+  length in tokens). Reported per arm: a, b (mJ per token), R², and the
+  same fit on newly prefilled tokens `prompt_n`.
+- **H1 holds** if b > 0 with high R² without the cache, and b ≈ 0 with it
+  (flat). The cumulative `E(T) = Σ E_turn` (all turns) then grows about
+  quadratically without the cache; reported: E(T) at the last turn and the
+  ratio cache off / cache on.
+- **CodeCarbon check:** per replay only (no per-turn values); its total is
+  compared with the `powermetrics` sum of the same replay.
+- One replay per arm: the fit describes this replay; no confidence
+  interval across replays.
+
+### RQ3: best combination
+
+- **Data:** all arms per length (10 medium, 10 long), from raw JSONs.
+- **Metrics:** idle-adjusted energy per conversation including summary
+  calls; accuracy = correct probes / probes (automatic grade, provisional
+  until the hand check or LLM judge); energy per correct answer, also from
+  CodeCarbon, and gCO₂ per correct answer. Undefined with 0 correct.
+- **Pareto front per length:** an arm is dominated if another arm has no
+  more energy and no lower accuracy, and is strictly better in one. The
+  table lists the dominating arms.
+- **Caveats in every claim:** energy differences below the pilot CV (5%
+  cache on, 10% off) are not distinguishable; one probe is 10 (medium) or
+  5 (long) accuracy points; sliding window and rolling summary have no
+  cache-on arm (marked in the plot); long accuracy rests mostly on
+  temporal probes, graded unreliably.
