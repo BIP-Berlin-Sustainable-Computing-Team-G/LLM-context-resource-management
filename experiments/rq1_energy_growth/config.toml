@@ -9,8 +9,8 @@ cache_on_flags = []
 cache_off_flags = ["--no-cache-prompt"]
 
 [measurement]
-max_tokens = 64            # energy runs, fixed answer length
-quality_max_tokens = 512   # used by freeze.py as the cap for the stored replies
+max_tokens = 64
+quality_max_tokens = 512
 cooldown_seconds = 15
 idle_seconds = 10
 interval_ms = 100
@@ -26,13 +26,11 @@ cache = [true, false]
 seed = 42
 strategies = ["full"]
 turns = [40]
-repetitions = {energy = 3}
-output_dir = "data/raw/first_version/pilot"
+conversations = ["text"]
+repetitions = {energy = 1}
+minimum_energy_repetitions = 1  # one replay per arm (notes/design.md, "Scope (fixed)")
+output_dir = "data/raw/rq1_cache"
 
-[pilot]
-# copy unchanged from experiments/scripted/pilot/config.toml
-minimum_prefix_fraction = 0.90
-expected_interval_ms = 132
-maximum_idle_drift_fraction = 0.20
-maximum_energy_cv = 0.20
-maximum_interval_error_fraction = 0.30
+[workload]
+min_prompt_tokens = 10000        # required history token length
+min_median_reply_tokens = 200    # required median of replies

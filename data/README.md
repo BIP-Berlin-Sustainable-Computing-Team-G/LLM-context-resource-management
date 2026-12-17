@@ -4,10 +4,12 @@
 |---|---|
 | `raw/locomo/` | the 20 measured replays, one JSON each. **Never edit.** |
 | `raw/locomo_pilot/`, `raw/locomo_incomplete/` | cache checks without energy; a run stopped after 3 arms. Not analysed. |
+| `raw/rq1_cache/` | the two RQ1 replays (cache off, cache on) |
 | `raw/first_version/` | runs on the scripted conversations |
 | `judge/locomo_grades.json` | 0/1 grades by Claude Sonnet 5.5 with the rules and a reason per answer |
-| **`processed/locomo/`** | **start here:** filtered tables with the grades joined |
-| `workloads/` | the replayed conversations (LoCoMo, scripted) |
+| `judge/rq1_grades.json` | the same judge on the RQ1 answers |
+| **`processed/locomo/`**, **`processed/rq1_cache/`** | **start here:** filtered tables with the grades joined |
+| `workloads/` | the replayed conversations (LoCoMo, scripted, RQ1 long replies) |
 
 `processed/locomo/` is written by `python -m experiments.pipeline.process`; do not edit it by
 hand. Every row starts with `workload` (`locomo-conv-43` = medium, 50 turns;
@@ -18,6 +20,11 @@ hand. Every row starts with `workload` (`locomo-conv-43` = medium, 50 turns;
 | `conversations.csv` (20) | replay | `idle_watts`, CodeCarbon energy and emissions, raw file and its SHA-256 |
 | `requests.csv` (1698) | model call | `kind` (`turn` or `summary`), `prompt_n` (newly prefilled tokens), `cache_n` (reused), `predicted_n` (decoded), `energy_j` (measured), `energy_adjusted_j` (idle subtracted), `fixed_length` (false for probes) |
 | `answers.csv` (290) | probe answer | `gold`, `answer`, **`correct`** (judge), `explicit` (relative dates count as wrong), `judge_reason`, `excluded` (reason; leave these rows out of accuracy), `auto_correct` (token match, for comparison), `position`, `category` (2 = date question) |
+
+`processed/rq1_cache/` (`python -m experiments.rq1_energy_growth.process tables`) has the same three tables for
+the RQ1 conversation (`rq1-text`, 40 turns, full history; 2 / 80 / 18 rows), plus `open_answers.csv` (62):
+the answers without a gold answer, with **`on_task`** (judge) instead of `correct`.
+All RQ1 answers are forced to 64 tokens, so every row has `fixed_length` = true.
 
 Energy of a conversation = sum of `energy_adjusted_j`, summary calls included.
 

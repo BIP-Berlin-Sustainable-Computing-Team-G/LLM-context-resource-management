@@ -1,9 +1,14 @@
 """RQ1 fit and RQ3 Pareto front for the LoCoMo runs."""
 
+import json
+from pathlib import Path
+import tempfile
 import unittest
+from unittest.mock import patch
+
+import pandas as pd
 
 from experiments.rq1_energy_growth.analyze import linear_fit, turn_rows
-from experiments.rq3_tradeoff.analyze import dominated_by, per_correct
 
 
 def record(turn, prompt_n, cache_n, energy=10.0, seconds=1.0, ignore_eos=True, kind="turn"):
@@ -45,21 +50,128 @@ class TurnRowsTest(unittest.TestCase):
             turn_rows(run)
 
 
-class ParetoTest(unittest.TestCase):
-    def test_dominance(self):
-        arms = {"cheap_bad": (100.0, 0.5), "dear_good": (300.0, 0.8), "dominated": (200.0, 0.5),
-                "tie": (100.0, 0.5), "worst": (400.0, 0.4)}
-        result = dominated_by(arms)
-        self.assertEqual(result["cheap_bad"], [])
-        self.assertEqual(result["tie"], [])
-        self.assertEqual(result["dear_good"], [])
-        self.assertEqual(result["dominated"], ["cheap_bad", "tie"])
-        self.assertEqual(result["worst"], ["cheap_bad", "dear_good", "dominated", "tie"])
+class TradeoffTest(unittest.TestCase):
+    """Valeriia's RQ3 script on the filtered LoCoMo tables."""
 
-    def test_per_correct(self):
-        self.assertEqual(per_correct(90.0, 3), 30.0)
-        self.assertIsNone(per_correct(90.0, 0))
-        self.assertIsNone(per_correct(None, 3))
+    def table(self, rows):
+        return pd.DataFrame([{"length": 50, "strategy": s, "cache": c, "energy_j": e, "correct": k, "graded": 4,
+                              "accuracy": k / 4} for s, c, e, k in rows])
+
+    def test_pareto_front_and_energy_per_correct(self):
+        from experiments.rq3_tradeoff.analyze import add_rq3_metrics
+
+        result = add_rq3_metrics(self.table([
+            ("full", True, 300.0, 4), ("batch_summary", True, 200.0, 2), ("chunked_window", True, 250.0, 2),
+            ("rolling_summary", False, 400.0, 0)]))
+        self.assertEqual(result["pareto_optimal"].tolist(), [True, True, False, False])
+        self.assertEqual(result["energy_per_correct_j"].tolist()[:3], [75.0, 100.0, 125.0])
+        self.assertTrue(pd.isna(result["energy_per_correct_j"].iloc[3]))
+
+    def test_filtered_data_has_every_measured_arm_and_coverage_is_complete(self):
+        from experiments.rq3_tradeoff.analyze import coverage_table, read_filtered_data
+
+        data = read_filtered_data()
+        self.assertEqual(sorted(data.groupby("length").size().to_dict().items()), [(50, 10), (100, 10)])
+        self.assertEqual(sorted(set(zip(data["length"], data["graded"]))), [(50, 9), (100, 18)])
+        self.assertTrue(coverage_table(data)["complete_for_pareto"].all())
+
+
+class CollectTest(unittest.TestCase):
+    """Lena's RQ1 collection, reduced to one replay per cache setting."""
+
+    def test_schedule_is_one_conversation_with_and_without_cache(self):
+        from experiments.harness.runner import load_config, make_schedule
+        from experiments.rq1_energy_growth.collect import CONFIG
+
+        run = load_config(CONFIG)[0]["experiment"]
+        blocks = make_schedule(run["conversations"], run["strategies"], run["turns"], run["cache"],
+                               run["repetitions"], run["seed"])
+        self.assertEqual(sorted((c.strategy, c.cache, c.turns) for b in blocks for c in b),
+                         [("full", False, 40), ("full", True, 40)])
+
+    def test_short_conversations_are_rejected(self):
+        from experiments.rq1_energy_growth.collect import workload_failures
+
+        limits = {"min_prompt_tokens": 100, "min_median_reply_tokens": 10}
+        good = [{"prompt_tokens": 50, "reply_tokens": 12}, {"prompt_tokens": 120, "reply_tokens": 12}]
+        self.assertEqual(workload_failures("x", good, limits), [])
+        self.assertEqual(len(workload_failures("x", [{"prompt_tokens": 50, "reply_tokens": 5}], limits)), 2)
+
+    def test_collection_stops_before_sudo_when_the_workload_is_missing(self):
+        from experiments.rq1_energy_growth import collect
+
+        with tempfile.TemporaryDirectory() as empty, patch.object(collect, "DATA", Path(empty)), \
+                patch.object(collect, "STATS_DIR", Path(empty)), \
+                patch.object(collect, "sudo_session", side_effect=AssertionError("asked for sudo")):
+            with self.assertRaises(ValueError):
+                collect.rq1_pipeline(battery_percent=80)
+
+
+class Rq1ProcessTest(unittest.TestCase):
+    WORKLOAD = {"turns": [
+        {"user": "The code is A1. Explain x.", "assistant": "Noted.", "expected": None, "position": None},
+        {"user": "What is the code?", "assistant": "A1", "expected": "A1", "position": "early"}]}
+
+    def run_with(self, cache, probe="A1\n</think>"):
+        records = [{"kind": "turn", "turn": t, "text": text, "expected": None, "fact_position": pos,  # energy runs store no gold
+                    "timings": {"prompt_n": 5, "cache_n": 0, "predicted_n": 64}, "energy_j": 2.0, "wall_s": 1.0,
+                    "started_unix_s": 0.0, "ended_unix_s": 1.0, "ignore_eos": True}
+                   for t, text, pos in ((1, "x is", None), (2, probe, "early"))]
+        return {"metadata": {"condition": {"strategy": "full", "cache": cache, "conversation": "text", "turns": 2},
+                             "dry_run": False, "measurement_mismatches": [], "invocation_id": "i",
+                             "idle": {"raw_watts": 0.5}, "workload_sha256": "w"},
+                "codecarbon": None, "records": records}
+
+    def write(self, directory, name, run):
+        (Path(directory) / name).write_text(json.dumps(run), encoding="utf-8")
+
+    def test_one_run_per_cache_setting_is_required(self):
+        from experiments.rq1_energy_growth.process import load_raw
+
+        with tempfile.TemporaryDirectory() as directory:
+            self.write(directory, "a.json", self.run_with(True))
+            with self.assertRaises(ValueError):
+                load_raw(directory, "w")
+            self.write(directory, "b.json", self.run_with(False))
+            self.assertEqual(set(load_raw(directory, "w")), {("full", True), ("full", False)})
+            with self.assertRaises(ValueError):
+                load_raw(directory, "other workload")
+            self.write(directory, "c.json", self.run_with(False))
+            with self.assertRaises(ValueError):
+                load_raw(directory, "w")
+
+    def test_sheet_is_blind_and_grades_equal_answers_once(self):
+        from experiments.rq1_energy_growth.process import build_sheet
+
+        runs = {("full", c): ("p", self.run_with(c)) for c in (True, False)}
+        items = build_sheet(runs, self.WORKLOAD)
+        self.assertEqual(sorted((i["task"], i["turn"], i["gold"]) for i in items),
+                         [("open", 1, None), ("recall", 2, "A1")])
+        self.assertNotIn("cache", json.dumps(items))
+        recall = next(i for i in items if i["task"] == "recall")
+        self.assertEqual(recall["evidence"], "The code is A1. Explain x.")
+        runs["full", True] = ("p", self.run_with(True, "B2"))
+        self.assertEqual(len(build_sheet(runs, self.WORKLOAD)), 3)
+
+    def test_recall_and_open_grades_land_in_separate_tables(self):
+        from experiments.pipeline.dataset import load, read_csv
+        from experiments.rq1_energy_growth.process import build_sheet, grade_items, write_rq1_tables
+
+        with tempfile.TemporaryDirectory() as directory:
+            for cache in (True, False):
+                self.write(directory, f"{cache}.json", self.run_with(cache))
+            runs = {("full", c): (Path(directory) / f"{c}.json", self.run_with(c)) for c in (True, False)}
+            sheet = build_sheet(runs, self.WORKLOAD)
+            grades = grade_items(sheet, [{"id": i["id"], "correct": 1, "reason": "r"} for i in sheet])
+            with self.assertRaises(ValueError):
+                grade_items(sheet, [{"id": 1, "correct": 1, "reason": "r"}])
+            write_rq1_tables(runs, self.WORKLOAD, grades, directory)
+            answers = read_csv(Path(directory) / "answers.csv")
+            self.assertEqual([(a["turn"], a["correct"], a["auto_correct"]) for a in answers], [("2", "True", "True")] * 2)
+            opened = read_csv(Path(directory) / "open_answers.csv")
+            self.assertEqual([(a["turn"], a["on_task"]) for a in opened], [("1", "True")] * 2)
+            loaded = load(directory)["rq1-text"]["full", True][1]
+            self.assertEqual([r["correct"] for r in loaded["records"]], [None, True])
 
 
 if __name__ == "__main__":

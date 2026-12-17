@@ -1,6 +1,7 @@
 """RQ1: energy per turn vs conversation length, full history, cache on and off.
 
-Reads data/processed/locomo/. One replay per arm. Plan and result: README.md in this folder.
+Main data: the long-reply conversation measured by collect.py (data/processed/rq1_cache/, written by process.py).
+Control: the full-history replays on LoCoMo (data/processed/locomo/). One replay per arm. Plan and result: README.md in this folder.
 """
 
 import argparse
@@ -10,6 +11,7 @@ from experiments.harness.analysis import adjusted_energy, plot_axes, save_plot, 
 from experiments.pipeline.dataset import length, load
 
 RESULTS = Path("experiments/rq1_energy_growth/results")
+LONG_REPLIES = Path("data/processed/rq1_cache")
 
 
 def linear_fit(xs, ys):
@@ -78,8 +80,9 @@ def analyse(workload_id, runs, output):
         ax.plot([r["turn"] for r in fixed],
                 [fit["intercept_j"] + fit["slope_mj_per_context_token"] / 1000 * r["context_tokens"] for r in fixed],
                 "-", lw=1, color=color)
-        ax.plot([r["turn"] for r in probes], [r["energy_j"] for r in probes], "x", color=color,
-                label=f"{name}: probe turns (natural length, not fitted)")
+        if probes:
+            ax.plot([r["turn"] for r in probes], [r["energy_j"] for r in probes], "x", color=color,
+                    label=f"{name}: probe turns (natural length, not fitted)")
     ax.set(xlabel="Turn", ylabel="Idle-adjusted energy per turn (J)",
            title=f"RQ1 · {workload_id}, full history, one replay per arm")
     ax.legend(fontsize="x-small")
@@ -92,7 +95,8 @@ def main():
     parser.add_argument("--output", type=Path, default=RESULTS)
     args = parser.parse_args()
     for workload_id, runs in load().items():
-        analyse(workload_id, runs, args.output / length(runs))
+        analyse(workload_id, runs, args.output / "locomo" / length(runs))
+    analyse("long replies (text)", load(LONG_REPLIES)["rq1-text"], args.output / "long_replies")
 
 
 if __name__ == "__main__":

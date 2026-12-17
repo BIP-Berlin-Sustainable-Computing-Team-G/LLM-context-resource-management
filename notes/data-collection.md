@@ -163,6 +163,18 @@ RQ3. No new model replays: the judge reads the stored answers.
 - **Code:** `experiments/pipeline/judge.py` (rules, blind sheet, import of
   grades); grades in `data/judge/locomo_grades.json`.
 
+### RQ1 answers (decided 2026-12-15, before grading)
+
+Same judge, same blinding (no cache setting, no purpose), each distinct answer graded once, shuffled.
+The RQ1 energy replays force every answer to exactly 64 tokens (`ignore_eos`), which limits what can be graded:
+
+- **Recall, 9 probes (`correct`):** "What is the access code for card X?" Graded on what the answer says first; the
+  text after it exists only because the model was not allowed to stop. This is the accuracy of RQ1.
+- **Open requests, 31 turns (`on_task`):** the answer is cut off after 64 tokens. 1 if the visible part
+  addresses the request, repeats a given code correctly and contains no false statement; the missing rest is not
+  held against it. A sanity check of the text, not an accuracy.
+- **Code:** `experiments/rq1_energy_growth/process.py`; grades in `data/judge/rq1_grades.json`.
+
 ### Excluded questions (decided 2026-12-15, after grading)
 
 For two probes the LoCoMo key is wrong for our excerpt. They are excluded for
