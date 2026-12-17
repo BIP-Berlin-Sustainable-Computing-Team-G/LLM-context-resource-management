@@ -1,6 +1,6 @@
 // Shared helpers: result data, number formatting and draft markers.
-// All numbers in the report are read from the CSVs that
-// `python -m experiments.rq2_strategies.first_version.reduced` writes; never type them in by hand.
+// Numbers in tables are read from the CSVs that the analysis scripts in
+// `experiments/rq*/analyze.py` write; never type them in by hand.
 
 #let draft = true
 
@@ -10,21 +10,31 @@
       text(size: 0.9em, fill: rgb("#7a4b00"))[*TODO:* #body])
 }
 
-#let results = "/experiments/rq2_strategies/first_version/results/reduced/"
-#let strategy-data = csv(results + "rq2_text_40/strategies.csv", row-type: dictionary)
-#let position-data = csv(results + "rq2_text_40/accuracy_by_position.csv", row-type: dictionary)
-#let payback-data = csv(results + "rq4_text_40/breakeven.csv", row-type: dictionary)
-#let cumulative-data = csv(results + "rq4_text_40/cumulative.csv", row-type: dictionary)
-#let payback-tok-data = csv(results + "rq4_tokenization_10/breakeven.csv", row-type: dictionary)
+#let ex = "/experiments/"
+#let lengths = (("medium", [medium (50 turns)]), ("long", [long (100 turns)]))
+
+// RQ1: line fits per workload.
+#let rq1-fit(folder) = csv(ex + "rq1_energy_growth/results/" + folder + "/rq1_fit.csv", row-type: dictionary)
+// RQ2: one row per strategy × cache arm.
+#let rq2-arms(length) = csv(ex + "rq2_strategies/results/" + length + "/rq2_arms.csv", row-type: dictionary)
+// RQ3: trade-off table for both lengths.
+#let rq3-data = csv(ex + "rq3_tradeoff/results/tradeoffs.csv", row-type: dictionary)
+// RQ4: payback per strategy and reference.
+#let rq4-breakeven(length) = csv(ex + "rq4_summary_breakeven/results/" + length + "/rq4_breakeven.csv", row-type: dictionary)
 
 #let strategies = (
-  ("full", [Full history]), ("window", [Sliding window]),
-  ("batch", [Batch summary]), ("rolling", [Rolling summary]),
+  ("full", [Full history]),
+  ("sliding_window", [Sliding window]),
+  ("chunked_window", [Chunked window]),
+  ("batch_summary", [Batch summary]),
+  ("periodic_summary", [Periodic summary]),
+  ("rolling_summary", [Rolling summary]),
 )
-#let cache-states = (("False", [off]), ("True", [on]))
+#let strategy-name(key) = strategies.find(((k, _)) => k == key).at(1)
 
 // Integer joules with a thin space as thousands separator: 5520 -> 5 520.
 #let joules(value) = {
+  if value == "" { return [–] }
   let digits = str(int(calc.round(float(value))))
   if digits.len() > 3 {
     let split = digits.len() - 3
@@ -32,12 +42,21 @@
   } else { digits }
 }
 
-#let percent(value, digits: 1) = str(calc.round(float(value) * 100, digits: digits)) + "%"
+#let percent(value, digits: 0) = str(calc.round(float(value) * 100, digits: digits)) + "%"
+#let fixed(value, digits: 2) = str(calc.round(float(value), digits: digits))
 
-#let find-row(data, strategy, cache) = data.find(
-  row => row.strategy == strategy and row.cache == cache)
+#let find-row(data, strategy, cache, ..extra) = data.find(row => (
+  row.strategy == strategy and row.cache == cache
+  and extra.named().pairs().all(((k, v)) => row.at(k) == v)
+))
 
-#let energy(strategy, cache) = float(find-row(strategy-data, strategy, cache).energy_median)
-
-// Relative change of `strategy`/`cache` against cached full history.
-#let vs-full-cached(strategy, cache) = energy(strategy, cache) / energy("full", "True") - 1
+// Shared table style.
+#let result-table(columns, align, header, rows) = { set par(justify: false); table(
+  columns: columns,
+  align: align,
+  inset: (x: 6pt, y: 4.5pt),
+  stroke: (x: none, y: 0.45pt + luma(214)),
+  fill: (_, row) => if row == 0 { luma(240) } else { none },
+  table.header(..header),
+  ..rows,
+) }

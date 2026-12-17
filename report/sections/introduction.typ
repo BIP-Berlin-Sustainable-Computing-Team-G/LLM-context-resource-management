@@ -9,10 +9,10 @@ Kwon et al. showed how managing KV memory in pages and sharing prefixes affects 
 This report studies local inference on an Apple M5 Pro and asks: _how much energy can context management and KV-cache reuse save in multi-turn conversations, and what does it cost in answer quality?_ We split this into four research questions:
 
 - *RQ1* How does energy per turn grow with conversation length when the full history is re-sent, with and without cache reuse? (@rq1)
-- *RQ2* How do full history, a sliding window and two summary strategies compare in energy and answer quality, with the prompt cache on and off? (@rq2)
+- *RQ2* How do full history, two window strategies and three summary strategies compare in energy and answer quality, with the prompt cache on and off? (@rq2)
 - *RQ3* Which combination of strategy and cache setting gives the best trade-off between energy and quality? (@rq3)
 - *RQ4* Once the energy of producing the summaries is counted, does a summary strategy ever become cheaper than cached full history? (@rq4)
 
-Our hypotheses were that a shorter prompt helps most without the cache (H2), and that summarising more often delays the point at which the summary calls pay for themselves (H4).
+We expected that without reuse energy per turn grows linearly with the history (H1); that shorter prompts save energy only when the cache is off (H2); that no single combination wins at every length (H3); and that summaries pay back their extra calls only after a break-even length, which rolling summary reaches later or never (H4).
 
 #todo[Background section on prefill vs decode, KV-cache size for Qwen3.5-4B (worked example from `notes/study-guide.md`) and the cost of a broken prefix.]
