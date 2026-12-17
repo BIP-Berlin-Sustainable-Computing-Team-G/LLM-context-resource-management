@@ -2,7 +2,10 @@
 
 import argparse
 from contextlib import contextmanager, nullcontext
-import fcntl
+try:
+    import fcntl
+except ImportError:  # Windows: file locking is only used on the macOS measurement host.
+    fcntl = None
 from pathlib import Path
 import subprocess
 from tempfile import mkdtemp
@@ -21,6 +24,9 @@ EXPERIMENT = "rq2_strategies"
 
 @contextmanager
 def mac_run_lock():
+    if fcntl is None:
+        yield
+        return
     path = Path("scratch/rq2-rq4.lock")
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("a") as lock:

@@ -35,11 +35,20 @@ numbers are not mixed with the final ones.
 
 ## Reproduce
 
-From the repository root. The analysis needs no model and no sudo.
+From the repository root. Processing, analysis, and unit tests need no model and no sudo (they run on macOS, Linux, and Windows; `.gitattributes` keeps JSON files in LF so SHA-256 checks match across platforms).
 
 ```sh
-.venv/bin/python -m experiments.pipeline.process                 # raw → data/processed/locomo/
-.venv/bin/python -m experiments.rq1_energy_growth.analyze        # same for the other three RQ folders
+# 1. Raw runs + judge grades → filtered tables in data/processed/
+.venv/bin/python -m experiments.pipeline.process
+.venv/bin/python -m experiments.rq1_energy_growth.process tables
+
+# 2. Regenerate all RQ tables and figures
+.venv/bin/python -m experiments.rq1_energy_growth.analyze
+.venv/bin/python -m experiments.rq2_strategies.analyze
+.venv/bin/python -m experiments.rq3_tradeoff.analyze
+.venv/bin/python -m experiments.rq4_summary_breakeven.analyze
+
+# 3. Run the unit test suite
 .venv/bin/python -m unittest discover -s experiments -t .
 ```
 
@@ -56,9 +65,9 @@ password (powermetrics and CodeCarbon). It stops at the first failed check.
 New answers need new grades: `python -m experiments.pipeline.judge sheet <sheet.json> <invocation-id>`,
 give the sheet to the judge, then `judge import <sheet.json> <verdicts.json>`.
 
-## Set up on the Mac
+## Setup
 
-From the repository root:
+From the repository root (example on macOS; on Windows use `.venv\Scripts\python`):
 
 ```sh
 /usr/local/bin/python3.14 -m venv .venv
@@ -67,9 +76,11 @@ python -m pip install -r experiments/requirements.txt
 python -m unittest discover -s experiments -t .
 ```
 
-The harness uses the Python standard library for replay, recording, and tests.
-Matplotlib renders figures. CodeCarbon remains available for an explicitly
-configured secondary measurement.
+The replay harness itself uses only the Python standard library. Analysis scripts,
+figure generation, and the full unit test suite require the packages pinned in
+`experiments/requirements.txt` (`matplotlib` for figures, `pandas` for RQ3
+trade-off tables/tests, and `codecarbon` for optional secondary energy logging).
+Live energy measurements (`--measure`) require macOS (`powermetrics` and `sudo`).
 
 Use llama.cpp **b12359** (commit `b1b770d90`). The checked configuration points
 at `/opt/homebrew/bin/llama-server`. To build from a separate checkout of the

@@ -122,9 +122,11 @@ Rules for the assistant:
   pinned package versions, record model name + revision, hardware (GPU/CPU model,
   driver, CUDA), inference engine version and config for every run.
 - **Energy measurement hygiene:** warm-up runs, ≥5 repetitions per condition
-  (more if variance is high), randomised run order, measure and subtract idle
-  baseline power, report medians + spread, note the sampling rate of the meter
-  (e.g. `powermetrics` interval; `nvidia-smi` limitations in Zine et al., §VII).
+  (or 1 replay per arm with pilot-calibrated CV noise bounds when constrained by
+  machine time, as documented in `notes/data-collection.md`), randomised run
+  order, measure and subtract idle baseline power, report medians + spread (or
+  pilot CV), note the sampling rate of the meter (e.g. `powermetrics` interval;
+  `nvidia-smi` limitations in Zine et al., §VII).
 - **Raw data is immutable.** Raw measurements go to `data/raw/`
   (one file per run, with metadata); analysis reads raw data and writes derived
   data/figures elsewhere. Never hand-edit results.

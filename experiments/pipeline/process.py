@@ -77,7 +77,7 @@ def write_tables(workloads, output=TABLES, excluded=EXCLUDED):
             conversations.append({
                 **arm, "turns": meta["turns"], "idle_watts": idle, "codecarbon_energy_j": carbon.get("energy_j"),
                 "codecarbon_emissions_kg": carbon.get("emissions_kg"), "invocation": meta["invocation_id"],
-                "raw_path": str(path), "raw_sha256": sha256(path)})
+                "raw_path": Path(path).as_posix(), "raw_sha256": sha256(path)})
             for r in run["records"]:
                 requests.append({
                     **arm, "turn": r["turn"], "kind": r["kind"], "prompt_n": r["timings"]["prompt_n"],
