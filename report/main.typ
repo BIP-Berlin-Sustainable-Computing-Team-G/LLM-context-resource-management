@@ -7,7 +7,7 @@
 
 #set document(
   title: "Context Management and KV-Cache Reuse in Multi-Turn LLM Conversations",
-  author: ("Jan Bancerewicz", "Asia", "Lena", "Valeria"),
+  author: ("Jan Bancerewicz", "Joanna Mielczarek", "Lena Bauer", "Valeriia Ivasheva"),
 )
 #set page(paper: "a4", margin: (x: 24mm, y: 21mm), numbering: "1")
 #set text(font: "Libertinus Serif", lang: "en", size: 10.8pt)
@@ -20,27 +20,23 @@
 #align(center)[
   #text(size: 19pt, weight: "bold", hyphenate: false, title)
   #v(6pt)
-  // Full names of the other members still to be added.
-  Jan Bancerewicz · Asia · Lena · Valeria #todo[full names] \
+  Jan Bancerewicz · Joanna Mielczarek · Lena Bauer · Valeriia Ivasheva \
   #text(size: 10pt, fill: luma(73))[Sustainable Computing, TU Berlin · Team G · January 2027]
 ]
 #v(8pt)
 
 #block(inset: (x: 8mm))[
   #set text(size: 10pt)
-  *Abstract.* #todo[write last, once RQ1 and RQ3 are in: question, setup, the two or three headline numbers, main limitation.]
-]
+  *Abstract.* Multi-turn LLM conversations re-send a growing history on every turn. We measured how much energy context management and KV-cache reuse save, and what they cost in answer quality, for Qwen3.5-4B served by `llama-server` on an Apple M5 Pro. Six context strategies, each with the prompt cache on and off where the cache can apply, replayed two LoCoMo dialogues of 50 and 100 turns with recall probes graded by an LLM judge. With full history, the cache saved 74--85% of the energy of a conversation without changing any grade. Windows and summaries saved 26--73% only when the cache was off; with the cache, each cost 13--115% more than cached full history, and summaries never paid back their extra model calls. #todo[One sentence each on RQ1 (Lena) and RQ3 (Valeriia).] All results come from one replay per configuration on one machine and one model.]
 
 #include "sections/introduction.typ"
 #include "sections/method.typ"
 
-= RQ1: Energy growth with conversation length <rq1>
-#todo[RQ1. The 40-turn `full` runs with cache on and off already contain per-turn energy and `prompt_n`/`cache_n`; plot energy per turn against turn index.]
+#include "sections/rq1.typ"
 
 #include "sections/rq2.typ"
 
-= RQ3: Best combination <rq3>
-#todo[RQ3. Energy per correct answer and an energy-accuracy Pareto plot. Only the 40-turn `text` workload has complete data so far.]
+#include "sections/rq3.typ"
 
 #include "sections/rq4.typ"
 #include "sections/conclusion.typ"
