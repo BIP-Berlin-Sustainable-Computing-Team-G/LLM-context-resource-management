@@ -379,7 +379,7 @@ def environment_power():
 def check_power_state(state, battery_percent):
     if not state or "Now drawing from 'AC Power'" not in state:
         raise ValueError(f"Connect the Mac to AC power. pmset: {state}")
-    if not re.search(rf"\b{battery_percent}%;\s*AC attached;\s*(?:not charging|charged)\b", state):
+    if not re.search(rf"\b{battery_percent}%;\s*(?:AC attached;\s*(?:not charging|charged)|charged)\b", state):
         raise ValueError(f"Expected a stable {battery_percent}% battery with AC attached. pmset: {state}")
 
 

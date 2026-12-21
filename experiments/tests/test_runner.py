@@ -161,6 +161,18 @@ class RunnerTests(unittest.TestCase):
             return list(runner.collect_runs(blocks, {"demo": conversation}, {"demo": "h"}, None, {}, settings,
                                             shared, Path(output))), starts
 
+    def test_stable_charge_is_accepted_and_charging_is_not(self):
+        from experiments.harness.runner import check_power_state
+
+        state = "Now drawing from '{}'\n -InternalBattery-0 (id=1)\t{} present: true"
+        for percent, text in ((80, "80%; AC attached; not charging"), (100, "100%; charged; 0:00 remaining")):
+            check_power_state(state.format("AC Power", text), percent)
+        for source, text in (("AC Power", "100%; charging; 0:10 remaining"), ("AC Power", "99%; charged; 0:00 remaining"),
+                             ("AC Power", "100%; finishing charge; 0:00 remaining"),
+                             ("Battery Power", "100%; discharging; 9:00 remaining")):
+            with self.assertRaises(ValueError):
+                check_power_state(state.format(source, text), 100)
+
     def test_replay_without_codecarbon_reading_fails(self):
         with TemporaryDirectory() as directory:
             raw = Path(directory) / "rq1"

@@ -149,6 +149,8 @@ conversation of RQ1. Model, server build, flags and measurement settings stay as
 - **Order:** every round has its own order seed and shuffles the strategies per conversation. In round 1 the
   cache-on replay always came directly before its cache-off partner; round 2 reverses this, round 3 returns to it.
   The sampling seed stays 42 in all rounds.
+- **Battery:** the repeats run on AC power at a stable 100% (fully charged), round 1 at a stable 80%. Decided by the
+  measurement owner before the round. The meters read CPU, GPU and neural engine, not the battery.
 - **CodeCarbon in every replay.** A replay without a valid CodeCarbon reading fails.
 - **Failed replay** = a failed check (cache reuse, answer length, thinking output, power supply or settings, missing
   meter reading) or an aborted run. An unexpected energy value is not a failure and is never a reason to repeat.
