@@ -138,6 +138,40 @@ All checks passed in the 20 analysed arms.
   dates ("January 26, 2023"), the model answers relative to the session
   ("Yesterday"). This is why an LLM judge grades the answers (below).
 
+## Repeated measurements (decided 2026-12-21, before measuring)
+
+The report needs repetitions. This replaces "one replay per arm" for RQ2/RQ4 and for the long-reply
+conversation of RQ1. Model, server build, flags and measurement settings stay as in the first replays.
+
+- **Number:** 2 replays per arm. Replay 1 = the 20 replays of 2026-12-14; replay 2 = one new round of all 20 arms.
+- **Third round, optional:** decided after round 2 has passed its checks and before its energy is tabulated or
+  compared. The only criterion is machine time, never the results. If it is run, it is reported.
+- **Order:** every round has its own order seed and shuffles the strategies per conversation. In round 1 the
+  cache-on replay always came directly before its cache-off partner; round 2 reverses this, round 3 returns to it.
+  The sampling seed stays 42 in all rounds.
+- **CodeCarbon in every replay.** A replay without a valid CodeCarbon reading fails.
+- **Failed replay** = a failed check (cache reuse, answer length, thinking output, power supply or settings, missing
+  meter reading) or an aborted run. An unexpected energy value is not a failure and is never a reason to repeat.
+  The round stops; a run that failed its checks is kept in `data/raw/locomo_incomplete/` and not analysed. The same
+  command then measures only the missing arms. If an arm fails twice, find the cause first.
+- **Only complete rounds are analysed.**
+- **Idle power:** a replay is flagged, not dropped, if the two halves of its idle sample differ by more than 0.5 W
+  (at most 0.37 W in round 1).
+- **Answers:** an answer identical to a graded one keeps its grade; new answers go to the same blind judge.
+- **Reporting:** both values, or mean and range (min–max). No standard deviation, no confidence interval, no
+  significance test. Strategies are compared within a round, so there is one difference per round; a difference
+  counts as repeated only if it has the same sign in all rounds. The payback rule keeps the pilot CV, per round.
+  The rounds were measured on different days, so their spread includes changes of the machine between days.
+- **Pilot (2026-12-21, `e5013e05…`):** all checks passed, prompts, token counts and answers are the same as in the
+  first turns of round 1.
+- **RQ3 and the RQ1 control on LoCoMo** keep using replay 1 until their authors decide otherwise.
+
+**RQ1, long replies:** 2 new rounds of both cache settings (4 replays) with CodeCarbon on, every 10 s as on LoCoMo,
+and a server restart with warm-up before every replay; the cache order is reversed in the second round. Output in
+`data/raw/rq1_cache_repeats/`. The two replays of 2026-12-15 stay in `data/raw/rq1_cache/` and are not pooled with
+the new ones: CodeCarbon starts a second `powermetrics` sampler, so the conditions differ, and the idle power
+before the old cache-on replay was unstable (1.06 and 2.53 W).
+
 ## Quality grading by an LLM judge (decided 2026-12-15, before grading)
 
 Replaces the automatic token-recall grade as the accuracy used in RQ2 and
