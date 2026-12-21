@@ -3,7 +3,7 @@
 import json
 import unittest
 
-from experiments.pipeline.judge import apply_grades, build_sheet, collect_grades
+from experiments.pipeline.judge import add_grades, apply_grades, build_sheet, collect_grades
 
 WORKLOAD = {"id": "w", "turns": [
     {"user": "[New session: 1 May]\nHi", "assistant": "I ran yesterday", "expected": None},
@@ -19,8 +19,8 @@ def run(answer):
 
 
 def runs():
-    return {"w": {("full", True): ("a", run("Yesterday")), ("full", False): ("b", run("Yesterday")),
-                  ("chunked_window", True): ("c", run("30 April"))}}
+    return {"w": {("full", True): [("a", run("Yesterday"))], ("full", False): [("b", run("Yesterday"))],
+                  ("chunked_window", True): [("c", run("30 April"))]}}
 
 
 class JudgeTest(unittest.TestCase):
@@ -50,16 +50,30 @@ class JudgeTest(unittest.TestCase):
     def test_grades_replace_correct_and_keep_the_automatic_grade(self):
         data = runs()
         apply_grades(data, self.grades())
-        record = data["w"]["full", False][1]["records"][1]
+        record = data["w"]["full", False][0][1]["records"][1]
         self.assertEqual((record["correct"], record["explicit"], record["auto_correct"]), (False, False, True))
-        self.assertTrue(data["w"]["chunked_window", True][1]["records"][1]["correct"])
-        self.assertIsNone(data["w"]["full", True][1]["records"][0]["correct"])
+        self.assertTrue(data["w"]["chunked_window", True][0][1]["records"][1]["correct"])
+        self.assertIsNone(data["w"]["full", True][0][1]["records"][0]["correct"])
 
     def test_ungraded_answer_is_an_error(self):
         data = runs()
-        data["w"]["full", True][1]["records"][1]["text"] = "new"
+        data["w"]["full", True][0][1]["records"][1]["text"] = "new"
         with self.assertRaises(ValueError):
             apply_grades(data, self.grades())
+
+    def test_only_new_answers_are_sent_to_the_judge_and_old_grades_stay(self):
+        old, data = self.grades(), runs()
+        self.assertEqual(build_sheet(data, {"w": WORKLOAD}, graded=old), [])
+        data["w"]["full", True].append(("a2", run("In April")))
+        sheet = build_sheet(data, {"w": WORKLOAD}, graded=old)
+        self.assertEqual([i["answer"] for i in sheet], ["In April"])
+        new = collect_grades(sheet, [{"id": 1, "correct": 0, "explicit": 0, "reason": "r"}])
+        store = add_grades({"judge": "j", "sheet_sha256": "s1", "grades": old}, new, "s2", "2026-12-22")
+        self.assertEqual([g for g in store["grades"] if g["answer"] != "In April"], old)
+        self.assertEqual(store["additions"], [{"date": "2026-12-22", "sheet_sha256": "s2", "grades": 1}])
+        apply_grades(data, store["grades"])
+        with self.assertRaises(ValueError):
+            add_grades(store, new, "s2", "2026-12-22")  # an answer is graded once
 
     def test_incomplete_duplicate_or_non_binary_verdicts_are_errors(self):
         ok = [{"id": i["id"], "correct": 1, "explicit": 0, "reason": ""} for i in self.sheet]

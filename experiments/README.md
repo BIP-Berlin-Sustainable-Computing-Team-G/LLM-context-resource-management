@@ -57,13 +57,17 @@ New measurement (protocol: [`notes/data-collection.md`](../notes/data-collection
 ```sh
 .venv/bin/python -u -m experiments.pipeline.run --dry-run        # mock server, no model
 .venv/bin/python -u -m experiments.pipeline.run --pilot          # real model, no energy, no sudo
-/usr/bin/caffeinate -im .venv/bin/python -u -m experiments.pipeline.run --measure --battery-percent 80
+/usr/bin/caffeinate -im .venv/bin/python -u -m experiments.pipeline.run --measure --round 2 --battery-percent 80
+/usr/bin/caffeinate -im .venv/bin/python -u -m experiments.rq1_energy_growth.collect collect --battery-percent 80
 ```
 
 `--measure` needs a clean git tree, AC power at a stable charge and the sudo
-password (powermetrics and CodeCarbon). It stops at the first failed check.
-New answers need new grades: `python -m experiments.pipeline.judge sheet <sheet.json> <invocation-id>`,
-give the sheet to the judge, then `judge import <sheet.json> <verdicts.json>`.
+password (powermetrics and CodeCarbon). It stops at the first failed check, which includes a missing CodeCarbon
+reading; the failed run goes to `data/raw/locomo_incomplete/`. The same command then continues the round with the
+missing arms (RQ1: add `--resume <invocation-id>`).
+Only answers that differ from the graded ones need new grades: `python -m experiments.pipeline.judge sheet <sheet.json>`,
+give the sheet to the judge, then `judge import <sheet.json> <verdicts.json>` (RQ1: the same two steps of
+`experiments.rq1_energy_growth.process`).
 
 ## Setup
 

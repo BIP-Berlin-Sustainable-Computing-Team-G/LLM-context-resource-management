@@ -1,6 +1,8 @@
 """RQ1: energy per turn vs conversation length, full history, cache on and off.
 
 Main data: the long-reply conversation measured by collect.py (data/processed/rq1_cache/, written by process.py).
+Repeats: two rounds of the same conversation with CodeCarbon (data/processed/rq1_cache_repeats/), one result
+folder each.
 Control: the full-history replays on LoCoMo (data/processed/locomo/). One replay per arm. Plan and result: README.md in this folder.
 """
 
@@ -8,10 +10,11 @@ import argparse
 from pathlib import Path
 
 from experiments.harness.analysis import adjusted_energy, plot_axes, save_plot, write_csv
-from experiments.pipeline.dataset import length, load
+from experiments.pipeline.dataset import length, load, load_replays, replay_groups
 
 RESULTS = Path("experiments/rq1_energy_growth/results")
 LONG_REPLIES = Path("data/processed/rq1_cache")
+REPEATS = Path("data/processed/rq1_cache_repeats")
 
 
 def linear_fit(xs, ys):
@@ -97,6 +100,10 @@ def main():
     for workload_id, runs in load().items():
         analyse(workload_id, runs, args.output / "locomo" / length(runs))
     analyse("long replies (text)", load(LONG_REPLIES)["rq1-text"], args.output / "long_replies")
+    if REPEATS.exists():
+        for replay, runs in replay_groups(load_replays(REPEATS)["rq1-text"]):
+            analyse(f"long replies (text), repeat {replay}", runs,
+                    args.output / "long_replies_repeats" / f"round_{replay}")
 
 
 if __name__ == "__main__":

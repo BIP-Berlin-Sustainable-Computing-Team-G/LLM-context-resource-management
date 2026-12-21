@@ -1,6 +1,7 @@
 """RQ4: cumulative energy of the strategies and the break-even of summaries.
 
-Reads data/processed/locomo/. One replay per arm. Plan and result: README.md in this folder.
+Reads data/processed/locomo/. The break-even is computed separately for every round of replays.
+Plan and result: README.md in this folder.
 """
 
 import argparse
@@ -8,7 +9,7 @@ from itertools import accumulate
 from pathlib import Path
 
 from experiments.harness.analysis import adjusted_energy, plot_axes, save_plot, write_csv
-from experiments.pipeline.dataset import PILOT_CV, length, load, per_turn
+from experiments.pipeline.dataset import PILOT_CV, length, load_replays, per_turn, replay_groups
 
 RESULTS = Path("experiments/rq4_summary_breakeven/results")
 
@@ -79,32 +80,40 @@ def _mean(values):
     return sum(values) / len(values) if values else None
 
 
-def plot(curves, output, title):
+def plot(rounds, output, title):
+    """rounds: the curves of every replay. Lines: mean; bands: range."""
     fig, ax = plot_axes()
-    for (strategy, cache), curve in sorted(curves.items()):
-        ax.plot(range(1, len(curve) + 1), curve, linestyle="-" if cache else "--",
-                label=f"{strategy} / cache {'on' if cache else 'off'}")
+    for strategy, cache in sorted(rounds[0]):
+        points = list(zip(*(curves[strategy, cache] for curves in rounds)))
+        turns = range(1, len(points) + 1)
+        line, = ax.plot(turns, [_mean(p) for p in points], linestyle="-" if cache else "--",
+                        label=f"{strategy} / cache {'on' if cache else 'off'}")
+        ax.fill_between(turns, [min(p) for p in points], [max(p) for p in points], color=line.get_color(),
+                        alpha=0.2, lw=0)
     ax.set(xlabel="Turn", ylabel="Idle-adjusted cumulative energy (J)", title=f"RQ4 · {title}")
     ax.legend(fontsize="x-small")
     save_plot(fig, output / "rq4_cumulative.png")
 
 
-def analyse(workload_id, runs, output):
-    rows, curves = breakeven(runs)
+def analyse(workload_id, groups, output):
+    results = [(replay, *breakeven(runs)) for replay, runs in groups]
+    rows = [{"replay": replay, **row} for replay, table, _ in results for row in table]
     write_csv(output / "rq4_breakeven.csv", rows, list(rows[0]))
     write_csv(output / "rq4_cumulative.csv", [
-        {"strategy": s, "cache": c, "turn": t, "cumulative_j": v}
-        for (s, c), curve in sorted(curves.items()) for t, v in enumerate(curve, 1)
-    ], ["strategy", "cache", "turn", "cumulative_j"])
-    plot(curves, output, f"{workload_id}, {len(curves['full', True])} turns")
+        {"replay": replay, "strategy": s, "cache": c, "turn": t, "cumulative_j": v}
+        for replay, _, curves in results for (s, c), curve in sorted(curves.items()) for t, v in enumerate(curve, 1)
+    ], ["replay", "strategy", "cache", "turn", "cumulative_j"])
+    rounds = [curves for *_, curves in results]
+    plot(rounds, output, f"{workload_id}, {len(rounds[0]['full', True])} turns, {len(rounds)} replay(s)")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=RESULTS)
     args = parser.parse_args()
-    for workload_id, runs in load().items():
-        analyse(workload_id, runs, args.output / length(runs))
+    for workload_id, replays in load_replays().items():
+        groups = replay_groups(replays)
+        analyse(workload_id, groups, args.output / length(groups[0][1]))
 
 
 if __name__ == "__main__":

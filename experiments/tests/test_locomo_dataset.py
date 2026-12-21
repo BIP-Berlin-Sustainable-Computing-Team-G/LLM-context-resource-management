@@ -3,7 +3,9 @@
 import unittest
 
 from experiments.pipeline.dataset import arm_row, per_turn
-from experiments.rq4_summary_breakeven.analyze import sustained_payback, t_star
+from experiments.pipeline.dataset import mean_range, replay_groups
+from experiments.rq2_strategies.analyze import summary_rows
+from experiments.rq4_summary_breakeven.analyze import breakeven, sustained_payback, t_star
 
 
 def record(turn, kind="turn", energy=10.0, seconds=1.0, **extra):
@@ -45,6 +47,43 @@ class AnalyzeTest(unittest.TestCase):
     def test_t_star(self):
         self.assertEqual(t_star(110, 31, 30), 110)
         self.assertIsNone(t_star(110, 30, 31))
+
+
+class ReplaysTest(unittest.TestCase):
+    """Two replays give both values, the mean and the range; strategies are compared within a round."""
+
+    def workload(self):
+        def replay(energy):
+            probe = record(13, energy=energy, correct=True, f1=1.0, position="early", ignore_eos=False)
+            return "p", run([record(11, energy=energy), record(12, "summary", 2.0, hit_cap=False),
+                             record(12, energy=energy), probe], turns=13, idle=0.0)
+        return {("full", True): [replay(10.0), replay(20.0)], ("full", False): [replay(50.0), replay(60.0)],
+                ("batch_summary", True): [replay(12.0), replay(18.0)]}
+
+    def test_mean_range(self):
+        self.assertEqual(mean_range([4.0, 2.0]), {"mean": 3.0, "min": 2.0, "max": 4.0, "range_pct": 200 / 3})
+        self.assertEqual(mean_range([2.0]), {"mean": 2.0, "min": 2.0, "max": 2.0, "range_pct": 0.0})
+
+    def test_groups_pair_the_arms_of_one_round(self):
+        groups = replay_groups(self.workload())
+        self.assertEqual([number for number, _ in groups], [1, 2])
+        self.assertEqual(per_turn(groups[1][1]["full", True][1])[10], 20.0)
+
+    def test_summary_compares_with_full_history_of_the_same_round(self):
+        rows = {(r["strategy"], r["cache"]): r for r in summary_rows(replay_groups(self.workload()))}
+        row = rows["batch_summary", True]
+        self.assertEqual(row["replays"], 2)
+        self.assertEqual((row["energy_j_1"], row["energy_j_2"], row["energy_j_mean"]), (38.0, 56.0, 47.0))
+        self.assertAlmostEqual(row["vs_full_pct_1"], 100 * (38 / 32 - 1))
+        self.assertAlmostEqual(row["vs_full_pct_2"], 100 * (56 / 62 - 1))
+        self.assertIs(row["same_sign"], False)
+        self.assertNotIn("sd", " ".join(row))
+
+    def test_breakeven_is_computed_per_round(self):
+        _, group = replay_groups(self.workload())[1]
+        rows, curves = breakeven(group)
+        self.assertEqual(curves["batch_summary", True][-1], 56.0)
+        self.assertAlmostEqual(rows[0]["final_delta_j"], 56.0 - 62.0)
 
 
 if __name__ == "__main__":

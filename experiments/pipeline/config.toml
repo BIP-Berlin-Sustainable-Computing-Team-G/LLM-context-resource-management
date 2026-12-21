@@ -34,10 +34,11 @@ output_dir = "data/raw/locomo"
 # at most the system prompt, so only the cache-off arm is measured.
 cache_off_only = ["sliding_window", "rolling_summary"]
 
-# Medium: full, chunked_window and periodic_summary were measured in 859db265 (2026-12-15).
+# Every round measures all 10 arms of both conversations. Round 1 was measured in two parts, 859db265 and
+# 782ec9cf (2026-12-14); its configs are stored in the raw files.
 [[experiment.runs]]
 workload = "data/workloads/locomo/workload.json"
-strategies = ["sliding_window", "batch_summary", "rolling_summary"]
+strategies = ["full", "chunked_window", "periodic_summary", "sliding_window", "batch_summary", "rolling_summary"]
 
 [[experiment.runs]]
 workload = "data/workloads/locomo/workload-long.json"

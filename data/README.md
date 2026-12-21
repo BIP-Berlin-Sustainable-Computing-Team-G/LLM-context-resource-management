@@ -4,7 +4,8 @@
 |---|---|
 | `raw/locomo/` | the 20 measured replays, one JSON each. **Never edit.** |
 | `raw/locomo_pilot/`, `raw/locomo_incomplete/` | cache checks without energy; a run stopped after 3 arms. Not analysed. |
-| `raw/rq1_cache/` | the two RQ1 replays (cache off, cache on) |
+| `raw/rq1_cache/` | the first two RQ1 replays (cache off, cache on), without CodeCarbon |
+| `raw/rq1_cache_repeats/` | two more rounds of the same RQ1 replays, with CodeCarbon; not pooled with the first |
 | `raw/first_version/` | runs on the scripted conversations |
 | `judge/locomo_grades.json` | 0/1 grades by Claude Sonnet 5.5 with the rules and a reason per answer |
 | `judge/rq1_grades.json` | the same judge on the RQ1 answers |
@@ -13,11 +14,12 @@
 
 `processed/locomo/` is written by `python -m experiments.pipeline.process`; do not edit it by
 hand. Every row starts with `workload` (`locomo-conv-43` = medium, 50 turns;
-`locomo-conv-48` = long, 100 turns), `strategy` and `cache`.
+`locomo-conv-48` = long, 100 turns), `strategy`, `cache` and `replay` (1 = 2026-12-14; filter on it, or you
+add up several replays of the same arm).
 
 | Table | One row per | Main columns |
 |---|---|---|
-| `conversations.csv` (20) | replay | `idle_watts`, CodeCarbon energy and emissions, raw file and its SHA-256 |
+| `conversations.csv` (20) | replay | `started_at` (UTC), `idle_watts`, CodeCarbon energy and emissions, raw file and its SHA-256 |
 | `requests.csv` (1698) | model call | `kind` (`turn` or `summary`), `prompt_n` (newly prefilled tokens), `cache_n` (reused), `predicted_n` (decoded), `energy_j` (measured), `energy_adjusted_j` (idle subtracted), `fixed_length` (false for probes) |
 | `answers.csv` (290) | probe answer | `gold`, `answer`, **`correct`** (judge), `explicit` (relative dates count as wrong), `judge_reason`, `excluded` (reason; leave these rows out of accuracy), `auto_correct` (token match, for comparison), `position`, `category` (2 = date question) |
 

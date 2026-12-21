@@ -16,20 +16,21 @@ idle_seconds = 10
 interval_ms = 100
 powermetrics_extra_flags = []
 codecarbon_country = "DEU"
-codecarbon_interval_seconds = 15
-codecarbon_enabled = false
+codecarbon_interval_seconds = 10
+codecarbon_enabled = true
 warmup_turns = 3
 
 [experiment]
 workload_dir = "data/workloads/rq1_cache"
 cache = [true, false]
 seed = 42
+order_seed = 43  # round 1: cache off, on; round 2: cache on, off
 strategies = ["full"]
 turns = [40]
 conversations = ["text"]
-repetitions = {energy = 1}
-minimum_energy_repetitions = 1  # one replay per arm (notes/design.md, "Scope (fixed)")
-output_dir = "data/raw/rq1_cache"
+repetitions = {energy = 2}
+minimum_energy_repetitions = 2  # notes/data-collection.md, "Repeated measurements"
+output_dir = "data/raw/rq1_cache_repeats"
 
 [workload]
 min_prompt_tokens = 10000        # required history token length
