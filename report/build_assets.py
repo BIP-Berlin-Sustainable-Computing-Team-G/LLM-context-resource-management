@@ -3,12 +3,13 @@
     python -m report.build_assets      # from the repository root
 
 Writes report/tables/*.tex and report/figures/*.pdf. Never type these numbers in by hand.
+Energies are means of the undisturbed replays; bands show their range.
 """
 
 from itertools import accumulate
 from pathlib import Path
 
-from experiments.pipeline.dataset import arm_row, length, load, per_turn
+from experiments.pipeline.dataset import arm_row, length, load_replays, per_turn, undisturbed
 
 REPORT = Path(__file__).resolve().parent
 NAMES = {"full": "Full history", "sliding_window": "Sliding window", "chunked_window": "Chunked window",
@@ -32,19 +33,25 @@ def tabular(spec, header, rows):
                       r"\end{tabular*}"]) + "\n"
 
 
+def usable_rows(runs):
+    """{(strategy, cache): [arm_row of every undisturbed replay]}."""
+    return {arm: [arm_row(*arm, run) for _, run in undisturbed(replays)] for arm, replays in runs.items()}
+
+
 def energy_cell(arms, strategy, cache):
     if cache and strategy in CACHE_OFF_ONLY:
         return "--"
-    return thousands(arms[strategy, cache]["energy_j"])  # KeyError if a measured arm is missing
+    values = [row["energy_j"] for row in arms[strategy, cache]]  # KeyError if a measured arm is missing
+    return thousands(sum(values) / len(values))
 
 
 def rq2_table(medium, long):
-    """Arguments: {(strategy, cache): arm_row}."""
+    """Arguments: usable_rows() of one conversation. The answers are the same in every replay and cache setting."""
     rows = []
     for key, name in NAMES.items():
         row = [name]
         for arms in (medium, long):
-            off = arms[key, False]
+            off = arms[key, False][0]
             row += [energy_cell(arms, key, True), energy_cell(arms, key, False), f"{off['correct']}/{off['probes']}",
                     off["correct_early"]]
         rows.append(row)
@@ -77,10 +84,16 @@ def save(plt, fig, path):
     plt.close(fig)
 
 
-def dialogue_turn_energy(run):
-    """Energy of each fixed-length dialogue turn, including a summary call made just before it."""
-    fixed = {r["turn"] for r in run["records"] if r["kind"] == "turn" and r["ignore_eos"]}
-    return [e for turn, e in enumerate(per_turn(run), 1) if turn in fixed]
+def dialogue_turn_energy(replays):
+    """Energy of each fixed-length dialogue turn, including a summary call made just before it (mean of the replays)."""
+    fixed = {r["turn"] for r in replays[0]["records"] if r["kind"] == "turn" and r["ignore_eos"]}
+    return [sum(values) / len(values) for turn, values in enumerate(zip(*map(per_turn, replays)), 1) if turn in fixed]
+
+
+def cumulative_band(replays):
+    """(mean, lowest, highest) cumulative energy per turn over the replays."""
+    points = list(zip(*(accumulate(per_turn(run)) for run in replays)))
+    return [sum(p) / len(p) for p in points], [min(p) for p in points], [max(p) for p in points]
 
 
 def turn_energy_figure(workloads, path):
@@ -93,14 +106,14 @@ def turn_energy_figure(workloads, path):
                 if (strategy, cache) not in runs:
                     continue
                 position = row if strategy in CACHE_OFF_ONLY else row + offset
-                ax.boxplot([dialogue_turn_energy(runs[strategy, cache][1])], positions=[position], widths=0.3,
+                ax.boxplot([dialogue_turn_energy([run for _, run in runs[strategy, cache]])], positions=[position], widths=0.3,
                            orientation="horizontal", patch_artist=True, manage_ticks=False,
                            boxprops={"facecolor": color, "edgecolor": INK, "linewidth": 0.5},
                            medianprops={"color": INK, "linewidth": 1.2},
                            whiskerprops={"color": INK, "linewidth": 0.6}, capprops={"color": INK, "linewidth": 0.6},
                            flierprops={"marker": "o", "markersize": 2.2, "markerfacecolor": color,
                                        "markeredgecolor": "none"})
-        turns = runs["full", True][1]["metadata"]["turns"]
+        turns = runs["full", True][0][1]["metadata"]["turns"]
         ax.set(title=f"{name} ({turns} turns)", xlabel="Energy per dialogue turn [J]", xlim=(0, None))
         ax.set_yticks(range(len(NAMES)), NAMES.values())
         ax.tick_params(axis="y", length=0)
@@ -115,14 +128,16 @@ def cumulative_figure(runs, path):
     plt = style()
     fig, ax = plt.subplots(figsize=(WIDTH, 1.9), layout="constrained")
     ends = []
-    for (strategy, cache), (_, run) in runs.items():
+    for (strategy, cache), replays in runs.items():
         if strategy not in COLORS:
             continue
-        curve = [e / 1000 for e in accumulate(per_turn(run))]
+        curve, low, high = ([e / 1000 for e in values] for values in cumulative_band([run for _, run in replays]))
+        if len(replays) > 1:
+            ax.fill_between(range(1, len(curve) + 1), low, high, color=COLORS[strategy], alpha=0.25, linewidth=0)
         ax.plot(range(1, len(curve) + 1), curve, color=COLORS[strategy], linewidth=1.5,
                 linestyle="-" if cache else (0, (4, 1.6)))
         ends.append([curve[-1], f"{NAMES[strategy]}, {'on' if cache else 'off'}"])
-    turns = next(iter(runs.values()))[1]["metadata"]["turns"]
+    turns = next(iter(runs.values()))[0][1]["metadata"]["turns"]
     # Direct labels at the line ends, moved apart where the lines end close together.
     ends.sort()
     gap, placed = 0.66, []
@@ -138,13 +153,14 @@ def cumulative_figure(runs, path):
 
 
 def main():
-    loaded = {length(runs): runs for runs in load().values()}
-    arms = {name: {key: arm_row(*key, run) for key, (_, run) in runs.items()} for name, runs in loaded.items()}
+    workloads = {length({arm: replays[0] for arm, replays in runs.items()}): runs for runs in load_replays().values()}
     (REPORT / "tables").mkdir(exist_ok=True)
-    (REPORT / "tables/rq2.tex").write_text("% Generated by report/build_assets.py. Do not edit.\n"
-                                           + rq2_table(arms["medium"], arms["long"]), encoding="utf-8")
-    turn_energy_figure(loaded, REPORT / "figures/rq2-turns.pdf")
-    cumulative_figure(loaded["long"], REPORT / "figures/rq4-cumulative.pdf")
+    (REPORT / "tables/rq2.tex").write_text(
+        "% Generated by report/build_assets.py. Do not edit.\n"
+        + rq2_table(usable_rows(workloads["medium"]), usable_rows(workloads["long"])), encoding="utf-8")
+    runs = {name: {arm: undisturbed(replays) for arm, replays in arms.items()} for name, arms in workloads.items()}
+    turn_energy_figure(runs, REPORT / "figures/rq2-turns.pdf")
+    cumulative_figure(runs["long"], REPORT / "figures/rq4-cumulative.pdf")
 
 
 if __name__ == "__main__":

@@ -4,8 +4,8 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from experiments.pipeline.dataset import arm_row, length, load
-from report.build_assets import rq2_table
+from experiments.pipeline.dataset import arm_row, length, load, load_replays
+from report.build_assets import cumulative_band, dialogue_turn_energy, rq2_table, usable_rows
 from report.md_to_tex import block, convert, inline, write
 
 
@@ -53,7 +53,7 @@ class TablesTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.runs = {length(runs): runs for runs in load().values()}
-        cls.arms = {n: {k: arm_row(*k, run) for k, (_, run) in runs.items()} for n, runs in cls.runs.items()}
+        cls.arms = {n: {k: [arm_row(*k, run)] for k, (_, run) in runs.items()} for n, runs in cls.runs.items()}
 
     def test_rq2_table(self):
         table = rq2_table(self.arms["medium"], self.arms["long"])
@@ -65,6 +65,27 @@ class TablesTest(unittest.TestCase):
         broken = {k: v for k, v in self.arms["long"].items() if k != ("batch_summary", True)}
         with self.assertRaises(KeyError):
             rq2_table(self.arms["medium"], broken)
+
+    def test_energy_is_the_mean_of_the_replays(self):
+        two = {k: [row, {**row, "energy_j": row["energy_j"] + 1000}] for k, [row] in self.arms["medium"].items()}
+        full = line(rq2_table(two, self.arms["long"]), "Full history")
+        self.assertTrue(full.startswith(r"Full history & 1\,121 & 2\,874 & 8/9 & 3/3 & 1\,105 &"), full)
+
+    def test_generated_table_leaves_out_the_disturbed_replay(self):
+        medium, long = (usable_rows(runs) for runs in load_replays().values())
+        self.assertEqual([len(medium["rolling_summary", False]), len(long["rolling_summary", False])], [3, 2])
+        self.assertIn(r"& 7\,646 &", line(rq2_table(medium, long), "Rolling summary"))
+
+    def test_figures_average_the_replays_and_show_the_range(self):
+        run = self.runs["medium"]["full", True][1]
+        doubled = {**run, "metadata": {**run["metadata"], "idle": {"raw_watts": 0.0}},
+                   "records": [{**r, "energy_j": 0.0} for r in run["records"]]}
+        single, both = dialogue_turn_energy([run]), dialogue_turn_energy([run, doubled])
+        self.assertEqual(len(single), 40)
+        self.assertAlmostEqual(both[0], single[0] / 2)
+        mean, low, high = cumulative_band([run, doubled])
+        self.assertEqual((len(mean), low[-1]), (50, 0.0))
+        self.assertAlmostEqual(mean[-1], high[-1] / 2)
 
 
 if __name__ == "__main__":
