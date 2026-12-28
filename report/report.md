@@ -197,7 +197,7 @@ It remains open whether summaries win once a conversation exceeds the context, a
 *Use of AI tools.* We used Claude (Anthropic) for the following tasks:
 
 - writing code for the experiment harness, the analysis and the figures, and integrating the software dependencies;
-- converting the report between Markdown and LaTeX and preparing its layout;
+- converting the report from Markdown to LaTeX, including the conversion script, and preparing its layout;
 - first drafts and language editing of the text, which the authors then rewrote in their own words and checked against the sources and the data;
 - grading the probe answers, as described in [@sec:design]. This is part of the method.
 

@@ -6,7 +6,7 @@ import unittest
 
 from experiments.pipeline.dataset import arm_row, length, load, load_replays
 from report.build_assets import cumulative_band, rq2_table, usable_rows
-from report.md_to_tex import block, convert, inline, write
+from report.md_to_tex import REPORT, block, convert, inline, write
 
 
 def line(table, name):
@@ -36,6 +36,12 @@ class ConverterTest(unittest.TestCase):
         self.assertIn(r"\section{Results}\label{sec:results}", files["results"])
         self.assertIn("\\item A.\n\\item b.\n", files["results"])
         self.assertNotIn("source", files["results"])
+
+    def test_committed_latex_matches_the_markdown(self):
+        files = convert((REPORT / "report.md").read_text(encoding="utf-8"))
+        committed = {path.stem: path.read_text(encoding="utf-8").partition("\n\n")[2]
+                     for path in (REPORT / "sections").glob("*.tex")}
+        self.assertEqual(committed, files, "run: python report/md_to_tex.py")
 
     def test_hand_edited_latex_is_not_overwritten(self):
         with tempfile.TemporaryDirectory() as directory:
