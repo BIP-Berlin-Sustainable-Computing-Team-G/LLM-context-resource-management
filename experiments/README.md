@@ -2,13 +2,13 @@
 
 ## What was run
 
-Everything ran on one Mac (Apple M5 Pro), each arm once.
+Everything ran on one Mac (Apple M5 Pro).
 
 | Question | Data | Analysis |
 |---|---|---|
-| RQ2, RQ4 | LoCoMo pipeline: 20 replays of two conversations (50 and 100 turns), all strategies × cache settings, energy and answers at once | `analyze.py` in their folders |
-| RQ3 | same 20 replays | its own script, reading the filtered tables |
-| RQ1 | own conversation with long replies, full history with and without cache (2 replays); LoCoMo full-history replays as a control | its own collection script; line fit from the LoCoMo analysis |
+| RQ2, RQ4 | LoCoMo pipeline: two conversations (50 and 100 turns), 20 arms (strategies × cache settings), 3 rounds = 60 replays, energy and answers at once | `analyze.py` in their folders |
+| RQ3 | the first of the 3 rounds | its own script, reading the filtered tables |
+| RQ1 | own conversation with long replies, full history with and without cache (2 replays, and 2 more rounds with CodeCarbon); LoCoMo full-history replays as a control | its own collection script; line fit from the LoCoMo analysis |
 
 ```
 data/raw/locomo → pipeline/process.py + judge grades → data/processed/locomo → rq2, rq3, rq4 (and the RQ1 control)
@@ -48,7 +48,12 @@ From the repository root. Processing, analysis, and unit tests need no model and
 .venv/bin/python -m experiments.rq3_tradeoff.analyze
 .venv/bin/python -m experiments.rq4_summary_breakeven.analyze
 
-# 3. Run the unit test suite
+# 3. Report: tables and figures, text to LaTeX, PDF
+.venv/bin/python -m report.build_assets
+.venv/bin/python report/md_to_tex.py
+tectonic report/main.tex --outdir scratch/report-build
+
+# 4. Run the unit test suite
 .venv/bin/python -m unittest discover -s experiments -t .
 ```
 
@@ -57,13 +62,17 @@ New measurement (protocol: [`notes/data-collection.md`](../notes/data-collection
 ```sh
 .venv/bin/python -u -m experiments.pipeline.run --dry-run        # mock server, no model
 .venv/bin/python -u -m experiments.pipeline.run --pilot          # real model, no energy, no sudo
-/usr/bin/caffeinate -im .venv/bin/python -u -m experiments.pipeline.run --measure --battery-percent 80
+/usr/bin/caffeinate -im .venv/bin/python -u -m experiments.pipeline.run --measure --round 2 --battery-percent 100
+/usr/bin/caffeinate -im .venv/bin/python -u -m experiments.rq1_energy_growth.collect collect --battery-percent 100
 ```
 
 `--measure` needs a clean git tree, AC power at a stable charge and the sudo
-password (powermetrics and CodeCarbon). It stops at the first failed check.
-New answers need new grades: `python -m experiments.pipeline.judge sheet <sheet.json> <invocation-id>`,
-give the sheet to the judge, then `judge import <sheet.json> <verdicts.json>`.
+password (powermetrics and CodeCarbon). It stops at the first failed check, which includes a missing CodeCarbon
+reading; the failed run goes to `data/raw/locomo_incomplete/`. The same command then continues the round with the
+missing arms (RQ1: add `--resume <invocation-id>`).
+Only answers that differ from the graded ones need new grades: `python -m experiments.pipeline.judge sheet <sheet.json>`,
+give the sheet to the judge, then `judge import <sheet.json> <verdicts.json>` (RQ1: the same two steps of
+`experiments.rq1_energy_growth.process`).
 
 ## Setup
 

@@ -20,6 +20,9 @@ re-sent, with and without cache reuse?
   repetitions, no separate pilot (6 more replays). Reason: machine time on the owner's Mac
   ([scope rule](../../notes/design.md#scope-fixed)). `text` was chosen before any measurement. Cache reuse
   and answer length are checked after the run.
+- **Repeats (2026-12-21):** two more rounds of the main data with CodeCarbon on, in `data/raw/rq1_cache_repeats/` and
+  `results/long_replies_repeats/`; not pooled with the first two replays
+  ([protocol](../../notes/data-collection.md#repeated-measurements-decided-2026-12-21-before-measuring)).
 - **Control:** the full-history replays on LoCoMo (50 and 100 turns, up to 6k
   tokens, short replies; [`notes/data-collection.md`](../../notes/data-collection.md)).
   Totals are not comparable with the main data: different replies and

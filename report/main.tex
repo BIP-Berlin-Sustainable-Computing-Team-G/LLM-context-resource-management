@@ -1,0 +1,47 @@
+% Final report, Springer LNCS. Text: report.md -> sections/ (md_to_tex.py). Tables, plots: build_assets.py.
+% Build from the repository root: tectonic report/main.tex --outdir scratch/report-build
+% On Overleaf: upload the report/ folder and compile main.tex.
+\documentclass[runningheads]{llncs}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,booktabs,tabularx,graphicx,xcolor,microtype,tikz,xurl}
+\usepackage[most]{tcolorbox}
+\usepackage[colorlinks,allcolors=blue!60!black]{hyperref}
+\usetikzlibrary{arrows.meta,positioning,fit}
+
+% \drafttrue shows the TODO boxes; \draftfalse (submission) stops with an error while any is left.
+\newif\ifdraft\drafttrue
+
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\definecolor{reused}{HTML}{9EC5F4}
+\definecolor{prefilled}{HTML}{EB6834}
+\setlength{\tabcolsep}{4pt}
+\newtcolorbox{todobox}[1][]{enhanced, before skip=4pt, after skip=4pt, boxsep=1mm, left=1mm, right=1mm, colback=yellow!12, colframe=orange!80!black, boxrule=0.8pt, arc=0pt,
+  valign=top, fontupper=\small, #1,
+  before upper={\ifdraft\else\errmessage{A TODO box is left in the text}\fi}}
+
+\begin{document}
+\title{Context Management and KV-Cache Reuse in Multi-Turn LLM Conversations: Energy and Answer Quality}
+\titlerunning{Context Management and KV-Cache Reuse: Energy and Quality}
+\author{Jan Bancerewicz\inst{1} \and Joanna Mielczarek\inst{1} \and Lena Bauer\inst{2} \and Valeriia Ivasheva\inst{2}}
+\authorrunning{J. Bancerewicz et al.}
+\institute{Gda\'nsk University of Technology, Gda\'nsk, Poland \and
+  Technische Universit\"at Berlin, Berlin, Germany}
+\maketitle
+
+\input{sections/abstract}
+\input{sections/introduction}
+\input{sections/background-and-related-work}
+\input{sections/experiment-design}
+\input{sections/experimental-infrastructure}
+\input{sections/results}
+\input{sections/discussion}
+\input{sections/conclusion-and-future-work}
+
+\bibliographystyle{splncs04}
+\bibliography{references}
+
+% Extra page, not part of the 8-10 pages.
+\clearpage
+\input{sections/author-contributions-and-ai-use}
+\end{document}

@@ -1,7 +1,7 @@
-"""RQ1 collection: full history on one long-reply conversation, one replay with and one without the cache.
+"""RQ1 collection: full history on one long-reply conversation, two rounds with and without the cache.
 
     data      generate and freeze the conversation (real model, no sudo)
-    collect   the two measured replays (powermetrics: needs sudo, AC power, stable charge)
+    collect   the four measured replays (powermetrics + CodeCarbon: needs sudo, AC power, stable charge)
 """
 
 import json
@@ -23,7 +23,7 @@ SEED = 42
 SYSTEM = ("Answer in at least 250 words, with a detailed explanation and an example.")
 
 CONFIG = Path("experiments/rq1_energy_growth/config.toml")
-EXPERIMENT = "rq1_cache"
+EXPERIMENT = "rq1_cache_repeats"  # the first two replays, without CodeCarbon, are in data/raw/rq1_cache
 
 STATS_DIR = Path("data/workloads/rq1_cache/stats")
 
@@ -101,6 +101,8 @@ def rq1_pipeline(dry_run=False, battery_percent=100, resume=None):
     cfg, _ = load_config(CONFIG)
     power_policy = None
     if not dry_run:
+        if not cfg["measurement"]["codecarbon_enabled"]:
+            raise ValueError("CodeCarbon must be enabled: every replay needs its reading")
         check_data(cfg)
         if experiment_git_dirty():
             raise RuntimeError("Commit the code and config before measuring (git tree is dirty)")

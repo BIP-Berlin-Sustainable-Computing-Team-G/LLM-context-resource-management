@@ -1,8 +1,9 @@
-"""RQ2/RQ4 re-run on LoCoMo: one replay per arm, energy and quality in the same replay.
+"""RQ2/RQ4 on LoCoMo: one replay per arm and round, energy and quality in the same replay.
 
     --dry-run   mock server, fake meter (scratch/dry-run/locomo)
     --pilot     real server, no energy, no sudo: cache and slot checks
-    --measure   real server, powermetrics + CodeCarbon (needs sudo, AC power)
+    --measure   real server, powermetrics + CodeCarbon (needs sudo, AC power); --round 2 or 3.
+                A stopped round continues with the same command: only the missing arms are measured.
 
 Protocol: notes/data-collection.md.
 """
@@ -25,7 +26,7 @@ from experiments.harness.context_strategies import (
     RollingMemoryStrategy, SlidingWindowStrategy,
 )
 from experiments.harness.energy import (
-    CodeCarbonRun, FakeMeter, PowermetricsMeter, Unmetered, decode_powermetrics, idle_baseline,
+    CodeCarbonRun, FakeMeter, PowermetricsMeter, Unmetered, codecarbon_mismatches, decode_powermetrics, idle_baseline,
 )
 from experiments.harness.records import environment, sha256, timestamp, write_json
 from experiments.harness.runner import check_power_state, environment_power, validate_power_measurement
@@ -34,6 +35,7 @@ from experiments.pipeline.build_workload import f1, recall
 
 CONFIG = Path("experiments/pipeline/config.toml")
 EXPERIMENT = "locomo"
+RAW_ROOT = Path("data/raw")
 CORRECT_RECALL = 0.5  # correct = at least half of the gold-answer tokens appear in the answer
 # Reuse with cache on (turns 2-12), reuse in slot 0 right after a summary in slot 1 (turns 12-13),
 # no reuse with cache off. Window drops are covered by unit tests.
@@ -102,13 +104,14 @@ def answer_tokens(client, workload):
     return int(round(median(lengths)))
 
 
-def arm_order(strategies, seed, cache_off_only=()):
+def arm_order(strategies, seed, cache_off_only=(), first=None):
     """Strategies in seeded order; each runs cache on and off in alternating order, except
-    strategies whose prompt changes every turn, which run with the cache off only."""
+    strategies whose prompt changes every turn, which run with the cache off only.
+    first: cache setting that goes first in each pair (default: drawn from the seed)."""
     rng = random.Random(seed)
     order = list(strategies)
     rng.shuffle(order)
-    first = rng.choice([True, False])
+    first = rng.choice([True, False]) if first is None else first
     return [(strategy, cache) for strategy in order
             for cache in ((False,) if strategy in cache_off_only else (first, not first))]
 
@@ -203,32 +206,54 @@ def sudo_probe(settings, log):
     log(f"CodeCarbon smoke test: {tracker.total['energy_j']:.1f} J at idle")
 
 
-def plan_arms(experiment, mode):
-    """[(workload_path, strategy, cache, limit)] for the whole invocation."""
+def plan_arms(experiment, mode, round_number):
+    """[(workload_path, strategy, cache, limit)] for one round (or the pilot).
+
+    Round 1 (2026-12-14) used an earlier config; its order is recorded in the raw files. Each later round has
+    its own order per conversation. Cache on went first in round 1, so even rounds start with cache off.
+    """
     if mode == "pilot":
         path = experiment["runs"][0]["workload"]
         return [(path, strategy, cache, limit) for (strategy, cache), limit in PILOT]
     return [(run["workload"], strategy, cache, None)
             for run in experiment["runs"]
-            for strategy, cache in arm_order(run["strategies"], experiment["seed"],
-                                             experiment.get("cache_off_only", ()))]
+            for strategy, cache in arm_order(
+                run["strategies"], f"{experiment['seed']}/round {round_number}/{Path(run['workload']).stem}",
+                experiment.get("cache_off_only", ()), first=round_number % 2 == 1)]
 
 
-def run(mode, *, config_path=CONFIG, battery_percent=None, log=print):
+def measured_arms(folder, round_number, config_hash):
+    """Arms of this round that already have a valid raw run."""
+    done = set()
+    for path in sorted(Path(folder).glob("*.json")):
+        meta = json.loads(path.read_text(encoding="utf-8"))["metadata"]
+        if meta.get("round", 1) == round_number:
+            if meta["config_sha256"] != config_hash:
+                raise ValueError(f"Round {round_number} was started with another config: {path}")
+            done.add((meta["workload_id"], meta["strategy"], meta["cache"]))
+    return done
+
+
+def run(mode, *, config_path=CONFIG, battery_percent=None, round_number=2, log=print):
     config, config_hash = load_config(config_path)
     settings = Settings(**config["measurement"])
     server = ServerConfig.from_dict(config["server"])
     experiment = config["experiment"]
     dry_run, metered = mode == "dry-run", mode in {"dry-run", "measure"}
     seed = experiment["seed"]
-    arms = plan_arms(experiment, mode)
+    arms = plan_arms(experiment, mode, round_number)
     workloads = {path: load_workload(path) for path in dict.fromkeys(path for path, *_ in arms)}
     name = EXPERIMENT + ("_pilot" if mode == "pilot" else "")
-    destination = Path("scratch/dry-run" if dry_run else "data/raw") / name
+    destination = (Path("scratch/dry-run") if dry_run else RAW_ROOT) / name
+    done = measured_arms(destination, round_number, config_hash) if mode == "measure" else set()
+    todo = [(index, arm) for index, arm in enumerate(arms, 1) if (workloads[arm[0]]["id"], *arm[1:3]) not in done]
+    if not todo:
+        raise ValueError(f"Round {round_number} is complete: all {len(arms)} arms are measured")
     verified = None if dry_run else server.verify()
     shared = {**environment(), "invocation_id": uuid4().hex, "mode": mode, "config_path": str(config_path),
               "config_sha256": config_hash, "config": config, "seed": seed,
-              "experiment": name, "dry_run": dry_run, "schema_version": 2,
+              "round": None if mode == "pilot" else round_number, "experiment": name, "dry_run": dry_run,
+              "schema_version": 2,
               "arm_order": [[workloads[path]["id"], strategy, cache] for path, strategy, cache, _ in arms]}
     if mode == "measure" and shared["git_dirty"]:
         raise RuntimeError("Commit the code and config before measuring (git tree is dirty)")
@@ -239,12 +264,13 @@ def run(mode, *, config_path=CONFIG, battery_percent=None, log=print):
         policy = battery_percent, power["power_mode"]
     meter = FakeMeter(settings.interval_ms) if dry_run else (
         PowermetricsMeter(settings.interval_ms) if metered else Unmetered(settings.interval_ms))
-    log(f"Invocation {shared['invocation_id']} ({mode}): {len(arms)} replays of "
-        f"{', '.join(w['id'] for w in workloads.values())}")
+    log(f"Invocation {shared['invocation_id']} ({mode}): {len(todo)} replays of "
+        f"{', '.join(w['id'] for w in workloads.values())}"
+        + ("" if mode == "pilot" else f", round {round_number}, {len(done)} of {len(arms)} arms already measured"))
     if mode == "measure":
         sudo_probe(settings, log)
     answers, counts, failures = {}, {}, []
-    for index, (path, strategy, cache, limit) in enumerate(arms, 1):
+    for index, (path, strategy, cache, limit) in todo:
         workload = workloads[path]
         with running_server(server, cache, verified, dry_run=dry_run) as (client, server_meta):
             if server_meta["cache_enabled"] != cache:
@@ -273,6 +299,8 @@ def run(mode, *, config_path=CONFIG, battery_percent=None, log=print):
                             limit=limit, counts=counts[path])
             power_after = environment_power()
             mismatches = validate(result["records"], cache)
+            if mode == "measure":
+                mismatches += codecarbon_mismatches(result["codecarbon"])
             if policy:
                 mismatches += validate_power_measurement(power_before, power_after, *policy)
             metadata = {**shared, **server_meta, "arm_index": index, "strategy": strategy, "cache": cache,
@@ -283,7 +311,9 @@ def run(mode, *, config_path=CONFIG, battery_percent=None, log=print):
                         "expected_battery_percent": battery_percent,
                         "powermetrics_command": getattr(meter, "command", None),
                         "measurement_mismatches": mismatches}
-            out = write_json(destination / f"{shared['invocation_id']}-{index:02d}.json",
+            # Failed measurements are kept, but apart from the valid ones.
+            folder = destination.with_name(name + "_incomplete") if mismatches and mode == "measure" else destination
+            out = write_json(folder / f"{shared['invocation_id']}-{index:02d}.json",
                              {"metadata": metadata, **result})
             log(f"[{index}/{len(arms)}] {workload['id']} {strategy} cache={'on' if cache else 'off'}: "
                 f"{summarize(result, mismatches)} -> {out}")
@@ -298,9 +328,10 @@ def summarize(result, mismatches):
     rows = result["records"]
     probes = [r for r in rows if r["correct"] is not None]
     summaries = [r for r in rows if r["kind"] == "summary"]
-    energy = sum(r["energy_j"] or 0 for r in rows)
+    seconds = rows[-1]["ended_unix_s"] - rows[0]["started_unix_s"]
+    # No energy here: the decision on a third round must not depend on the results.
     return (f"{sum(r['correct'] for r in probes)}/{len(probes)} probes, {len(summaries)} summaries "
-            f"({sum(r['hit_cap'] for r in summaries)} at cap), raw {energy:.0f} J, "
+            f"({sum(r['hit_cap'] for r in summaries)} at cap), {seconds:.0f} s, "
             f"{'OK' if not mismatches else f'{len(mismatches)} check failures'}")
 
 
@@ -312,13 +343,17 @@ def main():
     mode.add_argument("--measure", action="store_const", dest="mode", const="measure")
     parser.add_argument("--config", type=Path, default=CONFIG)
     parser.add_argument("--battery-percent", type=int, choices=range(1, 101), metavar="1-100")
+    parser.add_argument("--round", type=int, choices=(2, 3), help="round 1 was measured on 2026-12-14")
     args = parser.parse_args()
+    if args.mode == "measure" and args.round is None:
+        parser.error("--measure needs --round")
     if args.mode == "measure" and args.battery_percent is None:
         parser.error("--measure needs --battery-percent (the stable charge on AC, e.g. 80)")
     from experiments.rq2_strategies.first_version.run import mac_run_lock, sudo_session
     with mac_run_lock(), (sudo_session() if args.mode == "measure" else nullcontext()):
         try:
             invocation, failures = run(args.mode, config_path=args.config, battery_percent=args.battery_percent,
+                                       round_number=args.round or 2,
                                        log=lambda text: print(text, flush=True))
         except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as error:
             parser.exit(1, f"{error}\n")

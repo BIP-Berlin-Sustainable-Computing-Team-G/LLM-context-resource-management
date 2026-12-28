@@ -234,6 +234,14 @@ class CodeCarbonRun:
             }
 
 
+def codecarbon_mismatches(total):
+    """A measured replay needs a CodeCarbon reading (notes/data-collection.md, "Repeated measurements")."""
+    energy = (total or {}).get("energy_j")
+    if energy is None or not math.isfinite(energy) or energy <= 0:
+        return [f"No CodeCarbon reading: {total}"]
+    return []
+
+
 def idle_baseline(meter: EnergyMeter, seconds, *, dry_run=False):
     with meter.capture():
         start = time.time()

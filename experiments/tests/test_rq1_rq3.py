@@ -77,17 +77,39 @@ class TradeoffTest(unittest.TestCase):
 
 
 class CollectTest(unittest.TestCase):
-    """Lena's RQ1 collection, reduced to one replay per cache setting."""
+    """Lena's RQ1 collection: two rounds of both cache settings, CodeCarbon on."""
 
-    def test_schedule_is_one_conversation_with_and_without_cache(self):
+    def test_schedule_is_two_rounds_with_reversed_cache_order(self):
         from experiments.harness.runner import load_config, make_schedule
         from experiments.rq1_energy_growth.collect import CONFIG
 
         run = load_config(CONFIG)[0]["experiment"]
         blocks = make_schedule(run["conversations"], run["strategies"], run["turns"], run["cache"],
-                               run["repetitions"], run["seed"])
-        self.assertEqual(sorted((c.strategy, c.cache, c.turns) for b in blocks for c in b),
-                         [("full", False, 40), ("full", True, 40)])
+                               run["repetitions"], run["order_seed"])
+        self.assertEqual([[(c.strategy, c.cache, c.turns) for c in block] for block in blocks],
+                         [[("full", False, 40), ("full", True, 40)], [("full", True, 40), ("full", False, 40)]])
+        self.assertEqual(run["seed"], 42)
+
+    def test_codecarbon_settings_match_locomo(self):
+        from experiments.harness.runner import load_config
+        from experiments.pipeline.run import CONFIG as LOCOMO
+        from experiments.rq1_energy_growth.collect import CONFIG
+
+        rq1, locomo = (load_config(path)[0]["measurement"] for path in (CONFIG, LOCOMO))
+        self.assertIs(rq1["codecarbon_enabled"], True)
+        for key in ("codecarbon_country", "codecarbon_interval_seconds", "interval_ms", "idle_seconds",
+                    "cooldown_seconds", "warmup_turns"):
+            self.assertEqual(rq1[key], locomo[key])
+
+    def test_collection_refuses_to_run_without_codecarbon(self):
+        from experiments.rq1_energy_growth import collect
+
+        config, digest = collect.load_config(collect.CONFIG)
+        config["measurement"]["codecarbon_enabled"] = False
+        with patch.object(collect, "load_config", return_value=(config, digest)), \
+                patch.object(collect, "sudo_session", side_effect=AssertionError("asked for sudo")):
+            with self.assertRaisesRegex(ValueError, "CodeCarbon"):
+                collect.rq1_pipeline(battery_percent=80)
 
     def test_short_conversations_are_rejected(self):
         from experiments.rq1_energy_growth.collect import workload_failures
@@ -140,17 +162,38 @@ class Rq1ProcessTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 load_raw(directory, "w")
 
+    def test_repeats_need_codecarbon_and_complete_rounds(self):
+        from experiments.rq1_energy_growth.process import load_raw
+
+        def repeat(cache, repetition, carbon={"energy_j": 5.0, "emissions_kg": 0.001}):
+            run = self.run_with(cache)
+            run["metadata"]["condition"]["repetition"] = repetition
+            return {**run, "codecarbon": carbon}
+
+        with tempfile.TemporaryDirectory() as directory:
+            for repetition in (1, 2):
+                for cache in (True, False):
+                    self.write(directory, f"{repetition}{cache}.json", repeat(cache, repetition))
+            loaded = load_raw(directory, "w", rounds=2, codecarbon=True)
+            self.assertEqual({key: len(runs) for key, runs in loaded.items()}, {("full", True): 2, ("full", False): 2})
+            self.write(directory, "2True.json", repeat(True, 2, None))
+            with self.assertRaisesRegex(ValueError, "CodeCarbon"):
+                load_raw(directory, "w", rounds=2, codecarbon=True)
+            (Path(directory) / "2True.json").unlink()
+            with self.assertRaises(ValueError):
+                load_raw(directory, "w", rounds=2, codecarbon=True)
+
     def test_sheet_is_blind_and_grades_equal_answers_once(self):
         from experiments.rq1_energy_growth.process import build_sheet
 
-        runs = {("full", c): ("p", self.run_with(c)) for c in (True, False)}
+        runs = {("full", c): [("p", self.run_with(c))] for c in (True, False)}
         items = build_sheet(runs, self.WORKLOAD)
         self.assertEqual(sorted((i["task"], i["turn"], i["gold"]) for i in items),
                          [("open", 1, None), ("recall", 2, "A1")])
         self.assertNotIn("cache", json.dumps(items))
         recall = next(i for i in items if i["task"] == "recall")
         self.assertEqual(recall["evidence"], "The code is A1. Explain x.")
-        runs["full", True] = ("p", self.run_with(True, "B2"))
+        runs["full", True] = [("p", self.run_with(True, "B2"))]
         self.assertEqual(len(build_sheet(runs, self.WORKLOAD)), 3)
 
     def test_recall_and_open_grades_land_in_separate_tables(self):
@@ -160,7 +203,7 @@ class Rq1ProcessTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             for cache in (True, False):
                 self.write(directory, f"{cache}.json", self.run_with(cache))
-            runs = {("full", c): (Path(directory) / f"{c}.json", self.run_with(c)) for c in (True, False)}
+            runs = {("full", c): [(Path(directory) / f"{c}.json", self.run_with(c))] for c in (True, False)}
             sheet = build_sheet(runs, self.WORKLOAD)
             grades = grade_items(sheet, [{"id": i["id"], "correct": 1, "reason": "r"} for i in sheet])
             with self.assertRaises(ValueError):

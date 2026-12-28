@@ -1,11 +1,13 @@
 """LLM-judge grading of the LoCoMo probes: blind sheet out, 0/1 grades in.
 
 Protocol: notes/data-collection.md, "Quality grading by an LLM judge".
-    judge sheet  <sheet.json> <invocation-id> [...]   # items for the judge, without arm names
-    judge import <sheet.json> <verdicts.json>         # checks the verdicts and stores the grades
+    judge sheet  <sheet.json>                    # answers without a grade, without arm names
+    judge import <sheet.json> <verdicts.json>    # checks the verdicts and adds the grades
+An answer identical to a graded one (same conversation and probe) keeps its grade.
 """
 
 import argparse
+from datetime import date
 import json
 from pathlib import Path
 import random
@@ -43,15 +45,17 @@ def session_date(turns, number):
 
 
 def graded_records(runs):
-    for _, run in runs.values():
-        for record in run["records"]:
-            if record["kind"] == "turn" and record["expected"] is not None:
-                yield record
+    for replays in runs.values():
+        for _, run in replays:
+            for record in run["records"]:
+                if record["kind"] == "turn" and record["expected"] is not None:
+                    yield record
 
 
-def build_sheet(workloads, definitions):
-    """One item per distinct (conversation, probe, answer), shuffled; definitions = {workload_id: workload}."""
-    keys = sorted({(w, r["turn"], r["text"]) for w, runs in workloads.items() for r in graded_records(runs)})
+def build_sheet(workloads, definitions, graded=()):
+    """One item per distinct ungraded (conversation, probe, answer), shuffled; definitions = {workload_id: workload}."""
+    done = {(g["workload"], g["turn"], g["answer"]) for g in graded}
+    keys = sorted({(w, r["turn"], r["text"]) for w, runs in workloads.items() for r in graded_records(runs)} - done)
     random.Random(SEED).shuffle(keys)
     items = []
     for number, (workload_id, turn, answer) in enumerate(keys, 1):
@@ -86,6 +90,28 @@ def collect_grades(sheet, verdicts):
     return sorted(grades, key=lambda g: (g["workload"], g["turn"], g["answer"]))
 
 
+def add_grades(store, new, sheet_sha256, day):
+    """The stored grades plus new ones; existing grades never change."""
+    known = {(g["workload"], g["turn"], g["answer"]) for g in store["grades"]}
+    if known & {(g["workload"], g["turn"], g["answer"]) for g in new}:
+        raise ValueError("An answer is graded only once; build the sheet from the ungraded answers")
+    return {**store, "additions": [*store.get("additions", []),
+                                   {"date": day, "sheet_sha256": sheet_sha256, "grades": len(new)}],
+            "grades": sorted([*store["grades"], *new], key=lambda g: (g["workload"], g["turn"], g["answer"]))}
+
+
+def read_store(path, rules):
+    """Stored grades; new grades may only be added under the same judge and rules."""
+    store = json.loads(Path(path).read_text(encoding="utf-8"))
+    if (store["judge"], store["rules"]) != (JUDGE, rules):
+        raise ValueError(f"{path} was graded by another judge or with other rules")
+    return store
+
+
+def write_store(path, store):
+    Path(path).write_text(json.dumps(store, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
 def apply_grades(workloads, grades):
     """Use the judge's grade as `correct`; the automatic grade stays in `auto_correct`."""
     lookup = {(g["workload"], g["turn"], g["answer"]): g for g in grades}
@@ -103,7 +129,6 @@ def main():
     commands = parser.add_subparsers(dest="command", required=True)
     sheet = commands.add_parser("sheet")
     sheet.add_argument("sheet", type=Path)
-    sheet.add_argument("invocations", nargs="+")
     sheet.add_argument("--raw-dir", type=Path, default=Path("data/raw/locomo"))
     grades = commands.add_parser("import")
     grades.add_argument("sheet", type=Path)
@@ -113,8 +138,8 @@ def main():
     if args.command == "sheet":
         from experiments.pipeline.process import definitions, load_raw  # process imports this module
 
-        workloads = load_raw(args.raw_dir, args.invocations)
-        items = build_sheet(workloads, {w: d for w, (d, _) in definitions().items()})
+        items = build_sheet(load_raw(args.raw_dir), {w: d for w, (d, _) in definitions().items()},
+                            read_store(GRADES, RULES)["grades"])
         # Conversation and turn are only needed to join the grades; the judge gets the rules and the items.
         args.sheet.write_text(json.dumps({"rules": RULES, "items": items}, indent=1, ensure_ascii=False) + "\n",
                               encoding="utf-8")
@@ -122,11 +147,9 @@ def main():
     else:
         items = json.loads(args.sheet.read_text(encoding="utf-8"))["items"]
         collected = collect_grades(items, json.loads(args.verdicts.read_text(encoding="utf-8")))
-        args.output.parent.mkdir(parents=True, exist_ok=True)
-        args.output.write_text(json.dumps({"judge": JUDGE, "rules": RULES, "sheet_sha256": sha256(args.sheet),
-                                           "grades": collected}, indent=1, ensure_ascii=False) + "\n",
-                               encoding="utf-8")
-        print(f"{len(collected)} grades, {sum(g['correct'] for g in collected)} correct -> {args.output}")
+        write_store(args.output, add_grades(read_store(args.output, RULES), collected, sha256(args.sheet),
+                                            date.today().isoformat()))
+        print(f"{len(collected)} new grades, {sum(g['correct'] for g in collected)} correct -> {args.output}")
 
 
 if __name__ == "__main__":

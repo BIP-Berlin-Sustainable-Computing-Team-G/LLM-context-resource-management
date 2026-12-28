@@ -134,6 +134,65 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(config.command(False, verified, False),
                          config.command(True, verified, False) + ["--no-cache-prompt"])
 
+    def collect(self, output, carbon, *, blocks=None, enabled=True):
+        """Measured (not dry-run) collection with mock server and meters; returns (runs, server starts)."""
+        from contextlib import contextmanager
+        from unittest.mock import patch
+        from experiments.harness import runner
+
+        starts = []
+
+        @contextmanager
+        def server(config, cache, verified, *, dry_run):
+            starts.append(cache)
+            yield LlamaClient("http://mock", opener=MockLlama(cache)), {"cache_enabled": cache}
+
+        class Tracker(CodeCarbonRun):
+            def __init__(self, country, interval, *, dry_run=False):
+                super().__init__(country, interval, dry_run=True)
+                self.total = None if dry_run else carbon
+
+        conversation = Conversation("demo", "System", (Turn("alpha", "one"), Turn("beta", "two")))
+        blocks = blocks or [[Condition("full", True, 2, "energy", "demo", 1)]]
+        shared = {"dry_run": False, "seed": 42, "invocation_id": "a" * 32}
+        settings = Settings(cooldown_seconds=0, idle_seconds=0.01, codecarbon_enabled=enabled)
+        with patch.multiple(runner, running_server=server, CodeCarbonRun=Tracker,
+                            PowermetricsMeter=lambda *_: FakeMeter(100), environment_power=lambda: {}):
+            return list(runner.collect_runs(blocks, {"demo": conversation}, {"demo": "h"}, None, {}, settings,
+                                            shared, Path(output))), starts
+
+    def test_stable_charge_is_accepted_and_charging_is_not(self):
+        from experiments.harness.runner import check_power_state
+
+        state = "Now drawing from '{}'\n -InternalBattery-0 (id=1)\t{} present: true"
+        for percent, text in ((80, "80%; AC attached; not charging"), (100, "100%; charged; 0:00 remaining")):
+            check_power_state(state.format("AC Power", text), percent)
+        for source, text in (("AC Power", "100%; charging; 0:10 remaining"), ("AC Power", "99%; charged; 0:00 remaining"),
+                             ("AC Power", "100%; finishing charge; 0:00 remaining"),
+                             ("Battery Power", "100%; discharging; 9:00 remaining")):
+            with self.assertRaises(ValueError):
+                check_power_state(state.format(source, text), 100)
+
+    def test_replay_without_codecarbon_reading_fails(self):
+        with TemporaryDirectory() as directory:
+            raw = Path(directory) / "rq1"
+            with self.assertRaisesRegex(RuntimeError, "CodeCarbon"):
+                self.collect(raw, None)
+            self.assertEqual(list(raw.glob("*.json")), [])  # kept apart from the valid runs
+            self.assertEqual(len(list((Path(directory) / "rq1_incomplete").glob("*.json"))), 1)
+            self.assertEqual(len(self.collect(raw, {"energy_j": 3.0})[0]), 1)
+
+    def test_disabled_codecarbon_is_not_an_error_in_the_shared_runner(self):
+        with TemporaryDirectory() as directory:
+            self.assertEqual(len(self.collect(Path(directory) / "x", None, enabled=False)[0]), 1)
+
+    def test_every_block_starts_with_a_fresh_server(self):
+        blocks = [[Condition("full", cache, 2, "energy", "demo", rep) for cache in order]
+                  for rep, order in ((1, (False, True)), (2, (True, False)))]
+        with TemporaryDirectory() as directory:
+            _, starts = self.collect(Path(directory) / "x", {"energy_j": 3.0}, blocks=blocks)
+        self.assertEqual(starts, [False, True, True, False])
+
     def test_real_server_enables_slot_erase(self):
         config = ServerConfig("llama-server", "model.gguf", "", 12359, 18403, (), (), ("--no-cache-prompt",))
         self.assertIn("--slot-save-path", config.command(True, {"model_path": "/model.gguf"}, False))

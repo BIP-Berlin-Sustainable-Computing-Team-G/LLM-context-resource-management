@@ -1,0 +1,49 @@
+% Generated from report.md by md_to_tex.py (5205349048f44923). Edit report.md instead.
+
+\section{Results}\label{sec:results}
+
+This section reports the measurements. Section~\ref{sec:discussion} interprets them.
+
+\subsection{RQ1: Energy Growth with Conversation Length}\label{sec:rq1}
+
+\begin{todobox}[height=0.45\textheight]
+{\Large\bfseries TODO RQ1 (Lena):} your results, about 0.45 page including a figure. Write your text here.
+
+Data: \texttt{data/\allowbreak{}processed/\allowbreak{}rq1\_\allowbreak{}cache/} (long replies), \texttt{data/\allowbreak{}processed/\allowbreak{}locomo/} (control). Tables and figures: \texttt{experiments/\allowbreak{}rq1\_\allowbreak{}energy\_\allowbreak{}growth/\allowbreak{}results/}.
+
+Only numbers and plots here. The interpretation goes into your box in the Discussion.
+\end{todobox}
+
+\subsection{RQ2: Energy and Quality of the Strategies}\label{sec:rq2}
+
+\begin{table}[tb]
+\centering\small
+\caption{Idle-adjusted energy per conversation and correct probes (all and early), with the cache on and off. Mean of three rounds (rolling summary, long: two, as one idle measurement was faulty). The range is at most 5\% of the mean, except for periodic summary (medium, off: 9\%) and chunked window (long, off: 13\%). Grades were the same for both settings.}\label{tab:rq2}
+\input{tables/rq2}
+\end{table}
+
+\emph{Energy.} Without the cache, four of the five shortened histories used less energy than full history: 26--56\% less in the medium and 48--73\% less in the long conversation (Table~\ref{tab:rq2}). Rolling summary used more: 26\% in the medium conversation and 3--6\% in the long one. The cache reduced the energy of full history by 74--75\% (medium) and 84--85\% (long). With the cache on, all other strategies used more than full history in every round: chunked window 13--22\% (medium) and 17--21\% (long), batch summary 54--69\% and 72--80\%, periodic summary 80--85\% and 109--123\%.
+
+\emph{Quality.} No strategy had more correct answers than full history (8 of 9 and 14 of 18). Batch summary matched it in the medium conversation. All shortened histories answered fewer early probes, and rolling summary was least accurate. We checked the grades in two ways: with a stricter rule for the same judge, which rejects relative dates such as ``yesterday'', and with an automatic token match. Full history stays best or tied under both, but its long score drops to 8 and 7, and the order of the strategies in the middle changes.
+
+\subsection{RQ3: Best Combination of Strategy and Cache}\label{sec:rq3}
+
+\begin{todobox}[height=0.35\textheight]
+{\Large\bfseries TODO RQ3 (Valeriia):} your results, about 0.35 page including a figure. Write your text here.
+
+Data: \texttt{data/\allowbreak{}processed/\allowbreak{}locomo/}. Tables and figures: \texttt{experiments/\allowbreak{}rq3\_\allowbreak{}tradeoff/\allowbreak{}results/}.
+
+Only numbers and plots here. The interpretation goes into your box in the Discussion.
+\end{todobox}
+
+\subsection{RQ4: Payback of Summaries}\label{sec:rq4}
+
+Without caching, batch and periodic summaries paid back at turns 27--36 in the medium conversation and at turns 41--45 in the long one (Fig.~\ref{fig:rq4-cumulative}). Rolling summary never paid back: in the long conversation, its 99 summary calls alone used 5,888~J (77\% of its total energy). One reason is the length of the output: a regular answer had 22~tokens, a summary call 135 on average.
+
+With caching enabled, no summary strategy ever paid back, and in the long conversation the gap grew from 347--568~J at turn 50 to 803--1,315~J at turn 100. Most of this extra energy (79--95\%) went into the summary calls; another 3--15\% was spent because each rewrite invalidates the KV cache, so the next answer has to prefill the changed prompt again. In the long conversation, periodic summary's nine calls cost 1,156--1,194~J, more than the entire cached full-history run (1,072--1,115~J). A single summary call averaged 78--133~J, roughly the cost of 6--11 regular answers. Later answers did not become cheaper either (12.5--15.2~J vs. 11.9--13.9~J with full history), and the first answer after a rewrite cost 18--27~J, because it prefilled 359--624~tokens instead of 61--76.
+
+\begin{figure}[tb]
+\centering
+\includegraphics[width=\textwidth]{figures/rq4-cumulative.pdf}
+\caption{Cumulative energy in the long conversation, summary calls included, with the cache on (solid) and off (dashed). Lines: mean of the rounds; bands: range.}\label{fig:rq4-cumulative}
+\end{figure}

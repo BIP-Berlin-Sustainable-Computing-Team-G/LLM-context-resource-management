@@ -1,0 +1,44 @@
+% Generated from report.md by md_to_tex.py (b65c4b8476624b35). Edit report.md instead.
+
+\section{Experimental Infrastructure}\label{sec:infrastructure}
+
+Figure~\ref{fig:pipeline} shows the path from a dialogue to a result, Table~\ref{tab:system} the system under test.
+
+\begin{figure}[tb]
+\centering
+\input{figures/pipeline}
+\caption{From dialogue to result. Blue: data; grey: processing steps.}\label{fig:pipeline}
+\end{figure}
+
+\begin{table}[tb]
+\centering\small
+\caption{System under test.}\label{tab:system}
+\begin{tabularx}{\textwidth}{@{}lL@{}}
+\toprule
+Component & Configuration \\
+\midrule
+Machine & MacBook, Apple M5 Pro, 48~GiB unified memory, macOS 27.2.1 \\
+Server & \texttt{llama-server}, llama.cpp build 12359, Metal backend~\cite{llamacpp} \\
+Model & Qwen3.5-4B, \href{https://huggingface.co/bartowski/Qwen_Qwen3.5-4B-GGUF}{GGUF file}, 4-bit quantisation Q4\_K\_M, file hash checked~\cite{qwen35card} \\
+Settings & 2 slots of 16,384~tokens, reasoning off, temperature 0, seed 42 \\
+Meters & \texttt{powermetrics} (primary), CodeCarbon 3.2.8 (cross-check) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\emph{Server and harness.} Our Python harness builds the prompt for each strategy; the server only sees the result. Cache on and off differ only in the server option \texttt{-{}-no-cache-prompt}. A second cache for old prompts was disabled in both (\texttt{-{}-cache-ram 0}). Conversations run in slot 0 and summaries in slot 1, so a summary call does not overwrite the cached conversation.
+
+\emph{Origin of the data.} LoCoMo~\cite{maharana2024} is a \href{https://github.com/snap-research/locomo}{public dataset} of ten long dialogues between two people (licence CC BY-NC 4.0). It includes questions with reference answers and pointers to the evidence, which we use as probes. One person acts as the user, the model plays the other. We kept session dates and replaced photos by their captions. A rule fixed before any measurement selected the dialogues whose questions fill the most probe positions:
+
+\begin{itemize}
+\item medium: \texttt{conv-43}, 50~turns, 10~probes, up to 3,317~tokens;
+\item long: \texttt{conv-48}, 100~turns, 19~probes, up to 6,001~tokens.
+\end{itemize}
+
+One probe per dialogue is not graded, because its reference answer is wrong for our excerpt. This leaves 9 and 18.
+
+\emph{One replay.} Before every replay, we restart the server, discard three warm-up turns and check mains power and battery level (80\% in round 1, 100\% in rounds 2 and 3). After a pause of 15~s, in which we measure the idle power for 10~s (0.3--1.8~W), both slots are erased and all turns are replayed while the meters run. Cache reuse, answer lengths and power state are checked automatically, and everything is written to one JSON file.
+
+The random order had a fixed seed per round, and replays with and without the cache ran directly after each other. All 60 replays passed the checks. Round 1 was recorded in the night of 14 to 15 December 2026, rounds 2 and 3 on 21 December 2026. We requested a power sample every 100~ms and obtained one every 121~ms (median). For all replays we used, the total of CodeCarbon was 83--101\% of our value, although it does not subtract idle power and adds an estimate for memory (12--31\% of its total).
+
+\emph{Artifact.} Raw data, grades and scripts: \url{https://github.com/BIP-Berlin-Sustainable-Computing-Team-G/LLM-context-resource-management}. The commands in \texttt{experiments/\allowbreak{}README.\allowbreak{}md} regenerate all tables and plots; they need neither the model nor a Mac.

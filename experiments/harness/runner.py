@@ -14,7 +14,9 @@ import tomllib
 from uuid import uuid4
 
 from experiments.harness.context_strategies import BatchSummaryStrategy, Message, STRATEGIES
-from experiments.harness.energy import CodeCarbonRun, EnergyMeter, FakeMeter, PowermetricsMeter, Unmetered, idle_baseline
+from experiments.harness.energy import (
+    CodeCarbonRun, EnergyMeter, FakeMeter, PowermetricsMeter, Unmetered, codecarbon_mismatches, idle_baseline,
+)
 from experiments.harness.records import command_output, environment, sha256, timestamp, write_json
 from experiments.harness.server import ServerConfig, running_server
 from experiments.harness.workload import grade, load_conversation, load_frozen_set
@@ -263,7 +265,7 @@ def run_block(config_path, experiment, dry_run, *, quality_only=False, power_pol
     if dry_run:
         repetitions = dict.fromkeys(repetitions, 1)
 
-    blocks = make_schedule(by_id, strategies, lengths, caches, repetitions, seed)
+    blocks = make_schedule(by_id, strategies, lengths, caches, repetitions, run.get("order_seed", seed))
     invocation_id = resume or uuid4().hex
     shared = {
         **environment(), "invocation_id": invocation_id, "config_path": str(config_path),
@@ -296,7 +298,7 @@ def collect_runs(blocks, by_id, hashes, server, verified, settings, shared, dest
                 if skip:
                     skip -= 1
                     continue
-                if cache != condition.cache:
+                if cache != condition.cache or index == 1:  # every block starts with a fresh, warmed-up server
                     process.close()
                     cache = condition.cache
                     client, server_metadata = process.enter_context(
@@ -328,6 +330,8 @@ def collect_runs(blocks, by_id, hashes, server, verified, settings, shared, dest
                                 condition, settings, seed, counts or {})
                 power_after = environment_power()
                 mismatches = validate_measurement(result["records"], condition)
+                if settings.codecarbon_enabled and not dry_run and not unmetered:
+                    mismatches.extend(codecarbon_mismatches(result["codecarbon"]))
                 if power_policy:
                     mismatches.extend(validate_power_measurement(power_state, power_after, *power_policy))
                 metadata = {
@@ -340,7 +344,9 @@ def collect_runs(blocks, by_id, hashes, server, verified, settings, shared, dest
                     "resumed_after": resumed_after,
                     "measurement_mismatches": mismatches,
                 }
-                file = run_file(destination, invocation_id, block_index, index)
+                # Failed runs are kept, but apart from the valid ones.
+                folder = destination.with_name(destination.name + "_incomplete") if mismatches else destination
+                file = run_file(folder, invocation_id, block_index, index)
                 run = {"metadata": metadata, **result}
                 print(write_json(file, run), flush=True)
                 if mismatches:
@@ -373,7 +379,7 @@ def environment_power():
 def check_power_state(state, battery_percent):
     if not state or "Now drawing from 'AC Power'" not in state:
         raise ValueError(f"Connect the Mac to AC power. pmset: {state}")
-    if not re.search(rf"\b{battery_percent}%;\s*AC attached;\s*(?:not charging|charged)\b", state):
+    if not re.search(rf"\b{battery_percent}%;\s*(?:AC attached;\s*(?:not charging|charged)|charged)\b", state):
         raise ValueError(f"Expected a stable {battery_percent}% battery with AC attached. pmset: {state}")
 
 
