@@ -1,0 +1,18 @@
+% Generated from report.md by md_to_tex.py (8aef6fce5db59e7a). Edit report.md instead.
+
+\section{Introduction}\label{sec:introduction}
+
+A language model does not remember earlier requests. In a chat, the client sends the whole conversation again with every message, so the model processes the same tokens many times. In real ChatGPT conversations, such repeated tokens caused up to 99\% of the prompt processing cost~\cite{gao2024}.
+
+There are two ways to avoid this work. The server can keep the key-value (KV) cache~\cite{kwon2023} of the previous turn and reuse it for the unchanged part of the prompt. Or the client can send less history, for example the last turns or a summary. But a window or a summary changes the beginning of the prompt, which the cache could have reused, and it can lose facts that are needed later. We ask: \emph{how much energy can context management and KV-cache reuse save in multi-turn conversations, and what does it cost in answer quality?} We split this into four questions:
+
+\begin{itemize}
+\item RQ1: How does energy per turn grow with conversation length when the full history is sent again, with and without cache reuse?
+\item RQ2: How do context strategies (full history, sliding window, summarised history) compare in energy and answer quality?
+\item RQ3: Which combination of context management strategy and KV-cache reuse gives the best trade-off between energy consumption and answer quality?
+\item RQ4: What is the net energy cost of summarisation, and after how many turns does it break even with prefix-cached full history?
+\end{itemize}
+
+We expected that energy per turn grows linearly without reuse (H1), that shorter prompts save energy only when the cache is off (H2), that no combination is best at every length (H3), and that summaries add decode work and invalidate the cached prefix, so that they pay back only after a long break-even length (H4).
+
+Our contribution is a joint measurement of energy and answer quality for six strategies over 50 and 100~turns on a local machine, with public data and scripts. Section~\ref{sec:background} covers concepts and related work, Sect.~\ref{sec:design} and Sect.~\ref{sec:infrastructure} the experiment, Sect.~\ref{sec:results} the results and Sect.~\ref{sec:discussion} their discussion. Section~\ref{sec:conclusion} concludes.

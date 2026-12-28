@@ -1,0 +1,38 @@
+% Generated from report.md by md_to_tex.py (e9cd31e568ac8c8b). Edit report.md instead.
+
+\section{Experiment Design}\label{sec:design}
+
+We replayed the same conversations with the strategies in Table~\ref{tab:strategies}, with the cache on and off. Full history at the same cache setting is the baseline. Sliding window and rolling summary change the prompt right after the system prompt on every turn, so a cache could reuse about 100~tokens at most; we measured them only with the cache off. This gives 10 configurations per conversation, each replayed three times (60 replays).
+
+\begin{table}[tb]
+\centering\small
+\caption{Context strategies. All summaries use the same instruction (at most 200 words, limit 512~tokens).}\label{tab:strategies}
+\begin{tabularx}{\textwidth}{@{}lLl@{}}
+\toprule
+Strategy & History in the prompt & Cache \\
+\midrule
+Full history & all earlier turns & on, off \\
+Sliding window & the last 5~turns & off \\
+Chunked window & grows to 15~turns, then the oldest 5 are dropped at once & on, off \\
+Batch summary & memory and later turns; rewritten when the turns older than the last 5 exceed 512~tokens & on, off \\
+Periodic summary & memory and later turns; rewritten every 10~turns & on, off \\
+Rolling summary & memory, rewritten after every turn, and the latest turn & off \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\emph{Controlled conditions.} The history is frozen: it contains the replies from the dataset, not the generated ones, so a wrong answer cannot change later prompts. Answers to dialogue turns have a fixed length, the median reply length of the conversation (26~tokens for medium, 22 for long). Decoding is greedy.
+
+\emph{Energy.} We measured the power \emph{P} of CPU, GPU and neural engine with the macOS tool \texttt{powermetrics} and attributed it to requests by the time \emph{$\Delta$t} that a power sample overlaps with a request:
+
+\input{figures/eq-energy}
+
+The energy of a conversation is the sum over all answers \emph{and} all summary calls. The power values are estimates by the operating system, not readings of an external meter. As a cross-check, \href{https://github.com/mlco2/codecarbon}{CodeCarbon} recorded the total energy of each replay.
+
+\emph{Quality.} At fixed turns, a \emph{recall probe} asks for an earlier fact: a recent one (1--4~turns back), a middle one (5--11) or an early one (at least 16). The number of correct probes is the useful work of a conversation. An LLM judge (\href{https://www.anthropic.com/claude/sonnet}{Claude Sonnet 5.5}) graded each answer as correct or wrong, without knowing the strategy or the cache setting. The answers were identical in all three rounds, and so are the grades.
+
+\emph{Repetitions.} We measured in three rounds, each with all configurations in a new random order. Strategies are compared within a round, and we only name a difference if it has the same sign in every valid round. Between the rounds, the energy of a configuration varied by 2--5\% with the cache and by up to 13\% without it. For RQ4 we also need a safety margin: a summary has \emph{paid back} from the turn after which the conversation stays more than 10.4\% cheaper than with full history (5.2\% with the cache on). This is how much repeated runs varied in an earlier pilot.
+
+\begin{todobox}[]
+{\bfseries TODO RQ1 (Lena):} the long-reply conversation used for RQ1, Write your text here.
+\end{todobox}

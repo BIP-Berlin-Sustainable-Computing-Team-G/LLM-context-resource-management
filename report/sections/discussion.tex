@@ -1,0 +1,33 @@
+% Generated from report.md by md_to_tex.py (a3d4908e25077648). Edit report.md instead.
+
+\section{Discussion}\label{sec:discussion}
+
+This section interprets the results for each question and names their limits.
+
+\emph{RQ1: Energy growth.}
+
+\begin{todobox}[height=0.15\textheight]
+{\Large\bfseries TODO RQ1 (Lena):} what your results mean and whether H1 holds, about 0.15 page. Write your text here.
+\end{todobox}
+
+\emph{RQ2: Shorter prompts or cache reuse.} H2 holds for energy in our measurements: a shorter history saved energy only when the cache was off, and rolling summary not even then. The number of prefilled tokens shows why. Without the cache, full history prefilled 302,009~tokens in the long conversation, so cutting the history removes a lot of work. With the cache it prefilled only 6,397, and there is almost nothing left to cut. A shorter history can then even cost more: every time the chunked window drops old turns, the beginning of the prompt changes and the server has to prefill the rest again, 17,065~tokens in total. This explains almost all of its extra energy. Summaries change the prompt in the same way, and writing them costs even more.
+
+As expected, windows lost early facts; the two early answers that the sliding window got right are dates that the model probably guessed. Summaries lost whole early facts too, not only details. Every rewrite can drop a fact, which fits the poor result of rolling summary. The order of the strategies in the middle is not reliable: it changes with the grading rule, and one probe is worth 6 to 11 percentage points.
+
+In practice, windows and infrequent summaries become useful if a server drops the cache between turns, at a cost in quality.
+
+\emph{RQ3: Best trade-off.}
+
+\begin{todobox}[height=0.15\textheight]
+{\Large\bfseries TODO RQ3 (Valeriia):} what your results mean and whether H3 holds, about 0.15 page. Write your text here.
+\end{todobox}
+
+\emph{RQ4: When summaries pay back.} H4 holds in part. Without the cache, batch and periodic summary break even and rolling summary does not, as expected. Against cached full history there is no break-even within 100~turns. Both costs we expected are there, but the summary calls cost much more than prefilling the changed prompt again. Answers after a summary are also not cheaper than with full history, so no saving can pay for the calls. This may change when the history no longer fits into the context, which we did not measure.
+
+\emph{Threats to validity: statistical.} Each configuration was measured three times, as in the study by Fernandez et al.~\cite{fernandez2025}, and all differences we report had the same sign in every valid round. We give ranges and no significance test. The rounds were measured on two days, so the ranges also contain changes of the machine between the days.
+
+\emph{Threats to validity: internal.} We controlled order, warm-up, idle power, power supply and decode length. Background processes and temperature may still matter.
+
+\emph{Threats to validity: construct.} Memory, display and power supply losses are not measured, so absolute values are too low for the whole machine. Quality rests on 9 and 18~probes and one LLM judge without a human second rater; 13 of the 18 long probes ask for dates. With a frozen history, generated answers are never reused, so the cache may save more in a real chat.
+
+\emph{Threats to validity: external.} We tested two dialogues, one small model, one engine, one machine and one user, with our choice of window sizes. The model may have seen LoCoMo in training.

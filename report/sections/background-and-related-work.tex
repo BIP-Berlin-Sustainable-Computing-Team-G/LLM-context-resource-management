@@ -1,0 +1,23 @@
+% Generated from report.md by md_to_tex.py (2c6f331e56ae5b33). Edit report.md instead.
+
+\section{Background and Related Work}\label{sec:background}
+
+\emph{Prefill, decode and the KV cache.} A model answers a request in two phases. In the \emph{prefill} phase it processes all prompt tokens in parallel; in the \emph{decode} phase it writes the answer token by token. For every token, attention layers store a key and a value vector. This KV cache lets later tokens attend to earlier ones without computing them again~\cite{kwon2023}. Decoding costs more energy per token than prefill and dominates the total unless answers are short~\cite{fernandez2025}.
+
+In a chat, the prompt keeps growing. If every turn adds \emph{n} tokens, the prompt at turn \emph{t} has about \emph{n$\cdot$t} tokens. Without reuse, prefill work grows linearly per turn and quadratically per conversation, to about \emph{n$\cdot$T$^2$}/2~tokens after \emph{T} turns.
+
+\emph{Memory.} In our model, Qwen3.5-4B~\cite{qwen35card}, 24 of 32 layers use linear attention with a state of fixed size~\cite{yang2025}; the other 8 are full-attention layers with 4 key-value heads of dimension 256. With 16-bit values, one token takes 2 $\times$ 8 $\times$ 4 $\times$ 256 $\times$ 2 bytes = 32~KiB. Our longest prompt has 6,001~tokens and needs about 188~MiB.
+
+\emph{Prefix reuse.} The cached values of a token depend on all tokens before it~\cite{kwon2023}. They can be reused only as far as the new prompt starts with exactly the same tokens (Fig.~\ref{fig:prefix}). Full history only appends, so almost everything is reusable. A sliding window drops its oldest turn every time, so reuse ends after the system prompt. A window cut in larger steps, or a summary rewritten only now and then, keeps a stable prefix between two changes.
+
+\begin{figure}[tb]
+\centering
+\input{figures/prefix}
+\caption{Schematic of the prompt at one turn. Blue parts are identical to the previous prompt and can be reused; orange parts must be prefilled.}\label{fig:prefix}
+\end{figure}
+
+\emph{Related work on cache reuse.} PagedAttention stores the KV cache in blocks that requests can share, but in their chatbot experiment the authors do not keep it between rounds, because it would take space from other requests~\cite{kwon2023}. SGLang reuses common prefixes automatically~\cite{zheng2024sglang}. CachedAttention is closest to our setting: it saves the cache between the turns of a conversation and cuts inference cost by up to 70\%~\cite{gao2024}. None of them reports energy.
+
+\emph{Related work on energy.} Fernandez et al. show that the effect of an optimisation depends on workload, software and hardware~\cite{fernandez2025}, but they do not study reuse between turns. Zine et al. find in a preprint that prefix caching reduces energy in most, but not all cases~\cite{zine2026}. They do not score the quality of their multi-turn workloads.
+
+\emph{Related work on quality.} Models use information in the middle of a long context less reliably than at its beginning or end~\cite{liu2024}, so full history is not automatically the most accurate choice. LoCoMo provides long dialogues with questions about earlier facts~\cite{maharana2024}.

@@ -1,0 +1,20 @@
+% Generated from report.md by md_to_tex.py (ab3b541df014a835). Edit report.md instead.
+
+\begin{abstract}
+
+In a multi-turn conversation, the whole history is sent to the language model again on every turn. Without caching, every message therefore costs more than the one before, and the cost of the whole conversation grows quadratically. Two techniques can reduce this cost:
+
+\begin{itemize}
+\item KV-cache optimisation: reusing the \href{https://doi.org/10.1145/3600006.3613165}{key-value (KV) cache} of the previous turn on the server
+\item Context optimisation: shortening the history with a window or a summary.
+\end{itemize}
+
+We measured how much energy they save and what they cost in answer quality. On an Apple M5 Pro, \href{https://huggingface.co/Qwen/Qwen3.5-4B}{Qwen3.5-4B} replayed two \href{https://doi.org/10.18653/v1/2024.acl-long.747}{LoCoMo} dialogues of 50 and 100~turns with six context strategies. Each configuration was measured three times. Reusing the KV cache saved the most: with full history, it reduced the energy of the 50-turn conversation by 74--75\% and of the 100-turn conversation by 84--85\%, without changing the grade of any answer. Windows and infrequent summaries saved 26--73\%, but only when the cache was off, and they lost early facts. With the cache on, every shortened history we measured used 13--123\% more energy than full history, and no summary paid back within 100~turns.
+
+\begin{todobox}[]
+{\bfseries TODO RQ1 (Lena) and RQ3 (Valeriia):} one sentence each for the abstract - about key insights from your experiments.
+\end{todobox}
+
+\keywords{LLM inference \and energy efficiency \and KV cache \and multi-turn conversation}
+
+\end{abstract}
