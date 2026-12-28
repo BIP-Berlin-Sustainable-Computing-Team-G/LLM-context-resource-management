@@ -48,7 +48,12 @@ From the repository root. Processing, analysis, and unit tests need no model and
 .venv/bin/python -m experiments.rq3_tradeoff.analyze
 .venv/bin/python -m experiments.rq4_summary_breakeven.analyze
 
-# 3. Run the unit test suite
+# 3. Report: tables and figures, text to LaTeX, PDF
+.venv/bin/python -m report.build_assets
+.venv/bin/python report/md_to_tex.py
+tectonic report/main.tex --outdir scratch/report-build
+
+# 4. Run the unit test suite
 .venv/bin/python -m unittest discover -s experiments -t .
 ```
 

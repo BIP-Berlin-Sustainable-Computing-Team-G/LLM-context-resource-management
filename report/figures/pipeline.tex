@@ -1,0 +1,20 @@
+\begin{tikzpicture}[font=\scriptsize, node distance=5mm and 6.5mm,
+  box/.style={draw=black!65, fill=black!4, align=center, minimum height=10mm, text width=23mm, inner sep=2pt},
+  data/.style={box, fill=reused!35}, >={Stealth[length=1.6mm]}, every path/.style={draw=black!65}]
+\node[data] (locomo) {LoCoMo dialogues};
+\node[box, right=of locomo] (build) {workload builder:\\pick turns, add probes};
+\node[box, right=of build] (harness) {replay harness:\\context strategy};
+\node[box, right=of harness] (server) {\texttt{llama-server}\\slot 0: chat\\slot 1: summaries};
+\node[box, below=of server] (meter) {\texttt{powermetrics},\\CodeCarbon};
+\node[data, below=of harness] (raw) {raw data:\\one JSON per replay};
+\node[box, left=of raw] (filter) {checks, filter,\\judge grades};
+\node[data, left=of filter] (tables) {tables and figures};
+\draw[->] (locomo) -- (build);
+\draw[->] (build) -- (harness);
+\draw[<->] (harness) -- (server);
+\draw[dashed] (server) -- (meter);
+\draw[->] (harness) -- (raw);
+\draw[->] (meter) -- (raw);
+\draw[->] (raw) -- (filter);
+\draw[->] (filter) -- (tables);
+\end{tikzpicture}

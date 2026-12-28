@@ -1,0 +1,16 @@
+% Which part of the prompt can be reused from the previous turn. Schematic, widths are not to scale.
+\begin{tikzpicture}[x=1mm,y=1mm,font=\scriptsize]
+\newcommand{\seg}[5]{\draw[fill=#1,draw=white,line width=0.8pt] (#2,#4) rectangle (#3,#4+4.6);
+  \node at ({(#2+#3)/2},#4+2.3) {\strut #5};}
+\newcommand{\rowname}[2]{\node[anchor=east] at (37,#1+2.3) {\strut #2};}
+\rowname{16.5}{Full history}
+\seg{reused}{38}{49}{16.5}{system}\seg{reused}{49}{103}{16.5}{all earlier turns}\seg{prefilled}{103}{120}{16.5}{new turn}
+\rowname{11}{Sliding window}
+\seg{reused}{38}{49}{11}{system}\seg{prefilled}{49}{72}{11}{last 5 turns}\seg{prefilled}{72}{89}{11}{new turn}
+\rowname{5.5}{Chunked window, summary}
+\seg{reused}{38}{49}{5.5}{system}\seg{reused}{49}{86}{5.5}{window, or memory + turns}\seg{prefilled}{86}{103}{5.5}{new turn}
+\rowname{0}{\dots\ at a cut or rewrite}
+\seg{reused}{38}{49}{0}{system}\seg{prefilled}{49}{86}{0}{window, or memory + turns}\seg{prefilled}{86}{103}{0}{new turn}
+\draw[fill=reused,draw=none] (38,-4.5) rectangle (41,-2); \node[anchor=west] at (41.5,-3.25) {\strut can be reused};
+\draw[fill=prefilled,draw=none] (66,-4.5) rectangle (69,-2); \node[anchor=west] at (69.5,-3.25) {\strut must be prefilled};
+\end{tikzpicture}

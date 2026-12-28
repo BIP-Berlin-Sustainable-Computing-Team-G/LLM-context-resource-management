@@ -19,6 +19,6 @@ Student research project (Sustainable Computing, TU Berlin, Erasmus, 2026/27).
 | [`experiments/`](experiments/) | what was run and how to reproduce it |
 | [`papers/`](papers/) | the four papers with our summaries |
 | [`poster/`](poster/) | Phase 1 poster |
-| [`report/`](report/) | Phase 2 report (Typst). RQ2 and RQ4 still describe the first version; the final data is not integrated yet. |
+| [`report/`](report/) | Phase 2 report (LaTeX, Springer LNCS). Write in `report.md`; `md_to_tex.py` turns it into `sections/`. RQ1 and RQ3 are open boxes for Lena and Valeriia. |
 
 Course brief: [`BIP-note-topic-requirements.txt`](BIP-note-topic-requirements.txt). Repository rules: [`CLAUDE.md`](CLAUDE.md).

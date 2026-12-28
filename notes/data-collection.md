@@ -111,7 +111,7 @@ beyond the pilot CV. Decided by the measurement owner on 2026-12-14.
   prompts (common message prefix with the previous request). Batch summary
   keeps a stable prefix between rewrites, so it runs with cache on and off.
 - **Lengths:** medium = the 50-turn `conv-43` workload; long = 100 turns
-  (80 dialogue exchanges + 20 probes) from another conversation. Long
+  (81 dialogue exchanges + 19 probes, 18 graded) from another conversation. Long
   probes repeat the medium layout shifted by 50 turns (turns 6 … 50 and
   56 … 100), same distance classes. The long conversation is chosen by the
   same rule among the other nine.
