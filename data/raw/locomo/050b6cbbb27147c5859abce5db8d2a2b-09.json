@@ -1,0 +1,3995 @@
+{
+  "metadata": {
+    "git_commit": "7713a9f37d0a270aa82ee616fdf6c955a8c880f0",
+    "git_dirty": false,
+    "macos_version": "27.2.1",
+    "macos_build": "26B131",
+    "architecture": "arm64",
+    "chip": "Apple M5 Pro",
+    "memory_bytes": "51539607552",
+    "power_state": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=24576099)\t100%; charged; 0:00 remaining present: true",
+    "power_mode": "Battery Power:\n Sleep On Power Button 1\n powermode            1\n standby              1\n ttyskeepawake        1\n hibernatemode        3\n powernap             1\n hibernatefile        /var/vm/sleepimage\n displaysleep         2\n womp                 0\n networkoversleep     0\n sleep                1\n lessbright           1\n tcpkeepalive         1\n disksleep            10\nAC Power:\n Sleep On Power Button 1\n powermode            0\n standby              1\n ttyskeepawake        1\n hibernatemode        3\n powernap             1\n hibernatefile        /var/vm/sleepimage\n displaysleep         20\n womp                 1\n networkoversleep     0\n sleep                1\n tcpkeepalive         1\n disksleep            10",
+    "python": "3.14.0",
+    "packages": {
+      "Authlib": "1.9.10",
+      "Pygments": "2.21.0",
+      "RapidFuzz": "3.14.6",
+      "annotated-doc": "0.0.7",
+      "annotated-types": "0.8.0",
+      "arrow": "1.4.0",
+      "certifi": "2026.10.23",
+      "cffi": "2.1.1",
+      "charset-normalizer": "3.5.2",
+      "click": "8.5.1",
+      "codecarbon": "3.2.8",
+      "contourpy": "1.4.0",
+      "cryptography": "50.0.2",
+      "cycler": "0.12.1",
+      "fonttools": "4.68.0",
+      "idna": "3.20",
+      "joserfc": "1.8.0",
+      "kiwisolver": "1.5.1",
+      "markdown-it-py": "4.3.0",
+      "matplotlib": "3.11.2",
+      "mdurl": "0.1.2",
+      "numpy": "2.5.5",
+      "nvidia-ml-py": "13.615.71",
+      "packaging": "26.3",
+      "pandas": "3.1.1",
+      "pillow": "13.0.0",
+      "pip": "25.2",
+      "prometheus_client": "0.26.0",
+      "prompt_toolkit": "3.0.53",
+      "psutil": "7.2.2",
+      "py-cpuinfo": "9.0.0",
+      "pycountry": "26.2.16",
+      "pycparser": "3.12",
+      "pydantic": "2.14.4",
+      "pydantic_core": "2.50.5",
+      "pyparsing": "3.3.3",
+      "python-dateutil": "4.0.0",
+      "questionary": "2.1.1",
+      "requests": "2.34.2",
+      "rich": "15.0.0",
+      "shellingham": "1.5.4",
+      "typer": "0.29.2",
+      "typing-inspection": "0.4.5",
+      "typing_extensions": "4.16.0",
+      "tzdata": "2026.6",
+      "urllib3": "2.8.0",
+      "wcwidth": "0.9.4"
+    },
+    "invocation_id": "050b6cbbb27147c5859abce5db8d2a2b",
+    "mode": "measure",
+    "config_path": "experiments/pipeline/config.toml",
+    "config_sha256": "fc3a82643389fb2683e54e6bbe21cde420a9b3dc2152b8bf319c2e3e810fa622",
+    "config": {
+      "server": {
+        "binary": "/opt/homebrew/bin/llama-server",
+        "build": 12359,
+        "model_path": "~/Models/Qwen_Qwen3.5-4B-Q4_K_M.gguf",
+        "model_sha256": "13c16f426047e2de38cd075bdade4a7bcbc8c774384876f677740cda65f8a983",
+        "port": 18403,
+        "slots": 2,
+        "flags": [
+          "--no-mmproj",
+          "--ctx-size",
+          "32768",
+          "--no-context-shift",
+          "--cache-ram",
+          "0"
+        ],
+        "cache_on_flags": [],
+        "cache_off_flags": [
+          "--no-cache-prompt"
+        ]
+      },
+      "measurement": {
+        "probe_max_tokens": 64,
+        "summary_max_tokens": 512,
+        "summary_every": 10,
+        "window_k": 10,
+        "window_step": 5,
+        "summary_prompt": "You maintain the memory of a conversation between two friends. The previous memory is the authoritative record: keep every fact in it (names, dates, places, events, numbers) unless a new turn corrects it. Add the important new facts from the new turns, with their dates. Write compact bullet points, at most 200 words. Return only the memory.",
+        "cooldown_seconds": 15,
+        "idle_seconds": 10,
+        "interval_ms": 100,
+        "codecarbon_country": "DEU",
+        "codecarbon_interval_seconds": 10,
+        "warmup_turns": 3,
+        "sliding_k": 5,
+        "batch_k_recent": 5,
+        "batch_token_budget": 512
+      },
+      "experiment": {
+        "seed": 42,
+        "output_dir": "data/raw/locomo",
+        "cache_off_only": [
+          "sliding_window",
+          "rolling_summary"
+        ],
+        "runs": [
+          {
+            "workload": "data/workloads/locomo/workload.json",
+            "strategies": [
+              "full",
+              "chunked_window",
+              "periodic_summary",
+              "sliding_window",
+              "batch_summary",
+              "rolling_summary"
+            ]
+          },
+          {
+            "workload": "data/workloads/locomo/workload-long.json",
+            "strategies": [
+              "full",
+              "chunked_window",
+              "periodic_summary",
+              "sliding_window",
+              "batch_summary",
+              "rolling_summary"
+            ]
+          }
+        ]
+      }
+    },
+    "seed": 42,
+    "round": 3,
+    "experiment": "locomo",
+    "dry_run": false,
+    "schema_version": 2,
+    "arm_order": [
+      [
+        "locomo-conv-43",
+        "full",
+        true
+      ],
+      [
+        "locomo-conv-43",
+        "full",
+        false
+      ],
+      [
+        "locomo-conv-43",
+        "rolling_summary",
+        false
+      ],
+      [
+        "locomo-conv-43",
+        "sliding_window",
+        false
+      ],
+      [
+        "locomo-conv-43",
+        "batch_summary",
+        true
+      ],
+      [
+        "locomo-conv-43",
+        "batch_summary",
+        false
+      ],
+      [
+        "locomo-conv-43",
+        "chunked_window",
+        true
+      ],
+      [
+        "locomo-conv-43",
+        "chunked_window",
+        false
+      ],
+      [
+        "locomo-conv-43",
+        "periodic_summary",
+        true
+      ],
+      [
+        "locomo-conv-43",
+        "periodic_summary",
+        false
+      ],
+      [
+        "locomo-conv-48",
+        "full",
+        true
+      ],
+      [
+        "locomo-conv-48",
+        "full",
+        false
+      ],
+      [
+        "locomo-conv-48",
+        "periodic_summary",
+        true
+      ],
+      [
+        "locomo-conv-48",
+        "periodic_summary",
+        false
+      ],
+      [
+        "locomo-conv-48",
+        "chunked_window",
+        true
+      ],
+      [
+        "locomo-conv-48",
+        "chunked_window",
+        false
+      ],
+      [
+        "locomo-conv-48",
+        "rolling_summary",
+        false
+      ],
+      [
+        "locomo-conv-48",
+        "sliding_window",
+        false
+      ],
+      [
+        "locomo-conv-48",
+        "batch_summary",
+        true
+      ],
+      [
+        "locomo-conv-48",
+        "batch_summary",
+        false
+      ]
+    ],
+    "model_path": "/Users/janbancerewicz/Models/Qwen_Qwen3.5-4B-Q4_K_M.gguf",
+    "model_sha256": "13c16f426047e2de38cd075bdade4a7bcbc8c774384876f677740cda65f8a983",
+    "llama_version": "version: 1.0.0 (build 12359, commit b1b770d90)\nbuilt with AppleClang 21.0.0.21000401 for Darwin arm64",
+    "server_command": [
+      "/opt/homebrew/bin/llama-server",
+      "--host",
+      "127.0.0.1",
+      "-m",
+      "/Users/janbancerewicz/Models/Qwen_Qwen3.5-4B-Q4_K_M.gguf",
+      "-np",
+      "2",
+      "--offline",
+      "--slot-save-path",
+      "/Users/janbancerewicz/Documents/studia/777info/BERLIN/LLM-context-resource-management/scratch/repeat-worktree/scratch/llama-slots",
+      "--no-mmproj",
+      "--ctx-size",
+      "32768",
+      "--no-context-shift",
+      "--cache-ram",
+      "0",
+      "--port",
+      "18403"
+    ],
+    "server_props": {
+      "default_generation_settings": {
+        "params": {
+          "seed": 4294967295,
+          "temperature": 0.800000011920929,
+          "dynatemp_range": 0.0,
+          "dynatemp_exponent": 1.0,
+          "top_k": 40,
+          "top_p": 0.949999988079071,
+          "min_p": 0.05000000074505806,
+          "top_n_sigma": -1.0,
+          "xtc_probability": 0.0,
+          "xtc_threshold": 0.10000000149011612,
+          "typical_p": 1.0,
+          "repeat_last_n": 64,
+          "repeat_penalty": 1.0,
+          "presence_penalty": 0.0,
+          "frequency_penalty": 0.0,
+          "dry_multiplier": 0.0,
+          "dry_base": 1.75,
+          "dry_allowed_length": 2,
+          "dry_penalty_last_n": 64,
+          "mirostat": 0,
+          "mirostat_tau": 5.0,
+          "mirostat_eta": 0.10000000149011612,
+          "adaptive_target": -1.0,
+          "adaptive_decay": 0.8999999761581421,
+          "max_tokens": -1,
+          "n_predict": -1,
+          "n_keep": 0,
+          "n_discard": 0,
+          "ignore_eos": false,
+          "stream": false,
+          "n_probs": 0,
+          "min_keep": 0,
+          "chat_format": "Content-only",
+          "reasoning_format": "none",
+          "reasoning_in_content": false,
+          "generation_prompt": "",
+          "samplers": [
+            "penalties",
+            "dry",
+            "top_n_sigma",
+            "top_k",
+            "typ_p",
+            "top_p",
+            "min_p",
+            "xtc",
+            "temperature"
+          ],
+          "speculative.types": "none",
+          "timings_per_token": false,
+          "post_sampling_probs": false,
+          "backend_sampling": false,
+          "lora": []
+        },
+        "n_ctx": 16384
+      },
+      "total_slots": 2,
+      "model_alias": "/Users/janbancerewicz/Models/Qwen_Qwen3.5-4B-Q4_K_M.gguf",
+      "model_ftype": "Q4_K - Medium",
+      "model_path": "/Users/janbancerewicz/Models/Qwen_Qwen3.5-4B-Q4_K_M.gguf",
+      "modalities": {
+        "vision": false,
+        "video": false,
+        "audio": false
+      },
+      "media_marker": "<__media_ZruUTrA04Lnf89IVgvnW1IOF1ZtmbqUG__>",
+      "endpoint_slots": true,
+      "endpoint_props": false,
+      "endpoint_metrics": false,
+      "ui": true,
+      "ui_settings": {},
+      "chat_template": "{%- set image_count = namespace(value=0) %}\n{%- set video_count = namespace(value=0) %}\n{%- macro render_content(content, do_vision_count, is_system_content=false) %}\n    {%- if content is string %}\n        {{- content }}\n    {%- elif content is iterable and content is not mapping %}\n        {%- for item in content %}\n            {%- if 'image' in item or 'image_url' in item or item.type == 'image' %}\n                {%- if is_system_content %}\n                    {{- raise_exception('System message cannot contain images.') }}\n                {%- endif %}\n                {%- if do_vision_count %}\n                    {%- set image_count.value = image_count.value + 1 %}\n                {%- endif %}\n                {%- if add_vision_id %}\n                    {{- 'Picture ' ~ image_count.value ~ ': ' }}\n                {%- endif %}\n                {{- '<|vision_start|><|image_pad|><|vision_end|>' }}\n            {%- elif 'video' in item or item.type == 'video' %}\n                {%- if is_system_content %}\n                    {{- raise_exception('System message cannot contain videos.') }}\n                {%- endif %}\n                {%- if do_vision_count %}\n                    {%- set video_count.value = video_count.value + 1 %}\n                {%- endif %}\n                {%- if add_vision_id %}\n                    {{- 'Video ' ~ video_count.value ~ ': ' }}\n                {%- endif %}\n                {{- '<|vision_start|><|video_pad|><|vision_end|>' }}\n            {%- elif 'text' in item %}\n                {{- item.text }}\n            {%- else %}\n                {{- raise_exception('Unexpected item type in content.') }}\n            {%- endif %}\n        {%- endfor %}\n    {%- elif content is none or content is undefined %}\n        {{- '' }}\n    {%- else %}\n        {{- raise_exception('Unexpected content type.') }}\n    {%- endif %}\n{%- endmacro %}\n{%- if not messages %}\n    {{- raise_exception('No messages provided.') }}\n{%- endif %}\n{%- if tools and tools is iterable and tools is not mapping %}\n    {{- '<|im_start|>system\\n' }}\n    {{- \"# Tools\\n\\nYou have access to the following functions:\\n\\n<tools>\" }}\n    {%- for tool in tools %}\n        {{- \"\\n\" }}\n        {{- tool | tojson }}\n    {%- endfor %}\n    {{- \"\\n</tools>\" }}\n    {{- '\\n\\nIf you choose to call a function ONLY reply in the following format with NO suffix:\\n\\n<tool_call>\\n<function=example_function_name>\\n<parameter=example_parameter_1>\\nvalue_1\\n</parameter>\\n<parameter=example_parameter_2>\\nThis is the value for the second parameter\\nthat can span\\nmultiple lines\\n</parameter>\\n</function>\\n</tool_call>\\n\\n<IMPORTANT>\\nReminder:\\n- Function calls MUST follow the specified format: an inner <function=...></function> block must be nested within <tool_call></tool_call> XML tags\\n- Required parameters MUST be specified\\n- You may provide optional reasoning for your function call in natural language BEFORE the function call, but NOT after\\n- If there is no function call available, answer the question like normal with your current knowledge and do not tell the user about function calls\\n</IMPORTANT>' }}\n    {%- if messages[0].role == 'system' %}\n        {%- set content = render_content(messages[0].content, false, true)|trim %}\n        {%- if content %}\n            {{- '\\n\\n' + content }}\n        {%- endif %}\n    {%- endif %}\n    {{- '<|im_end|>\\n' }}\n{%- else %}\n    {%- if messages[0].role == 'system' %}\n        {%- set content = render_content(messages[0].content, false, true)|trim %}\n        {{- '<|im_start|>system\\n' + content + '<|im_end|>\\n' }}\n    {%- endif %}\n{%- endif %}\n{%- set ns = namespace(multi_step_tool=true, last_query_index=messages|length - 1) %}\n{%- for message in messages[::-1] %}\n    {%- set index = (messages|length - 1) - loop.index0 %}\n    {%- if ns.multi_step_tool and message.role == \"user\" %}\n        {%- set content = render_content(message.content, false)|trim %}\n        {%- if not(content.startswith('<tool_response>') and content.endswith('</tool_response>')) %}\n            {%- set ns.multi_step_tool = false %}\n            {%- set ns.last_query_index = index %}\n        {%- endif %}\n    {%- endif %}\n{%- endfor %}\n{%- if ns.multi_step_tool %}\n    {{- raise_exception('No user query found in messages.') }}\n{%- endif %}\n{%- for message in messages %}\n    {%- set content = render_content(message.content, true)|trim %}\n    {%- if message.role == \"system\" %}\n        {%- if not loop.first %}\n            {{- raise_exception('System message must be at the beginning.') }}\n        {%- endif %}\n    {%- elif message.role == \"user\" %}\n        {{- '<|im_start|>' + message.role + '\\n' + content + '<|im_end|>' + '\\n' }}\n    {%- elif message.role == \"assistant\" %}\n        {%- set reasoning_content = '' %}\n        {%- if message.reasoning_content is string %}\n            {%- set reasoning_content = message.reasoning_content %}\n        {%- else %}\n            {%- if '</think>' in content %}\n                {%- set reasoning_content = content.split('</think>')[0].rstrip('\\n').split('<think>')[-1].lstrip('\\n') %}\n                {%- set content = content.split('</think>')[-1].lstrip('\\n') %}\n            {%- endif %}\n        {%- endif %}\n        {%- set reasoning_content = reasoning_content|trim %}\n        {%- if loop.index0 > ns.last_query_index %}\n            {{- '<|im_start|>' + message.role + '\\n<think>\\n' + reasoning_content + '\\n</think>\\n\\n' + content }}\n        {%- else %}\n            {{- '<|im_start|>' + message.role + '\\n' + content }}\n        {%- endif %}\n        {%- if message.tool_calls and message.tool_calls is iterable and message.tool_calls is not mapping %}\n            {%- for tool_call in message.tool_calls %}\n                {%- if tool_call.function is defined %}\n                    {%- set tool_call = tool_call.function %}\n                {%- endif %}\n                {%- if loop.first %}\n                    {%- if content|trim %}\n                        {{- '\\n\\n<tool_call>\\n<function=' + tool_call.name + '>\\n' }}\n                    {%- else %}\n                        {{- '<tool_call>\\n<function=' + tool_call.name + '>\\n' }}\n                    {%- endif %}\n                {%- else %}\n                    {{- '\\n<tool_call>\\n<function=' + tool_call.name + '>\\n' }}\n                {%- endif %}\n                {%- if tool_call.arguments is defined %}\n                    {%- for args_name, args_value in tool_call.arguments|items %}\n                        {{- '<parameter=' + args_name + '>\\n' }}\n                        {%- set args_value = args_value | tojson | safe if args_value is mapping or (args_value is sequence and args_value is not string) else args_value | string %}\n                        {{- args_value }}\n                        {{- '\\n</parameter>\\n' }}\n                    {%- endfor %}\n                {%- endif %}\n                {{- '</function>\\n</tool_call>' }}\n            {%- endfor %}\n        {%- endif %}\n        {{- '<|im_end|>\\n' }}\n    {%- elif message.role == \"tool\" %}\n        {%- if loop.previtem and loop.previtem.role != \"tool\" %}\n            {{- '<|im_start|>user' }}\n        {%- endif %}\n        {{- '\\n<tool_response>\\n' }}\n        {{- content }}\n        {{- '\\n</tool_response>' }}\n        {%- if not loop.last and loop.nextitem.role != \"tool\" %}\n            {{- '<|im_end|>\\n' }}\n        {%- elif loop.last %}\n            {{- '<|im_end|>\\n' }}\n        {%- endif %}\n    {%- else %}\n        {{- raise_exception('Unexpected message role.') }}\n    {%- endif %}\n{%- endfor %}\n{%- if add_generation_prompt %}\n    {{- '<|im_start|>assistant\\n' }}\n    {%- if enable_thinking is defined and enable_thinking is false %}\n        {{- '<think>\\n\\n</think>\\n\\n' }}\n    {%- else %}\n        {{- '<think>\\n' }}\n    {%- endif %}\n{%- endif %}",
+      "chat_template_caps": {
+        "supports_object_arguments": true,
+        "supports_parallel_tool_calls": true,
+        "supports_preserve_reasoning": false,
+        "supports_reasoning_effort": false,
+        "supports_string_content": true,
+        "supports_system_role": true,
+        "supports_tool_calls": true,
+        "supports_tools": true,
+        "supports_typed_content": true,
+        "reasoning_effort_levels": []
+      },
+      "bos_token": ",",
+      "eos_token": "<|im_end|>",
+      "build_info": "b12359-b1b770d90",
+      "is_sleeping": false,
+      "cors_proxy_enabled": false
+    },
+    "cache_enabled": true,
+    "arm_index": 9,
+    "strategy": "periodic_summary",
+    "cache": true,
+    "workload_path": "data/workloads/locomo/workload.json",
+    "workload_sha256": "72d081ea500426f4fe746fc008a255543d69ee4d01d5ef0ecb917276a47fe68e",
+    "workload_id": "locomo-conv-43",
+    "turns": 50,
+    "answer_tokens": 26,
+    "started_at": "2026-12-21T16:49:50.680515+00:00",
+    "idle": {
+      "raw_watts": 0.47826645045422694,
+      "duration_s": 10.00182318687439,
+      "first_half_watts": 0.42367359829652357,
+      "second_half_watts": 0.532859300009215,
+      "power_samples_w": [
+        0.873802,
+        0.765548,
+        0.775041,
+        1.6559009999999998,
+        1.2995088,
+        0.8658579999999999,
+        0.289433,
+        0.36092,
+        0.29986599999999997,
+        0.270235,
+        0.2916,
+        0.322398,
+        0.35765399999999997,
+        0.268192,
+        0.28266800000000003,
+        0.33674200000000004,
+        0.290259,
+        0.5548991999999999,
+        0.299086,
+        0.31242899999999996,
+        0.27531700000000003,
+        0.32165,
+        0.451889,
+        0.288311,
+        0.281249,
+        0.319408,
+        0.43455900000000003,
+        0.29161000000000004,
+        0.249955,
+        0.32049700000000003,
+        0.32656,
+        0.273923,
+        0.5840496,
+        0.297327,
+        0.267872,
+        0.281697,
+        0.25067,
+        0.284388,
+        0.288314,
+        0.258693,
+        0.368856,
+        0.35706400000000005,
+        0.8075338000000001,
+        2.000429,
+        1.0485060000000002,
+        1.0180609999999999,
+        0.63982271,
+        0.982586,
+        0.8888769999999999,
+        1.3129209999999998,
+        0.37256190000000006,
+        0.250976,
+        0.313939,
+        0.348186,
+        0.271061,
+        0.259315,
+        0.33655,
+        1.32038,
+        1.3723299999999998,
+        0.67253,
+        0.259044,
+        0.273629,
+        0.249678,
+        0.38713889999999995,
+        0.4258494,
+        0.32223,
+        0.273204,
+        0.249565,
+        0.295342,
+        0.24221700000000002,
+        0.274827,
+        0.35421199999999997,
+        0.366896,
+        0.36469999999999997,
+        0.278923,
+        0.250815,
+        0.254619,
+        0.256799
+      ],
+      "sample_elapsed_s": [
+        0.12091374397277832,
+        0.12591814994812012,
+        0.1272721290588379,
+        0.12649035453796387,
+        0.1281604766845703,
+        0.1293199062347412,
+        0.13193178176879883,
+        0.13031578063964844,
+        0.1286308765411377,
+        0.1285104751586914,
+        0.1305065155029297,
+        0.13129138946533203,
+        0.13022279739379883,
+        0.13005805015563965,
+        0.1295168399810791,
+        0.13031530380249023,
+        0.13027381896972656,
+        0.13141202926635742,
+        0.13050365447998047,
+        0.13089585304260254,
+        0.13066363334655762,
+        0.13091754913330078,
+        0.13155531883239746,
+        0.13039731979370117,
+        0.13122963905334473,
+        0.13075852394104004,
+        0.13057661056518555,
+        0.13277602195739746,
+        0.13180208206176758,
+        0.13155627250671387,
+        0.13149333000183105,
+        0.13116765022277832,
+        0.1303112506866455,
+        0.13202357292175293,
+        0.13104629516601562,
+        0.13167548179626465,
+        0.1314237117767334,
+        0.13183808326721191,
+        0.13116860389709473,
+        0.1306593418121338,
+        0.1313469409942627,
+        0.13164710998535156,
+        0.13010406494140625,
+        0.13180065155029297,
+        0.13143014907836914,
+        0.13013219833374023,
+        0.1288285255432129,
+        0.13002562522888184,
+        0.131972074508667,
+        0.12780094146728516,
+        0.13064050674438477,
+        0.12972331047058105,
+        0.1312861442565918,
+        0.13050174713134766,
+        0.13024425506591797,
+        0.13152170181274414,
+        0.1314868927001953,
+        0.1305985450744629,
+        0.1292414665222168,
+        0.12912225723266602,
+        0.13111448287963867,
+        0.1307382583618164,
+        0.13102340698242188,
+        0.1311640739440918,
+        0.13084936141967773,
+        0.13125205039978027,
+        0.13156485557556152,
+        0.1321702003479004,
+        0.13173580169677734,
+        0.12915349006652832,
+        0.1303415298461914,
+        0.13176941871643066,
+        0.13222980499267578,
+        0.1320500373840332,
+        0.13211297988891602,
+        0.13099145889282227,
+        0.1298656463623047,
+        0.12810158729553223,
+        0.13161492347717285,
+        0.13265299797058105,
+        0.13157129287719727,
+        0.13746023178100586,
+        0.132399320602417,
+        0.13250303268432617,
+        0.1306602954864502,
+        0.1312243938446045,
+        0.13127350807189941,
+        0.13254928588867188,
+        0.13084077835083008,
+        0.13094472885131836
+      ]
+    },
+    "power_before": {
+      "power_state": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=24576099)\t100%; charged; 0:00 remaining present: true",
+      "power_mode": "Battery Power:\n Sleep On Power Button 1\n powermode            1\n standby              1\n ttyskeepawake        1\n hibernatemode        3\n powernap             1\n hibernatefile        /var/vm/sleepimage\n displaysleep         2\n womp                 0\n networkoversleep     0\n sleep                1\n lessbright           1\n tcpkeepalive         1\n disksleep            10\nAC Power:\n Sleep On Power Button 1\n powermode            0\n standby              1\n ttyskeepawake        1\n hibernatemode        3\n powernap             1\n hibernatefile        /var/vm/sleepimage\n displaysleep         20\n womp                 1\n networkoversleep     0\n sleep                1\n tcpkeepalive         1\n disksleep            10"
+    },
+    "power_after": {
+      "power_state": "Now drawing from 'AC Power'\n -InternalBattery-0 (id=24576099)\t100%; charged; 0:00 remaining present: true",
+      "power_mode": "Battery Power:\n Sleep On Power Button 1\n powermode            1\n standby              1\n ttyskeepawake        1\n hibernatemode        3\n powernap             1\n hibernatefile        /var/vm/sleepimage\n displaysleep         2\n womp                 0\n networkoversleep     0\n sleep                1\n lessbright           1\n tcpkeepalive         1\n disksleep            10\nAC Power:\n Sleep On Power Button 1\n powermode            0\n standby              1\n ttyskeepawake        1\n hibernatemode        3\n powernap             1\n hibernatefile        /var/vm/sleepimage\n displaysleep         20\n womp                 1\n networkoversleep     0\n sleep                1\n tcpkeepalive         1\n disksleep            10"
+    },
+    "expected_battery_percent": 100,
+    "powermetrics_command": [
+      "/usr/bin/sudo",
+      "-n",
+      "--",
+      "/usr/bin/powermetrics",
+      "-i",
+      "100",
+      "-s",
+      "cpu_power,gpu_power,ane_power",
+      "-f",
+      "plist",
+      "-b",
+      "0"
+    ],
+    "measurement_mismatches": []
+  },
+  "codecarbon": {
+    "energy_kwh": 0.0002651717049842931,
+    "energy_j": 954.618137943455,
+    "cpu_energy_kwh": 1.4145166741694183e-05,
+    "gpu_energy_kwh": 0.00020352556206426097,
+    "ram_energy_kwh": 4.750097617833793e-05,
+    "emissions_kg": 0.00010101716101376646,
+    "backend": "AppleSiliconChip"
+  },
+  "records": [
+    {
+      "kind": "turn",
+      "turn": 1,
+      "slot": 0,
+      "strategy": "periodic_summary",
+      "prompt_sha256": "b33c8d43ecde7470e5d1585fcb63e802b5337afdcd0cf9a2df562d4c3935423e",
+      "messages": 2,
+      "started_unix_s": 1797871792.056114,
+      "ended_unix_s": 1797871792.556709,
+      "wall_s": 0.5005927919992246,
+      "timings": {
+        "prompt_n": 109,
+        "cache_n": 0,
+        "predicted_n": 26,
+        "prompt_ms": 162.964,
+        "predicted_ms": 336.006
+      },
+      "text": "Hey John! It's great to chat with you. Just finished a long day at work, so I'm finally relaxing and thinking",
+      "reasoning": null,
+      "finish_reason": "length",
+      "max_tokens": 26,
+      "ignore_eos": true,
+      "expected": null,
+      "f1": null,
+      "recall": null,
+      "correct": null,
+      "position": null,
+      "extends_previous": false,
+      "energy_j": 13.377780677239896
+    },
+    {
+      "kind": "turn",
+      "turn": 2,
+      "slot": 0,
+      "strategy": "periodic_summary",
+      "prompt_sha256": "e577603e2f5a6dac96e6ac4bbf3cd3878d90547eca0bc684e1980117e1c02a97",
+      "messages": 4,
+      "started_unix_s": 1797871792.556748,
+      "ended_unix_s": 1797871793.0402281,
+      "wall_s": 0.4834779580014583,
+      "timings": {
+        "prompt_n": 62,
+        "cache_n": 105,
+        "predicted_n": 26,
+        "prompt_ms": 146.467,
+        "predicted_ms": 335.366
+      },
+      "text": "That's awesome news, John! I can't wait to hear about your new team and the season. Let me know if you",
+      "reasoning": null,
+      "finish_reason": "length",
+      "max_tokens": 26,
+      "ignore_eos": true,
+      "expected": null,
+      "f1": null,
+      "recall": null,
+      "correct": null,
+      "position": null,
+      "extends_previous": true,
+      "energy_j": 13.615095903520585
+    },
+    {
+      "kind": "turn",
+      "turn": 3,
+      "slot": 0,
+      "strategy": "periodic_summary",
+      "prompt_sha256": "2456d4239727f726b9504e13fe943c1c54641da504cb90049e26999ba7c60372",
+      "messages": 6,
+      "started_unix_s": 1797871793.0402539,
+      "ended_unix_s": 1797871793.5209181,
+      "wall_s": 0.4806622080031957,
+      "timings": {
+        "prompt_n": 45,
+        "cache_n": 163,
+        "predicted_n": 26,
+        "prompt_ms": 143.129,
+        "predicted_ms": 335.629
+      },
+      "text": "That's awesome! The Minnesota Wolves are a great team to play for. Are you playing in the NHL or a different league?",
+      "reasoning": null,
+      "finish_reason": "length",
+      "max_tokens": 26,
+      "ignore_eos": true,
+      "expected": null,
+      "f1": null,
+      "recall": null,
+      "correct": null,
+      "position": null,
+      "extends_previous": true,
+      "energy_j": 13.538640915052891
+    },
+    {
+      "kind": "turn",
+      "turn": 4,
+      "slot": 0,
+      "strategy": "periodic_summary",
+      "prompt_sha256": "bbf9a6e6bc467c6e31df727938115788d6d39b1cf7029de650a2ab05e3f34120",
+      "messages": 8,
+      "started_unix_s": 1797871793.5209432,
+      "ended_unix_s": 1797871794.015224,
+      "wall_s": 0.4942791249995935,
+      "timings": {
+        "prompt_n": 68,
+        "cache_n": 204,
+        "predicted_n": 26,
+        "prompt_ms": 153.003,
+        "predicted_ms": 338.881
+      },
+      "text": "That's awesome! A shooting guard sounds like a fun role, and those jerseys look great. Can't wait to hear about the",
+      "reasoning": null,
+      "finish_reason": "length",
+      "max_tokens": 26,
+      "ignore_eos": true,
+      "expected": null,
+      "f1": null,
+      "recall": null,
+      "correct": null,
+      "position": null,
+      "extends_previous": true,
+      "energy_j": 13.842376002357007
+    },
+    {
+      "kind": "turn",
+      "turn": 5,
+      "slot": 0,
+      "strategy": "periodic_summary",
+      "prompt_sha256": "4c853ef520960a6980b9672f2812b749ad189003f7e459d7dbbe8999ac4fe680",
+      "messages": 10,
+      "started_unix_s": 1797871794.015261,
+      "ended_unix_s": 1797871794.480438,
+      "wall_s": 0.4651752909994684,
+      "timings": {
+        "prompt_n": 59,
+        "cache_n": 268,
+        "predicted_n": 26,
+        "prompt_ms": 125.968,
+        "predicted_ms": 335.969
+      },
+      "text": "That's awesome dedication, John! Keep grinding on those shots. Let me know if you need any tips or just want to chat",
+      "reasoning": null,
+      "finish_reason": "length",
+      "max_tokens": 26,
+      "ignore_eos": true,
+      "expected": null,
+      "f1": null,
+      "recall": null,
+      "correct": null,
+      "position": null,
+      "extends_previous": true,
+      "energy_j": 13.004506900134087
+    },
+    {
+      "kind": "turn",
+      "turn": 6,
+      "slot": 0,
+      "strategy": "periodic_summary",
+      "prompt_sha256": "299c7ac126f1131b5c113f603ef74a0c764d157efaae4255be0cd110dfa747db",
+      "messages": 12,
+      "started_unix_s": 1797871794.480475,
+      "ended_unix_s": 1797871794.686692,
+      "wall_s": 0.20621570799994515,
+      "timings": {
+        "prompt_n": 50,
+        "cache_n": 323,
+        "predicted_n": 7,
+        "prompt_ms": 122.084,
+        "predicted_ms": 81.248
+      },
+      "text": "John is a shooting guard.",
+      "reasoning": null,
+      "finish_reason": "stop",
+      "max_tokens": 64,
+      "ignore_eos": false,
+      "expected": "shooting guard",
+      "f1": 0.6666666666666666,
+      "recall": 1.0,
+      "correct": true,
+      "position": "recent",
+      "extends_previous": true,
+      "energy_j": 5.91954244912386
+    },
+    {
+      "kind": "turn",
+      "turn": 7,
+      "slot": 0,
+      "strategy": "periodic_summary",
+      "prompt_sha256": "1c4c180e73d9f92af9282776592a78626e1a325656cc57c543337967cdbc2eb8",
+      "messages": 14,
+      "started_unix_s": 1797871794.686767,
+      "ended_unix_s": 1797871795.133326,
+      "wall_s": 0.44655704199976753,
+      "timings": {
+        "prompt_n": 34,
+        "cache_n": 369,
+        "predicted_n": 26,
+        "prompt_ms": 107.86,
+        "predicted_ms": 335.717
+      },
+      "text": "That makes sense; adjusting to a new system can be tough. Hopefully, your hard practice with that machine will help you adapt quickly",
+      "reasoning": null,
+      "finish_reason": "length",
+      "max_tokens": 26,
+      "ignore_eos": true,
+      "expected": null,
+      "f1": null,
+      "recall": null,
+      "correct": null,
+      "position": null,
+      "extends_previous": true,
+      "energy_j": 12.267830013163088
+    },
+    {
+      "kind": "turn",
+      "turn": 8,
+      "slot": 0,
+      "strategy": "periodic_summary",
+      "prompt_sha256": "199e4059779906679fa145fad31d2375b0de8c28c64e09aff740ea4a24a951c4",
+      "messages": 16,
+      "started_unix_s": 1797871795.1333601,
+      "ended_unix_s": 1797871795.594103,
+      "wall_s": 0.4607410409989825,
+      "timings": {
+        "prompt_n": 52,
+        "cache_n": 399,
+        "predicted_n": 26,
+        "prompt_ms": 121.406,
+        "predicted_ms": 336.017
+      },
+      "text": "It's going great! I've just finalized the character designs for the main trio. You should definitely check them out when you have",
+      "reasoning": null,
+      "finish_reason": "length",
+      "max_tokens": 26,
+      "ignore_eos": true,
+      "expected": null,
+      "f1": null,
+      "recall": null,
+      "correct": null,
+      "position": null,
+      "extends_previous": true,
+      "energy_j": 12.488457922768593
+    },
+    {
+      "kind": "turn",
+      "turn": 9,
+      "slot": 0,
+      "strategy": "periodic_summary",
+      "prompt_sha256": "3274d089e512915f974a6aad923fb2dcb2ca46961eef126739027a0c2baf9299",
+      "messages": 18,
+      "started_unix_s": 1797871795.594132,
+      "ended_unix_s": 1797871796.095801,
+      "wall_s": 0.5016669169999659,
+      "timings": {
+        "prompt_n": 110,
+        "cache_n": 447,
+        "predicted_n": 26,
+        "prompt_ms": 160.96,
+        "predicted_ms": 336.679
+      },
+      "text": "I'm mostly working with a fellow Potterhead to brainstorm plot ideas and character designs for the project. It's been super fun to",
+      "reasoning": null,
+      "finish_reason": "length",
+      "max_tokens": 26,
+      "ignore_eos": true,
+      "expected": null,
+      "f1": null,
+      "recall": null,
+      "correct": null,
+      "position": null,
+      "extends_previous": true,
+      "energy_j": 14.265660058710575
+    },
+    {
+      "kind": "turn",
+      "turn": 10,
+      "slot": 0,
+      "strategy": "periodic_summary",
+      "prompt_sha256": "7199507de61ba12615c9ac1af8828ddc6fb0a3689309e9627dbac6abd91d2db5",
+      "messages": 20,
+      "started_unix_s": 1797871796.095832,
+      "ended_unix_s": 1797871796.588306,
+      "wall_s": 0.4924714999979187,
+      "timings": {
+        "prompt_n": 60,
+        "cache_n": 553,
+        "predicted_n": 26,
+        "prompt_ms": 151.916,
+        "predicted_ms": 336.577
+      },
+      "text": "Not yet, but I've been reading a lot of books and watching movies to get into the spirit of it! Maybe I'll",
+      "reasoning": null,
+      "finish_reason": "length",
+      "max_tokens": 26,
+      "ignore_eos": true,
+      "expected": null,
+      "f1": null,
+      "recall": null,
+      "correct": null,
+      "position": null,
+      "extends_previous": true,
+      "energy_j": 13.77240948815584
+    },
+    {
+      "kind": "summary",
+      "turn": 11,
+      "slot": 1,
+      "strategy": "periodic_summary",
+      "prompt_sha256": "b47929ab29000ccfbdee2074f6f484dcc982b442ee1778b3d443217c5be5823c",
+      "messages": 2,
+      "started_unix_s": 1797871796.5883572,
+      "ended_unix_s": 1797871800.748766,
+      "wall_s": 4.160394624999753,
+      "timings": {
+        "prompt_n": 694,
+        "cache_n": 0,
+        "predicted_n": 274,
+        "prompt_ms": 457.789,
+        "predicted_ms": 3700.261
+      },
+      "text": "*   **21 May 2023**: John and Tim met via text.\n*   **21 May 2023**: John signed with the Minnesota Wolves.\n*   **21 May 2023**: John's position is shooting guard.\n*   **21 May 2023**: John's season opener is next week (approx. 28 May 2023).\n*   **21 May 2023**: John shares photos of basketball jerseys and a basketball machine.\n*   **21 May 2023**: John's goal is to improve shooting percentage.\n*   **21 May 2023**: John faces challenges fitting into the team's style of play.\n*   **21 May 2023**: Tim is working on a Harry Potter fan project.\n*   **21 May 2023**: Tim discussed ideas with a Harry Potter fan friend last week (approx. 14 May 2023).\n*   **21 May 2023**: Tim shares a photo of books on a table.\n*   **21 May 2023**: Tim visited a Harry Potter-themed place in London a few years ago.",
+      "reasoning": null,
+      "finish_reason": "stop",
+      "max_tokens": 512,
+      "ignore_eos": false,
+      "expected": null,
+      "f1": null,
+      "recall": null,
+      "correct": null,
+      "summarizes_through_turn": 10,
+      "hit_cap": false,
+      "energy_j": 115.73890803886414
+    },
+    {
+      "kind": "turn",
+      "turn": 11,
+      "slot": 0,
+      "strategy": "periodic_summary",
+      "prompt_sha256": "1dd5f5fa1283931695e0d164a1fc2656e4d0b696ffdf5539c925ace7065c256c",
+      "messages": 2,
+      "started_unix_s": 1797871800.748828,
+      "ended_unix_s": 1797871801.375239,
+      "wall_s": 0.6264083749993006,
+      "timings": {
+        "prompt_n": 371,
+        "cache_n": 0,
+        "predicted_n": 26,
+        "prompt_ms": 286.081,
+        "predicted_ms": 338.602
+      },
+      "text": "That's awesome, John! Since your season opener is next week, maybe you can grab a jersey photo from the game to add",
+      "reasoning": null,
+      "finish_reason": "length",
+      "max_tokens": 26,
+      "ignore_eos": true,
+      "expected": null,
+      "f1": null,
+      "recall": null,
+      "correct": null,
+      "position": null,
+      "extends_previous": false,
+      "energy_j": 18.97404919473648
+    },
+    {
+      "kind": "turn",
+      "turn": 12,
+      "slot": 0,
+      "strategy": "periodic_summary",
+      "prompt_sha256": "060d061a27220270e54ddd6c8fad709a656e768dfeac5762f0860b2ca5637625",
+      "messages": 4,
+      "started_unix_s": 1797871801.375278,
+      "ended_unix_s": 1797871801.6867578,
+      "wall_s": 0.3114783750024799,
+      "timings": {
+        "prompt_n": 62,
+        "cache_n": 367,
+        "predicted_n": 13,
+        "prompt_ms": 147.855,
+        "predicted_ms": 161.568
+      },
+      "text": "John faced challenges fitting into the team's style of play.",
+      "reasoning": null,
+      "finish_reason": "stop",
+      "max_tokens": 64,
+      "ignore_eos": false,
+      "expected": "fitting into the new team's style of play",
+      "f1": 0.7777777777777777,
+      "recall": 0.8571428571428571,
+      "correct": true,
+      "position": "middle",
+      "extends_previous": true,
+      "energy_j": 9.084623040351868
+    },
+    {
+      "kind": "turn",
+      "turn": 13,
+      "slot": 0,
+      "strategy": "periodic_summary",
+      "prompt_sha256": "1f9e61c6a76c8d9d684ee337bb7de592415e38ce08c1cfcb9be52f87638379f3",
+      "messages": 6,
+      "started_unix_s": 1797871801.6868439,
+      "ended_unix_s": 1797871802.142389,
+      "wall_s": 0.455542208001134,
+      "timings": {
+        "prompt_n": 46,
+        "cache_n": 425,
+        "predicted_n": 26,
+        "prompt_ms": 116.641,
+        "predicted_ms": 336.437
+      },
+      "text": "Hey John, how's the pre-season going? Did you manage to get your shooting percentage up a bit since the season opener?",
+      "reasoning": null,
+      "finish_reason": "length",
+      "max_tokens": 26,
+      "ignore_eos": true,
+      "expected": null,
+      "f1": null,
+      "recall": null,
+      "correct": null,
+      "position": null,
+      "extends_previous": true,
+      "energy_j": 13.058679720095157
+    },
+    {
+      "kind": "turn",
+      "turn": 14,
+      "slot": 0,
+      "strategy": "periodic_summary",
+      "prompt_sha256": "7dc0ea21861cb2e041f53bc5518415226170d9b615c970fb1af4986f601ddeb4",
+      "messages": 8,
+      "started_unix_s": 1797871802.1424582,
+      "ended_unix_s": 1797871802.640666,
+      "wall_s": 0.49820529200223973,
+      "timings": {
+        "prompt_n": 115,
+        "cache_n": 467,
+        "predicted_n": 26,
+        "prompt_ms": 157.55,
+        "predicted_ms": 337.763
+      },
+      "text": "That's awesome news, John! Working with brands is definitely a great reward for your hard work. Let me know if you need",
+      "reasoning": null,
+      "finish_reason": "length",
+      "max_tokens": 26,
+      "ignore_eos": true,
+      "expected": null,
+      "f1": null,
+      "recall": null,
+      "correct": null,
+      "position": null,
+      "extends_previous": true,
+      "energy_j": 16.04884713203907
+    },
+    {
+      "kind": "turn",
+      "turn": 15,
+      "slot": 0,
+      "strategy": "periodic_summary",
+      "prompt_sha256": "d83a85e4a6e3b75c27263e78398507df62135da84c432e4569dd8afa7b59b480",
+      "messages": 10,
+      "started_unix_s": 1797871802.640705,
+      "ended_unix_s": 1797871803.1498098,
+      "wall_s": 0.50910224999825,
+      "timings": {
+        "prompt_n": 115,
+        "cache_n": 578,
+        "predicted_n": 26,
+        "prompt_ms": 160.033,
+        "predicted_ms": 345.57
+      },
+      "text": "That's awesome, John! Nike and Under Armour are definitely top picks for a shooting guard. Let me know if you need any",
+      "reasoning": null,
+      "finish_reason": "length",
+      "max_tokens": 26,
+      "ignore_eos": true,
+      "expected": null,
+      "f1": null,
+      "recall": null,
+      "correct": null,
+      "position": null,
+      "extends_previous": true,
+      "energy_j": 14.159772277550696
+    },
+    {
+      "kind": "turn",
+      "turn": 16,
+      "slot": 0,
+      "strategy": "periodic_summary",
+      "prompt_sha256": "af78fa5b80f416eeb5a6b5a9352d9b8edce7b2256731bf292242a09006ec4b03",
+      "messages": 12,
+      "started_unix_s": 1797871803.1498592,
+      "ended_unix_s": 1797871803.662691,
+      "wall_s": 0.5128293330017186,
+      "timings": {
+        "prompt_n": 80,
+        "cache_n": 689,
+        "predicted_n": 26,
+        "prompt_ms": 157.484,
+        "predicted_ms": 350.725
+      },
+      "text": "You're welcome, John! I'll be here cheering you on as you figure out the perfect fit. Let me know how it",
+      "reasoning": null,
+      "finish_reason": "length",
+      "max_tokens": 26,
+      "ignore_eos": true,
+      "expected": null,
+      "f1": null,
+      "recall": null,
+      "correct": null,
+      "position": null,
+      "extends_previous": true,
+      "energy_j": 14.529657506589889
+    },
+    {
+      "kind": "turn",
+      "turn": 17,
+      "slot": 0,
+      "strategy": "periodic_summary",
+      "prompt_sha256": "6ac8b06f487ed1fe5e0f10e321f574d266fd347c2192a351a880a6c58b1e6d86",
+      "messages": 14,
+      "started_unix_s": 1797871803.662731,
+      "ended_unix_s": 1797871803.918245,
+      "wall_s": 0.2555130420005298,
+      "timings": {
+        "prompt_n": 77,
+        "cache_n": 765,
+        "predicted_n": 8,
+        "prompt_ms": 152.968,
+        "predicted_ms": 98.522
+      },
+      "text": "Tim joined a fantasy literature forum.",
+      "reasoning": null,
+      "finish_reason": "stop",
+      "max_tokens": 64,
+      "ignore_eos": false,
+      "expected": "fantasy literature forum",
+      "f1": 0.7499999999999999,
+      "recall": 1.0,
+      "correct": true,
+      "position": "recent",
+      "extends_previous": true,
+      "energy_j": 7.7026757154822345
+    },
+    {
+      "kind": "turn",
+      "turn": 18,
+      "slot": 0,
+      "strategy": "periodic_summary",
+      "prompt_sha256": "55e971c4e5611741e189868decb2543cee7ccae9b2c17f98327c7a2ee4c4813f",
+      "messages": 16,
+      "started_unix_s": 1797871803.9183722,
+      "ended_unix_s": 1797871804.36456,
+      "wall_s": 0.4461860420015,
+      "timings": {
+        "prompt_n": 36,
+        "cache_n": 838,
+        "predicted_n": 26,
+        "prompt_ms": 103.996,
+        "predicted_ms": 338.252
+      },
+      "text": "Just a collection of my favorite reads for the Harry Potter project I'm working on! It's been a fun journey putting it all",
+      "reasoning": null,
+      "finish_reason": "length",
+      "max_tokens": 26,
+      "ignore_eos": true,
+      "expected": null,
+      "f1": null,
+      "recall": null,
+      "correct": null,
+      "position": null,
+      "extends_previous": true,
+      "energy_j": 14.694181111581326
+    },
+    {
+      "kind": "turn",
+      "turn": 19,
+      "slot": 0,
+      "strategy": "periodic_summary",
+      "prompt_sha256": "0ea02d9e665a835b5332f1d36fd6433cb0e2e267e94d47408aad662c404dd99e",
+      "messages": 18,
+      "started_unix_s": 1797871804.3646069,
+      "ended_unix_s": 1797871804.858954,
+      "wall_s": 0.49434433299757075,
+      "timings": {
+        "prompt_n": 76,
+        "cache_n": 870,
+        "predicted_n": 26,
+        "prompt_ms": 151.296,
+        "predicted_ms": 337.187
+      },
+      "text": "Thanks, John! It's just a dream come true for me. I can't wait to see what you come up with for",
+      "reasoning": null,
+      "finish_reason": "length",
+      "max_tokens": 26,
+      "ignore_eos": true,
+      "expected": null,
+      "f1": null,
+      "recall": null,
+      "correct": null,
+      "position": null,
+      "extends_previous": true,
+      "energy_j": 14.00088197861433
+    },
+    {
+      "kind": "turn",
+      "turn": 20,
+      "slot": 0,
+      "strategy": "periodic_summary",
+      "prompt_sha256": "4a5713a1cfa0c22249ea66b08df65148f3669b60de969bfa34a6b01ce19c2719",
+      "messages": 20,
+      "started_unix_s": 1797871804.858996,
+      "ended_unix_s": 1797871805.352986,
+      "wall_s": 0.49398733400084893,
+      "timings": {
+        "prompt_n": 55,
+        "cache_n": 942,
+        "predicted_n": 26,
+        "prompt_ms": 147.297,
+        "predicted_ms": 341.119
+      },
+      "text": "Yeah, they definitely help me unwind after a long day! I might just pop over to London again soon to check out that shop",
+      "reasoning": null,
+      "finish_reason": "length",
+      "max_tokens": 26,
+      "ignore_eos": true,
+      "expected": null,
+      "f1": null,
+      "recall": null,
+      "correct": null,
+      "position": null,
+      "extends_previous": true,
+      "energy_j": 14.644137108924388
+    },
+    {
+      "kind": "summary",
+      "turn": 21,
+      "slot": 1,
+      "strategy": "periodic_summary",
+      "prompt_sha256": "9cf79c571d36ceb95bd2578953e11399392e326e95f5159efeacef75f5d27653",
+      "messages": 2,
+      "started_unix_s": 1797871805.353051,
+      "ended_unix_s": 1797871807.768448,
+      "wall_s": 2.4153885420018923,
+      "timings": {
+        "prompt_n": 968,
+        "cache_n": 80,
+        "predicted_n": 136,
+        "prompt_ms": 590.378,
+        "predicted_ms": 1822.213
+      },
+      "text": "*   **15 June 2023**: John joined a new session at 5:08 pm.\n*   **15 June 2023**: John is exploring endorsement opportunities with brands like Nike and Under Armour.\n*   **15 June 2023**: Tim joined a fantasy literature forum and discussed favorite books.\n*   **15 June 2023**: Tim shared a photo of a bookshelf featuring a picture from MinaLima (Harry Potter film props).\n*   **15 June 2023**: Tim plans to visit more Harry Potter-themed places in the future.",
+      "reasoning": null,
+      "finish_reason": "stop",
+      "max_tokens": 512,
+      "ignore_eos": false,
+      "expected": null,
+      "f1": null,
+      "recall": null,
+      "correct": null,
+      "summarizes_through_turn": 20,
+      "hit_cap": false,
+      "energy_j": 70.08560369155883
+    },
+    {
+      "kind": "turn",
+      "turn": 21,
+      "slot": 0,
+      "strategy": "periodic_summary",
+      "prompt_sha256": "ee7c0bba72fbb73ca3d26f99b7b5b16e78a1639d393eedec1f593f9cbaf0c59e",
+      "messages": 2,
+      "started_unix_s": 1797871807.768485,
+      "ended_unix_s": 1797871808.327303,
+      "wall_s": 0.5588154160031991,
+      "timings": {
+        "prompt_n": 276,
+        "cache_n": 0,
+        "predicted_n": 26,
+        "prompt_ms": 222.028,
+        "predicted_ms": 335.15
+      },
+      "text": "That's awesome! I'm glad you're enjoying the game, and it's great to see you exploring new things like endorsements.",
+      "reasoning": null,
+      "finish_reason": "length",
+      "max_tokens": 26,
+      "ignore_eos": true,
+      "expected": null,
+      "f1": null,
+      "recall": null,
+      "correct": null,
+      "position": null,
+      "extends_previous": false,
+      "energy_j": 16.545718886153697
+    },
+    {
+      "kind": "turn",
+      "turn": 22,
+      "slot": 0,
+      "strategy": "periodic_summary",
+      "prompt_sha256": "b5a764af5341f4fff1c0b28099aa9634a8f6b4b8fbe6e7c928063e695f0253b9",
+      "messages": 4,
+      "started_unix_s": 1797871808.327331,
+      "ended_unix_s": 1797871808.6883898,
+      "wall_s": 0.3610567079995235,
+      "timings": {
+        "prompt_n": 54,
+        "cache_n": 272,
+        "predicted_n": 19,
+        "prompt_ms": 117.009,
+        "predicted_ms": 242.115
+      },
+      "text": "John signed with the Los Angeles Lakers on 21 May 2023.",
+      "reasoning": null,
+      "finish_reason": "stop",
+      "max_tokens": 64,
+      "ignore_eos": false,
+      "expected": "The Minnesota Wolves",
+      "f1": 0.0,
+      "recall": 0.0,
+      "correct": false,
+      "position": "early",
+      "extends_previous": true,
+      "energy_j": 10.428350530867576
+    },
+    {
+      "kind": "turn",
+      "turn": 23,
+      "slot": 0,
+      "strategy": "periodic_summary",
+      "prompt_sha256": "fa18e2ef599dfe6da03bfd3ef745dcbf6df08de6eb2406581e32a47fb853af98",
+      "messages": 6,
+      "started_unix_s": 1797871808.688448,
+      "ended_unix_s": 1797871809.1378071,
+      "wall_s": 0.44935679100308334,
+      "timings": {
+        "prompt_n": 50,
+        "cache_n": 322,
+        "predicted_n": 26,
+        "prompt_ms": 105.263,
+        "predicted_ms": 341.719
+      },
+      "text": "That's so cool that you got to play! It sounds like an amazing experience. I'm really glad you're enjoying it!",
+      "reasoning": null,
+      "finish_reason": "length",
+      "max_tokens": 26,
+      "ignore_eos": true,
+      "expected": null,
+      "f1": null,
+      "recall": null,
+      "correct": null,
+      "position": null,
+      "extends_previous": true,
+      "energy_j": 12.945679963777064
+    },
+    {
+      "kind": "turn",
+      "turn": 24,
+      "slot": 0,
+      "strategy": "periodic_summary",
+      "prompt_sha256": "a8dea6d984e03c61404ed2cfd95e20fb6988a7d8882081110fb1dde0b8bb0e6b",
+      "messages": 8,
+      "started_unix_s": 1797871809.1378508,
+      "ended_unix_s": 1797871809.637301,
+      "wall_s": 0.4994482500005688,
+      "timings": {
+        "prompt_n": 65,
+        "cache_n": 368,
+        "predicted_n": 26,
+        "prompt_ms": 149.097,
+        "predicted_ms": 347.802
+      },
+      "text": "No problem at all, John! It's always great to see you having such a blast on the court. Keep crushing it!",
+      "reasoning": null,
+      "finish_reason": "length",
+      "max_tokens": 26,
+      "ignore_eos": true,
+      "expected": null,
+      "f1": null,
+      "recall": null,
+      "correct": null,
+      "position": null,
+      "extends_previous": true,
+      "energy_j": 14.512955417466163
+    },
+    {
+      "kind": "turn",
+      "turn": 25,
+      "slot": 0,
+      "strategy": "periodic_summary",
+      "prompt_sha256": "bec031a06acb75ce105aa40953abe6da1f65df46683083afb200b517eab0cad8",
+      "messages": 10,
+      "started_unix_s": 1797871809.637346,
+      "ended_unix_s": 1797871810.1433222,
+      "wall_s": 0.5059737919982581,
+      "timings": {
+        "prompt_n": 122,
+        "cache_n": 429,
+        "predicted_n": 26,
+        "prompt_ms": 163.34,
+        "predicted_ms": 339.819
+      },
+      "text": "Whoa, 40 points is insane! That's a huge milestone for you. I'm so proud of your hard work",
+      "reasoning": null,
+      "finish_reason": "length",
+      "max_tokens": 26,
+      "ignore_eos": true,
+      "expected": null,
+      "f1": null,
+      "recall": null,
+      "correct": null,
+      "position": null,
+      "extends_previous": true,
+      "energy_j": 14.387412898318768
+    },
+    {
+      "kind": "turn",
+      "turn": 26,
+      "slot": 0,
+      "strategy": "periodic_summary",
+      "prompt_sha256": "a22614932e33e74f85adb01cf005aa4d42c9797cb00afa1701b119226511ef25",
+      "messages": 12,
+      "started_unix_s": 1797871810.143363,
+      "ended_unix_s": 1797871810.642213,
+      "wall_s": 0.49884766699688043,
+      "timings": {
+        "prompt_n": 117,
+        "cache_n": 547,
+        "predicted_n": 26,
+        "prompt_ms": 156.748,
+        "predicted_ms": 338.701
+      },
+      "text": "That's amazing news about the win and the electric atmosphere! It's great to see your hard work finally paying off. I'm",
+      "reasoning": null,
+      "finish_reason": "length",
+      "max_tokens": 26,
+      "ignore_eos": true,
+      "expected": null,
+      "f1": null,
+      "recall": null,
+      "correct": null,
+      "position": null,
+      "extends_previous": true,
+      "energy_j": 14.315460710113049
+    },
+    {
+      "kind": "turn",
+      "turn": 27,
+      "slot": 0,
+      "strategy": "periodic_summary",
+      "prompt_sha256": "4cbf0b77818e376b1161c49288fe75433ef7f7fd4246330009275ff8e08feea8",
+      "messages": 14,
+      "started_unix_s": 1797871810.642251,
+      "ended_unix_s": 1797871810.956882,
+      "wall_s": 0.3146298329993442,
+      "timings": {
+        "prompt_n": 64,
+        "cache_n": 660,
+        "predicted_n": 13,
+        "prompt_ms": 147.904,
+        "predicted_ms": 162.455
+      },
+      "text": "A picture from MinaLima (Harry Potter film props).",
+      "reasoning": null,
+      "finish_reason": "stop",
+      "max_tokens": 64,
+      "ignore_eos": false,
+      "expected": "MinaLima's creation from the Harry Potter films",
+      "f1": 0.5714285714285714,
+      "recall": 0.5,
+      "correct": true,
+      "position": "middle",
+      "extends_previous": true,
+      "energy_j": 9.491993595366479
+    },
+    {
+      "kind": "turn",
+      "turn": 28,
+      "slot": 0,
+      "strategy": "periodic_summary",
+      "prompt_sha256": "d6db5035cb233b1a54c9b2c8a81ca7a0b62cf73c69869eecc3d1654c5e124cb3",
+      "messages": 16,
+      "started_unix_s": 1797871810.956949,
+      "ended_unix_s": 1797871811.414319,
+      "wall_s": 0.4573683329981577,
+      "timings": {
+        "prompt_n": 54,
+        "cache_n": 720,
+        "predicted_n": 26,
+        "prompt_ms": 117.196,
+        "predicted_ms": 336.461
+      },
+      "text": "That sounds like the perfect way to end the night! I'm glad you had such a great time celebrating. Let's catch up",
+      "reasoning": null,
+      "finish_reason": "length",
+      "max_tokens": 26,
+      "ignore_eos": true,
+      "expected": null,
+      "f1": null,
+      "recall": null,
+      "correct": null,
+      "position": null,
+      "extends_previous": true,
+      "energy_j": 13.033776036667826
+    },
+    {
+      "kind": "turn",
+      "turn": 29,
+      "slot": 0,
+      "strategy": "periodic_summary",
+      "prompt_sha256": "aea024ca7273bed1f6f7a3e9b55f75d7e3ed43c9bcc5d6638339a561aca76b86",
+      "messages": 18,
+      "started_unix_s": 1797871811.414356,
+      "ended_unix_s": 1797871811.909295,
+      "wall_s": 0.4949374589996296,
+      "timings": {
+        "prompt_n": 99,
+        "cache_n": 770,
+        "predicted_n": 26,
+        "prompt_ms": 153.266,
+        "predicted_ms": 337.21
+      },
+      "text": "That's beautiful, John! Having a team that feels like family is the best part of the game. I hope you keep that",
+      "reasoning": null,
+      "finish_reason": "length",
+      "max_tokens": 26,
+      "ignore_eos": true,
+      "expected": null,
+      "f1": null,
+      "recall": null,
+      "correct": null,
+      "position": null,
+      "extends_previous": true,
+      "energy_j": 14.270549124119281
+    },
+    {
+      "kind": "turn",
+      "turn": 30,
+      "slot": 0,
+      "strategy": "periodic_summary",
+      "prompt_sha256": "e84706a4681525385201773fa967d9c29bff776bd22d29b902dc3aea125b6f3f",
+      "messages": 20,
+      "started_unix_s": 1797871811.909336,
+      "ended_unix_s": 1797871812.407052,
+      "wall_s": 0.4977137499990931,
+      "timings": {
+        "prompt_n": 97,
+        "cache_n": 865,
+        "predicted_n": 26,
+        "prompt_ms": 153.282,
+        "predicted_ms": 339.796
+      },
+      "text": "That's fantastic news! A handwritten letter from a big brand sounds super personal and exciting. Keep pushing forward with those opportunities! How",
+      "reasoning": null,
+      "finish_reason": "length",
+      "max_tokens": 26,
+      "ignore_eos": true,
+      "expected": null,
+      "f1": null,
+      "recall": null,
+      "correct": null,
+      "position": null,
+      "extends_previous": true,
+      "energy_j": 16.62925171949625
+    },
+    {
+      "kind": "summary",
+      "turn": 31,
+      "slot": 1,
+      "strategy": "periodic_summary",
+      "prompt_sha256": "8f1ea08cf4fa41f2739c57a7d585bb1ed1331b3030ce5c8566b48ad7d9df4566",
+      "messages": 2,
+      "started_unix_s": 1797871812.407147,
+      "ended_unix_s": 1797871816.190538,
+      "wall_s": 3.7833777500018186,
+      "timings": {
+        "prompt_n": 911,
+        "cache_n": 80,
+        "predicted_n": 236,
+        "prompt_ms": 567.883,
+        "predicted_ms": 3212.842
+      },
+      "text": "*   **16 July 2023**: John joined a new session at 4:21 pm.\n*   **16 July 2023**: John scored 40 points, his highest ever, in a recent game.\n*   **16 July 2023**: John's team pulled off a tough win and celebrated at a restaurant.\n*   **16 July 2023**: Tim met a Harry Potter fan in California.\n*   **16 July 2023**: Tim shared a photo of a table with a bunch of books.\n*   **16 July 2023**: John shared a photo of a scoreboard with a clock and a phone.\n*   **16 July 2023**: John shared a photo of a group of men sitting on a basketball court.\n*   **16 July 2023**: John shared a photo of a handwritten letter with a black ink marker.\n*   **16 July 2023**: John is making progress with endorsement talks with big names.",
+      "reasoning": null,
+      "finish_reason": "stop",
+      "max_tokens": 512,
+      "ignore_eos": false,
+      "expected": null,
+      "f1": null,
+      "recall": null,
+      "correct": null,
+      "summarizes_through_turn": 30,
+      "hit_cap": false,
+      "energy_j": 111.2258153956389
+    },
+    {
+      "kind": "turn",
+      "turn": 31,
+      "slot": 0,
+      "strategy": "periodic_summary",
+      "prompt_sha256": "ea39f464633c44fa4033bb90c6989fcc2bc8c15befa9556a6424e0cb8f19c2d4",
+      "messages": 2,
+      "started_unix_s": 1797871816.190603,
+      "ended_unix_s": 1797871816.808196,
+      "wall_s": 0.6175902499999211,
+      "timings": {
+        "prompt_n": 350,
+        "cache_n": 0,
+        "predicted_n": 26,
+        "prompt_ms": 278.579,
+        "predicted_ms": 337.119
+      },
+      "text": "That's awesome, John! It's great to hear you're making progress with those endorsement talks thanks to your networking skills. I",
+      "reasoning": null,
+      "finish_reason": "length",
+      "max_tokens": 26,
+      "ignore_eos": true,
+      "expected": null,
+      "f1": null,
+      "recall": null,
+      "correct": null,
+      "position": null,
+      "extends_previous": false,
+      "energy_j": 19.13469156505108
+    },
+    {
+      "kind": "turn",
+      "turn": 32,
+      "slot": 0,
+      "strategy": "periodic_summary",
+      "prompt_sha256": "3909d554a09f47879d9ad5f30b2495f1e6a99baf48f4ee7a3d5973a2817c55a8",
+      "messages": 4,
+      "started_unix_s": 1797871816.808237,
+      "ended_unix_s": 1797871817.196552,
+      "wall_s": 0.38831337499868823,
+      "timings": {
+        "prompt_n": 53,
+        "cache_n": 346,
+        "predicted_n": 21,
+        "prompt_ms": 116.216,
+        "predicted_ms": 270.108
+      },
+      "text": "No information about John's fan project collaborations or the Harry Potter universe was discussed in our earlier conversation.",
+      "reasoning": null,
+      "finish_reason": "stop",
+      "max_tokens": 64,
+      "ignore_eos": false,
+      "expected": "characters, spells, magical creatures",
+      "f1": 0.0,
+      "recall": 0.0,
+      "correct": false,
+      "position": "early",
+      "extends_previous": true,
+      "energy_j": 11.254654737346172
+    },
+    {
+      "kind": "turn",
+      "turn": 33,
+      "slot": 0,
+      "strategy": "periodic_summary",
+      "prompt_sha256": "f797a1a4184caae355204d5502b5d842a3d087ba7c0e2fbfe4b91b194be9a284",
+      "messages": 6,
+      "started_unix_s": 1797871817.19665,
+      "ended_unix_s": 1797871817.641969,
+      "wall_s": 0.4453170000015234,
+      "timings": {
+        "prompt_n": 59,
+        "cache_n": 395,
+        "predicted_n": 26,
+        "prompt_ms": 105.968,
+        "predicted_ms": 337.039
+      },
+      "text": "That is awesome news, John! It's amazing how your basketball skills and marketing savvy are paying off with brands like Nike and G",
+      "reasoning": null,
+      "finish_reason": "length",
+      "max_tokens": 26,
+      "ignore_eos": true,
+      "expected": null,
+      "f1": null,
+      "recall": null,
+      "correct": null,
+      "position": null,
+      "extends_previous": true,
+      "energy_j": 12.877594438078404
+    },
+    {
+      "kind": "turn",
+      "turn": 34,
+      "slot": 0,
+      "strategy": "periodic_summary",
+      "prompt_sha256": "c4d291edadf3ba39303c3608b550c6bbd2188f891e3f32c5f081ac77914ff43a",
+      "messages": 8,
+      "started_unix_s": 1797871817.641998,
+      "ended_unix_s": 1797871818.132616,
+      "wall_s": 0.4906154999989667,
+      "timings": {
+        "prompt_n": 92,
+        "cache_n": 450,
+        "predicted_n": 26,
+        "prompt_ms": 151.817,
+        "predicted_ms": 336.229
+      },
+      "text": "That Under Armour deal sounds awesome, and I love that you're already dreaming up the next big one! I hope the manne",
+      "reasoning": null,
+      "finish_reason": "length",
+      "max_tokens": 26,
+      "ignore_eos": true,
+      "expected": null,
+      "f1": null,
+      "recall": null,
+      "correct": null,
+      "position": null,
+      "extends_previous": true,
+      "energy_j": 14.288188317489624
+    },
+    {
+      "kind": "turn",
+      "turn": 35,
+      "slot": 0,
+      "strategy": "periodic_summary",
+      "prompt_sha256": "ed988b9ddb071fb5973929e1b94dbaeb7bf87771ca8799504dc5e200e6b17e87",
+      "messages": 10,
+      "started_unix_s": 1797871818.132649,
+      "ended_unix_s": 1797871818.621782,
+      "wall_s": 0.48913079100020695,
+      "timings": {
+        "prompt_n": 79,
+        "cache_n": 538,
+        "predicted_n": 26,
+        "prompt_ms": 150.009,
+        "predicted_ms": 336.239
+      },
+      "text": "That city skyline at sunset looks amazing! It's great to see you so excited about your future. Keep up the great work,",
+      "reasoning": null,
+      "finish_reason": "length",
+      "max_tokens": 26,
+      "ignore_eos": true,
+      "expected": null,
+      "f1": null,
+      "recall": null,
+      "correct": null,
+      "position": null,
+      "extends_previous": true,
+      "energy_j": 14.237290351445674
+    },
+    {
+      "kind": "turn",
+      "turn": 36,
+      "slot": 0,
+      "strategy": "periodic_summary",
+      "prompt_sha256": "1c3b35a081df779f86262c139f775ae37e08ae8069f32b95ca2f0c29720185cc",
+      "messages": 12,
+      "started_unix_s": 1797871818.621817,
+      "ended_unix_s": 1797871819.112268,
+      "wall_s": 0.49044954200144275,
+      "timings": {
+        "prompt_n": 75,
+        "cache_n": 613,
+        "predicted_n": 26,
+        "prompt_ms": 150.59,
+        "predicted_ms": 336.75
+      },
+      "text": "That sounds awesome! Can't wait to hear about your game in Seattle next month. You're definitely making a big impact there!",
+      "reasoning": null,
+      "finish_reason": "length",
+      "max_tokens": 26,
+      "ignore_eos": true,
+      "expected": null,
+      "f1": null,
+      "recall": null,
+      "correct": null,
+      "position": null,
+      "extends_previous": true,
+      "energy_j": 14.256196636676789
+    },
+    {
+      "kind": "turn",
+      "turn": 37,
+      "slot": 0,
+      "strategy": "periodic_summary",
+      "prompt_sha256": "29c26be4a9e4b8e3a17c2785c9fc57c6723dba800bd0b6dce28dacc0c0f6220c",
+      "messages": 14,
+      "started_unix_s": 1797871819.1123,
+      "ended_unix_s": 1797871819.554809,
+      "wall_s": 0.4425073339989467,
+      "timings": {
+        "prompt_n": 47,
+        "cache_n": 684,
+        "predicted_n": 25,
+        "prompt_ms": 115.388,
+        "predicted_ms": 323.771
+      },
+      "text": "John signed a deal for a basketball shoe and gear with Nike and is in talks for a sponsorship with Gatorade.",
+      "reasoning": null,
+      "finish_reason": "stop",
+      "max_tokens": 64,
+      "ignore_eos": false,
+      "expected": "basketball shoe and gear deal with Nike, potential sponsorship deal with Gatorade",
+      "f1": 0.6666666666666667,
+      "recall": 0.7777777777777778,
+      "correct": true,
+      "position": "recent",
+      "extends_previous": true,
+      "energy_j": 12.680719038293361
+    },
+    {
+      "kind": "turn",
+      "turn": 38,
+      "slot": 0,
+      "strategy": "periodic_summary",
+      "prompt_sha256": "86c3e05fedbe3130df689e3f33fcb3001c766065cba1c79aa7dafc0d601faf23",
+      "messages": 16,
+      "started_unix_s": 1797871819.554883,
+      "ended_unix_s": 1797871820.043663,
+      "wall_s": 0.48877770800027065,
+      "timings": {
+        "prompt_n": 63,
+        "cache_n": 727,
+        "predicted_n": 26,
+        "prompt_ms": 148.39,
+        "predicted_ms": 336.736
+      },
+      "text": "Seattle definitely has that electric vibe you're talking about! It's awesome that you're ready to soak it all in next month.",
+      "reasoning": null,
+      "finish_reason": "length",
+      "max_tokens": 26,
+      "ignore_eos": true,
+      "expected": null,
+      "f1": null,
+      "recall": null,
+      "correct": null,
+      "position": null,
+      "extends_previous": true,
+      "energy_j": 14.247049851531983
+    },
+    {
+      "kind": "turn",
+      "turn": 39,
+      "slot": 0,
+      "strategy": "periodic_summary",
+      "prompt_sha256": "78830ddf438840227a23f1b8480e44ba64a5c091bb6a49dc5ddebe09e4f839e9",
+      "messages": 18,
+      "started_unix_s": 1797871820.043705,
+      "ended_unix_s": 1797871820.533655,
+      "wall_s": 0.4899483750014042,
+      "timings": {
+        "prompt_n": 75,
+        "cache_n": 786,
+        "predicted_n": 26,
+        "prompt_ms": 149.456,
+        "predicted_ms": 336.499
+      },
+      "text": "That looks like a great spot for a game day! I hope you have an amazing time in Seattle. Do you have any plans",
+      "reasoning": null,
+      "finish_reason": "length",
+      "max_tokens": 26,
+      "ignore_eos": true,
+      "expected": null,
+      "f1": null,
+      "recall": null,
+      "correct": null,
+      "position": null,
+      "extends_previous": true,
+      "energy_j": 14.268009925694468
+    },
+    {
+      "kind": "turn",
+      "turn": 40,
+      "slot": 0,
+      "strategy": "periodic_summary",
+      "prompt_sha256": "086226c2a2b435bba69911d062dd71d39ad7c17ff0246496a38eea446199394a",
+      "messages": 20,
+      "started_unix_s": 1797871820.533694,
+      "ended_unix_s": 1797871820.9971929,
+      "wall_s": 0.4634957919988665,
+      "timings": {
+        "prompt_n": 64,
+        "cache_n": 857,
+        "predicted_n": 26,
+        "prompt_ms": 119.095,
+        "predicted_ms": 339.803
+      },
+      "text": "That sounds like an epic summer! I'm glad you had such a great time with your friends. Do you still surf often?",
+      "reasoning": null,
+      "finish_reason": "length",
+      "max_tokens": 26,
+      "ignore_eos": true,
+      "expected": null,
+      "f1": null,
+      "recall": null,
+      "correct": null,
+      "position": null,
+      "extends_previous": true,
+      "energy_j": 13.361018795375825
+    },
+    {
+      "kind": "summary",
+      "turn": 41,
+      "slot": 1,
+      "strategy": "periodic_summary",
+      "prompt_sha256": "c2fddd956e4519b681db28d00daf8dcf4127866b48afc062979ba4553209f592",
+      "messages": 2,
+      "started_unix_s": 1797871820.9972548,
+      "ended_unix_s": 1797871826.127723,
+      "wall_s": 5.130449500000395,
+      "timings": {
+        "prompt_n": 869,
+        "cache_n": 80,
+        "predicted_n": 340,
+        "prompt_ms": 519.608,
+        "predicted_ms": 4607.917
+      },
+      "text": "*   **16 July 2023**: John used contacts in the basketball industry and marketing skills to secure endorsements.\n*   **16 July 2023**: John signed a deal with Nike for basketball shoes and gear.\n*   **16 July 2023**: John is in talks with Gatorade for a potential sponsorship.\n*   **16 July 2023**: John expressed interest in working with Under Armour.\n*   **16 July 2023**: John is excited about an upcoming game in Seattle next month.\n*   **16 July 2023**: John enjoys Seattle's energy, diversity, food, and fan support.\n*   **16 July 2023**: John plans to try local seafood in Seattle.\n*   **16 July 2023**: John shared a photo of a mannequin in a blue suit and a chair.\n*   **16 July 2023**: John shared a photo of a city skyline at sunset over a body of water.\n*   **16 July 2023**: John shared a photo of a crowd watching a basketball game.\n*   **16 July 2023**: John shared a photo of a person walking on a beach with a surfboard.\n*   **16 July 2023**: John shared a photo of a man holding a surfboard on a beach.\n*   **16 July 2023**: John had an awesome summer surfing and riding waves with friends.",
+      "reasoning": null,
+      "finish_reason": "stop",
+      "max_tokens": 512,
+      "ignore_eos": false,
+      "expected": null,
+      "f1": null,
+      "recall": null,
+      "correct": null,
+      "summarizes_through_turn": 40,
+      "hit_cap": false,
+      "energy_j": 152.78427242877243
+    },
+    {
+      "kind": "turn",
+      "turn": 41,
+      "slot": 0,
+      "strategy": "periodic_summary",
+      "prompt_sha256": "7822941f8cceba458c3d16dc8aef660b8fdc73224d77f5abcfdabeb5b979e91d",
+      "messages": 2,
+      "started_unix_s": 1797871826.1278698,
+      "ended_unix_s": 1797871826.8118222,
+      "wall_s": 0.683949082998879,
+      "timings": {
+        "prompt_n": 437,
+        "cache_n": 0,
+        "predicted_n": 26,
+        "prompt_ms": 345.004,
+        "predicted_ms": 336.909
+      },
+      "text": "That's awesome, Tim! It's so cool how surfing connects you to the ocean and nature. I remember you had an awesome",
+      "reasoning": null,
+      "finish_reason": "length",
+      "max_tokens": 26,
+      "ignore_eos": true,
+      "expected": null,
+      "f1": null,
+      "recall": null,
+      "correct": null,
+      "position": null,
+      "extends_previous": false,
+      "energy_j": 21.806740379047394
+    },
+    {
+      "kind": "turn",
+      "turn": 42,
+      "slot": 0,
+      "strategy": "periodic_summary",
+      "prompt_sha256": "8c05765a8673a2be82baad4050f444b75dfa63a4fca5babc967ffa968609f7b1",
+      "messages": 4,
+      "started_unix_s": 1797871826.811872,
+      "ended_unix_s": 1797871827.1661592,
+      "wall_s": 0.35428487500030315,
+      "timings": {
+        "prompt_n": 52,
+        "cache_n": 433,
+        "predicted_n": 18,
+        "prompt_ms": 117.422,
+        "predicted_ms": 234.614
+      },
+      "text": "The memory does not contain information about the number of points John scored in a game.",
+      "reasoning": null,
+      "finish_reason": "stop",
+      "max_tokens": 64,
+      "ignore_eos": false,
+      "expected": "40 points",
+      "f1": 0.13333333333333336,
+      "recall": 0.5,
+      "correct": true,
+      "position": "early",
+      "extends_previous": true,
+      "energy_j": 10.461869288916589
+    },
+    {
+      "kind": "turn",
+      "turn": 43,
+      "slot": 0,
+      "strategy": "periodic_summary",
+      "prompt_sha256": "3c56537ab1ea7e085137f38e67922b43d66873349dee0d7f418516fac23c9963",
+      "messages": 6,
+      "started_unix_s": 1797871827.166247,
+      "ended_unix_s": 1797871827.62562,
+      "wall_s": 0.4593708330030495,
+      "timings": {
+        "prompt_n": 68,
+        "cache_n": 481,
+        "predicted_n": 26,
+        "prompt_ms": 109.996,
+        "predicted_ms": 347.071
+      },
+      "text": "That photo really captures the vibe of being out there! It's awesome that you've been surfing for five years now. I'm",
+      "reasoning": null,
+      "finish_reason": "length",
+      "max_tokens": 26,
+      "ignore_eos": true,
+      "expected": null,
+      "f1": null,
+      "recall": null,
+      "correct": null,
+      "position": null,
+      "extends_previous": true,
+      "energy_j": 13.38475150545597
+    },
+    {
+      "kind": "turn",
+      "turn": 44,
+      "slot": 0,
+      "strategy": "periodic_summary",
+      "prompt_sha256": "53b7ab341c697cbf457f1ab7eccf23f0c5c60c5fe83728c4c7784c666b68fea4",
+      "messages": 8,
+      "started_unix_s": 1797871827.6256561,
+      "ended_unix_s": 1797871828.1206028,
+      "wall_s": 0.4949447079998208,
+      "timings": {
+        "prompt_n": 68,
+        "cache_n": 545,
+        "predicted_n": 26,
+        "prompt_ms": 150.428,
+        "predicted_ms": 341.969
+      },
+      "text": "Yeah, it's pretty cool how different things can make us feel that same way. I hope you have a blast with your next",
+      "reasoning": null,
+      "finish_reason": "length",
+      "max_tokens": 26,
+      "ignore_eos": true,
+      "expected": null,
+      "f1": null,
+      "recall": null,
+      "correct": null,
+      "position": null,
+      "extends_previous": true,
+      "energy_j": 14.640205208075049
+    },
+    {
+      "kind": "turn",
+      "turn": 45,
+      "slot": 0,
+      "strategy": "periodic_summary",
+      "prompt_sha256": "5eb15e26dab81551243584df3eba3799b4a3d8df92e155a31aa60bc63585045c",
+      "messages": 10,
+      "started_unix_s": 1797871828.120644,
+      "ended_unix_s": 1797871828.615066,
+      "wall_s": 0.49442004099910264,
+      "timings": {
+        "prompt_n": 100,
+        "cache_n": 609,
+        "predicted_n": 26,
+        "prompt_ms": 154.502,
+        "predicted_ms": 337.018
+      },
+      "text": "Totally agree! Those little moments of happiness are what make life so special. I hope you keep finding your own bliss whenever you",
+      "reasoning": null,
+      "finish_reason": "length",
+      "max_tokens": 26,
+      "ignore_eos": true,
+      "expected": null,
+      "f1": null,
+      "recall": null,
+      "correct": null,
+      "position": null,
+      "extends_previous": true,
+      "energy_j": 13.050033773729801
+    },
+    {
+      "kind": "turn",
+      "turn": 46,
+      "slot": 0,
+      "strategy": "periodic_summary",
+      "prompt_sha256": "c0dfe6e3e4e604d497ce5edce5c92d1aa3464364a6c029011f48cdcb1753eb44",
+      "messages": 12,
+      "started_unix_s": 1797871828.615099,
+      "ended_unix_s": 1797871828.788162,
+      "wall_s": 0.17306100000132574,
+      "timings": {
+        "prompt_n": 41,
+        "cache_n": 705,
+        "predicted_n": 5,
+        "prompt_ms": 115.194,
+        "predicted_ms": 54.677
+      },
+      "text": "2018",
+      "reasoning": null,
+      "finish_reason": "stop",
+      "max_tokens": 64,
+      "ignore_eos": false,
+      "expected": "2018",
+      "f1": 1.0,
+      "recall": 1.0,
+      "correct": true,
+      "position": "middle",
+      "extends_previous": true,
+      "energy_j": 6.566844446008206
+    },
+    {
+      "kind": "turn",
+      "turn": 47,
+      "slot": 0,
+      "strategy": "periodic_summary",
+      "prompt_sha256": "5fa087b42c1c0ea03719a2383f650cadb4a69db9bda131db6b040618cbac5c4e",
+      "messages": 14,
+      "started_unix_s": 1797871828.788218,
+      "ended_unix_s": 1797871829.233435,
+      "wall_s": 0.4452151249970484,
+      "timings": {
+        "prompt_n": 48,
+        "cache_n": 742,
+        "predicted_n": 26,
+        "prompt_ms": 105.297,
+        "predicted_ms": 336.621
+      },
+      "text": "Hey John! It's great to catch up again. How's everything going with you? Let's chat about your latest adventures!",
+      "reasoning": null,
+      "finish_reason": "length",
+      "max_tokens": 26,
+      "ignore_eos": true,
+      "expected": null,
+      "f1": null,
+      "recall": null,
+      "correct": null,
+      "position": null,
+      "extends_previous": true,
+      "energy_j": 13.075440842032432
+    },
+    {
+      "kind": "turn",
+      "turn": 48,
+      "slot": 0,
+      "strategy": "periodic_summary",
+      "prompt_sha256": "4ea03c12923c20dc29b510cb6af0d934452e4aed18858a4104692a757ec943dc",
+      "messages": 16,
+      "started_unix_s": 1797871829.2334661,
+      "ended_unix_s": 1797871829.7211032,
+      "wall_s": 0.48763454200161505,
+      "timings": {
+        "prompt_n": 64,
+        "cache_n": 786,
+        "predicted_n": 26,
+        "prompt_ms": 147.652,
+        "predicted_ms": 336.383
+      },
+      "text": "I just submitted my article on fantasy novels to an online magazine, and they loved it! It's been a huge boost for my",
+      "reasoning": null,
+      "finish_reason": "length",
+      "max_tokens": 26,
+      "ignore_eos": true,
+      "expected": null,
+      "f1": null,
+      "recall": null,
+      "correct": null,
+      "position": null,
+      "extends_previous": true,
+      "energy_j": 14.370334418878555
+    },
+    {
+      "kind": "turn",
+      "turn": 49,
+      "slot": 0,
+      "strategy": "periodic_summary",
+      "prompt_sha256": "795d1381d19025671498384be77f25354442b4067d0fb71ba58b299d4e9b8043",
+      "messages": 18,
+      "started_unix_s": 1797871829.7211351,
+      "ended_unix_s": 1797871830.210903,
+      "wall_s": 0.48976504200254567,
+      "timings": {
+        "prompt_n": 74,
+        "cache_n": 846,
+        "predicted_n": 26,
+        "prompt_ms": 149.206,
+        "predicted_ms": 336.724
+      },
+      "text": "I've been writing reviews and deep dives into fantasy book series, plus some original short stories for the mag. It's been a",
+      "reasoning": null,
+      "finish_reason": "length",
+      "max_tokens": 26,
+      "ignore_eos": true,
+      "expected": null,
+      "f1": null,
+      "recall": null,
+      "correct": null,
+      "position": null,
+      "extends_previous": true,
+      "energy_j": 14.410423334929943
+    },
+    {
+      "kind": "turn",
+      "turn": 50,
+      "slot": 0,
+      "strategy": "periodic_summary",
+      "prompt_sha256": "43457593a91b7a11c6412327368200026a8a06465ca3384f1ed1ebe288fc3c4e",
+      "messages": 20,
+      "started_unix_s": 1797871830.210937,
+      "ended_unix_s": 1797871830.376645,
+      "wall_s": 0.16570724999837694,
+      "timings": {
+        "prompt_n": 60,
+        "cache_n": 916,
+        "predicted_n": 2,
+        "prompt_ms": 147.298,
+        "predicted_ms": 14.29
+      },
+      "text": "July",
+      "reasoning": null,
+      "finish_reason": "stop",
+      "max_tokens": 64,
+      "ignore_eos": false,
+      "expected": "June 2023",
+      "f1": 0.0,
+      "recall": 0.0,
+      "correct": false,
+      "position": "early",
+      "extends_previous": true,
+      "energy_j": 5.0486266489505764
+    }
+  ],
+  "power_samples": [
+    {
+      "start": 1797871791.0684912,
+      "end": 1797871791.1880255,
+      "watts": 1.4974779999999999
+    },
+    {
+      "start": 1797871791.1880255,
+      "end": 1797871791.3144832,
+      "watts": 1.091274
+    },
+    {
+      "start": 1797871791.314483,
+      "end": 1797871791.4412408,
+      "watts": 0.828352
+    },
+    {
+      "start": 1797871791.4412408,
+      "end": 1797871791.5709286,
+      "watts": 0.693975
+    },
+    {
+      "start": 1797871791.5709286,
+      "end": 1797871791.7013695,
+      "watts": 0.797295
+    },
+    {
+      "start": 1797871791.7013695,
+      "end": 1797871791.8322022,
+      "watts": 1.91848
+    },
+    {
+      "start": 1797871791.832202,
+      "end": 1797871791.9551568,
+      "watts": 7.767083
+    },
+    {
+      "start": 1797871791.955157,
+      "end": 1797871792.076921,
+      "watts": 8.96816
+    },
+    {
+      "start": 1797871792.076921,
+      "end": 1797871792.1982734,
+      "watts": 30.794610000000002
+    },
+    {
+      "start": 1797871792.1982734,
+      "end": 1797871792.3212683,
+      "watts": 25.86289
+    },
+    {
+      "start": 1797871792.321268,
+      "end": 1797871792.4423227,
+      "watts": 26.81434
+    },
+    {
+      "start": 1797871792.4423227,
+      "end": 1797871792.5633147,
+      "watts": 26.46454
+    },
+    {
+      "start": 1797871792.5633147,
+      "end": 1797871792.6847672,
+      "watts": 32.04551
+    },
+    {
+      "start": 1797871792.6847672,
+      "end": 1797871792.805913,
+      "watts": 27.17389
+    },
+    {
+      "start": 1797871792.805913,
+      "end": 1797871792.9271624,
+      "watts": 26.779490000000003
+    },
+    {
+      "start": 1797871792.9271624,
+      "end": 1797871793.0482168,
+      "watts": 26.62435
+    },
+    {
+      "start": 1797871793.0482168,
+      "end": 1797871793.1698723,
+      "watts": 32.12355
+    },
+    {
+      "start": 1797871793.1698723,
+      "end": 1797871793.2909315,
+      "watts": 27.04466
+    },
+    {
+      "start": 1797871793.2909315,
+      "end": 1797871793.4120002,
+      "watts": 26.712120000000002
+    },
+    {
+      "start": 1797871793.4120004,
+      "end": 1797871793.5329444,
+      "watts": 26.72306
+    },
+    {
+      "start": 1797871793.5329444,
+      "end": 1797871793.654309,
+      "watts": 31.376540000000002
+    },
+    {
+      "start": 1797871793.654309,
+      "end": 1797871793.7756453,
+      "watts": 27.699900000000003
+    },
+    {
+      "start": 1797871793.7756453,
+      "end": 1797871793.8969195,
+      "watts": 27.24402
+    },
+    {
+      "start": 1797871793.8969197,
+      "end": 1797871794.0182252,
+      "watts": 25.76965
+    },
+    {
+      "start": 1797871794.0182252,
+      "end": 1797871794.140337,
+      "watts": 31.04532
+    },
+    {
+      "start": 1797871794.140337,
+      "end": 1797871794.2615666,
+      "watts": 27.014860000000002
+    },
+    {
+      "start": 1797871794.2615664,
+      "end": 1797871794.3827212,
+      "watts": 26.90773
+    },
+    {
+      "start": 1797871794.3827214,
+      "end": 1797871794.5037162,
+      "watts": 26.62923
+    },
+    {
+      "start": 1797871794.5037162,
+      "end": 1797871794.6249974,
+      "watts": 29.46875
+    },
+    {
+      "start": 1797871794.6249974,
+      "end": 1797871794.7462683,
+      "watts": 27.986900000000002
+    },
+    {
+      "start": 1797871794.7462683,
+      "end": 1797871794.8674355,
+      "watts": 28.052169999999997
+    },
+    {
+      "start": 1797871794.8674355,
+      "end": 1797871794.9886816,
+      "watts": 26.79676
+    },
+    {
+      "start": 1797871794.9886816,
+      "end": 1797871795.1097147,
+      "watts": 27.09173
+    },
+    {
+      "start": 1797871795.1097147,
+      "end": 1797871795.2308865,
+      "watts": 28.61227
+    },
+    {
+      "start": 1797871795.2308865,
+      "end": 1797871795.352333,
+      "watts": 27.5594
+    },
+    {
+      "start": 1797871795.352333,
+      "end": 1797871795.4733586,
+      "watts": 27.01084
+    },
+    {
+      "start": 1797871795.4733586,
+      "end": 1797871795.5944552,
+      "watts": 25.52507
+    },
+    {
+      "start": 1797871795.5944552,
+      "end": 1797871795.7159383,
+      "watts": 31.94687
+    },
+    {
+      "start": 1797871795.7159383,
+      "end": 1797871795.8370233,
+      "watts": 27.55093
+    },
+    {
+      "start": 1797871795.8370233,
+      "end": 1797871795.9582818,
+      "watts": 26.90119
+    },
+    {
+      "start": 1797871795.9582818,
+      "end": 1797871796.079304,
+      "watts": 27.10241
+    },
+    {
+      "start": 1797871796.079304,
+      "end": 1797871796.200316,
+      "watts": 30.211869999999998
+    },
+    {
+      "start": 1797871796.200316,
+      "end": 1797871796.3214571,
+      "watts": 27.91784
+    },
+    {
+      "start": 1797871796.3214571,
+      "end": 1797871796.442658,
+      "watts": 26.85624
+    },
+    {
+      "start": 1797871796.442658,
+      "end": 1797871796.5637445,
+      "watts": 26.865099999999998
+    },
+    {
+      "start": 1797871796.5637445,
+      "end": 1797871796.6847317,
+      "watts": 29.54861
+    },
+    {
+      "start": 1797871796.6847317,
+      "end": 1797871796.8059392,
+      "watts": 32.04417
+    },
+    {
+      "start": 1797871796.8059392,
+      "end": 1797871796.9269962,
+      "watts": 34.587
+    },
+    {
+      "start": 1797871796.9269962,
+      "end": 1797871797.0479734,
+      "watts": 33.46082
+    },
+    {
+      "start": 1797871797.0479734,
+      "end": 1797871797.169523,
+      "watts": 27.026010000000003
+    },
+    {
+      "start": 1797871797.1695228,
+      "end": 1797871797.2897744,
+      "watts": 27.01003
+    },
+    {
+      "start": 1797871797.2897744,
+      "end": 1797871797.4108438,
+      "watts": 26.84408
+    },
+    {
+      "start": 1797871797.4108438,
+      "end": 1797871797.531847,
+      "watts": 27.015800000000002
+    },
+    {
+      "start": 1797871797.531847,
+      "end": 1797871797.6530008,
+      "watts": 27.10605
+    },
+    {
+      "start": 1797871797.6530008,
+      "end": 1797871797.77434,
+      "watts": 26.908099999999997
+    },
+    {
+      "start": 1797871797.7743402,
+      "end": 1797871797.8954067,
+      "watts": 27.05125
+    },
+    {
+      "start": 1797871797.8954065,
+      "end": 1797871798.0164716,
+      "watts": 27.109370000000002
+    },
+    {
+      "start": 1797871798.0164716,
+      "end": 1797871798.1375308,
+      "watts": 27.044580000000003
+    },
+    {
+      "start": 1797871798.137531,
+      "end": 1797871798.2586634,
+      "watts": 27.193350000000002
+    },
+    {
+      "start": 1797871798.2586632,
+      "end": 1797871798.3797295,
+      "watts": 27.12564
+    },
+    {
+      "start": 1797871798.3797295,
+      "end": 1797871798.500746,
+      "watts": 27.24424
+    },
+    {
+      "start": 1797871798.500746,
+      "end": 1797871798.6217651,
+      "watts": 27.26845
+    },
+    {
+      "start": 1797871798.6217651,
+      "end": 1797871798.7428215,
+      "watts": 27.326130000000003
+    },
+    {
+      "start": 1797871798.7428217,
+      "end": 1797871798.8638594,
+      "watts": 27.272489999999998
+    },
+    {
+      "start": 1797871798.8638594,
+      "end": 1797871798.9851098,
+      "watts": 27.15861
+    },
+    {
+      "start": 1797871798.9851098,
+      "end": 1797871799.1060913,
+      "watts": 27.285169999999997
+    },
+    {
+      "start": 1797871799.1060913,
+      "end": 1797871799.2271676,
+      "watts": 27.25554
+    },
+    {
+      "start": 1797871799.2271676,
+      "end": 1797871799.3482258,
+      "watts": 27.16045
+    },
+    {
+      "start": 1797871799.3482258,
+      "end": 1797871799.4692245,
+      "watts": 27.23995
+    },
+    {
+      "start": 1797871799.4692245,
+      "end": 1797871799.5902412,
+      "watts": 27.14503
+    },
+    {
+      "start": 1797871799.5902412,
+      "end": 1797871799.7112465,
+      "watts": 27.10622
+    },
+    {
+      "start": 1797871799.7112467,
+      "end": 1797871799.832264,
+      "watts": 27.15318
+    },
+    {
+      "start": 1797871799.832264,
+      "end": 1797871799.953425,
+      "watts": 27.15392
+    },
+    {
+      "start": 1797871799.953425,
+      "end": 1797871800.0736854,
+      "watts": 27.44872
+    },
+    {
+      "start": 1797871800.0736854,
+      "end": 1797871800.195268,
+      "watts": 27.26541
+    },
+    {
+      "start": 1797871800.1952682,
+      "end": 1797871800.3166165,
+      "watts": 27.27682
+    },
+    {
+      "start": 1797871800.3166165,
+      "end": 1797871800.4378405,
+      "watts": 27.156399999999998
+    },
+    {
+      "start": 1797871800.4378402,
+      "end": 1797871800.5594025,
+      "watts": 27.63193
+    },
+    {
+      "start": 1797871800.5594027,
+      "end": 1797871800.6808581,
+      "watts": 26.95643
+    },
+    {
+      "start": 1797871800.6808581,
+      "end": 1797871800.8020458,
+      "watts": 30.7209
+    },
+    {
+      "start": 1797871800.8020458,
+      "end": 1797871800.9234748,
+      "watts": 36.128099999999996
+    },
+    {
+      "start": 1797871800.9234748,
+      "end": 1797871801.044541,
+      "watts": 31.87514
+    },
+    {
+      "start": 1797871801.044541,
+      "end": 1797871801.1659398,
+      "watts": 3.9951
+    },
+    {
+      "start": 1797871801.1659398,
+      "end": 1797871801.2872233,
+      "watts": 50.69939
+    },
+    {
+      "start": 1797871801.2872233,
+      "end": 1797871801.408376,
+      "watts": 27.939940000000004
+    },
+    {
+      "start": 1797871801.408376,
+      "end": 1797871801.5297077,
+      "watts": 31.38505
+    },
+    {
+      "start": 1797871801.5297077,
+      "end": 1797871801.6510077,
+      "watts": 27.04046
+    },
+    {
+      "start": 1797871801.6510077,
+      "end": 1797871801.7712467,
+      "watts": 29.98194
+    },
+    {
+      "start": 1797871801.7712467,
+      "end": 1797871801.8914676,
+      "watts": 2.9695280000000004
+    },
+    {
+      "start": 1797871801.8914678,
+      "end": 1797871802.0126882,
+      "watts": 51.06397
+    },
+    {
+      "start": 1797871802.012688,
+      "end": 1797871802.1338212,
+      "watts": 30.17335
+    },
+    {
+      "start": 1797871802.1338215,
+      "end": 1797871802.2555375,
+      "watts": 38.064
+    },
+    {
+      "start": 1797871802.2555375,
+      "end": 1797871802.3767629,
+      "watts": 34.75348
+    },
+    {
+      "start": 1797871802.3767629,
+      "end": 1797871802.4969585,
+      "watts": 30.15082
+    },
+    {
+      "start": 1797871802.4969587,
+      "end": 1797871802.618653,
+      "watts": 26.69798
+    },
+    {
+      "start": 1797871802.6186528,
+      "end": 1797871802.7407506,
+      "watts": 29.91864
+    },
+    {
+      "start": 1797871802.7407506,
+      "end": 1797871802.8628936,
+      "watts": 27.9099
+    },
+    {
+      "start": 1797871802.8628936,
+      "end": 1797871802.985408,
+      "watts": 26.50295
+    },
+    {
+      "start": 1797871802.985408,
+      "end": 1797871803.1086245,
+      "watts": 26.76589
+    },
+    {
+      "start": 1797871803.1086245,
+      "end": 1797871803.2315805,
+      "watts": 29.44145
+    },
+    {
+      "start": 1797871803.2315803,
+      "end": 1797871803.3539808,
+      "watts": 28.48848
+    },
+    {
+      "start": 1797871803.353981,
+      "end": 1797871803.4757276,
+      "watts": 26.86724
+    },
+    {
+      "start": 1797871803.4757276,
+      "end": 1797871803.5974288,
+      "watts": 27.263489999999997
+    },
+    {
+      "start": 1797871803.5974288,
+      "end": 1797871803.7187319,
+      "watts": 31.375919999999997
+    },
+    {
+      "start": 1797871803.7187316,
+      "end": 1797871803.8421087,
+      "watts": 10.001869999999998
+    },
+    {
+      "start": 1797871803.8421087,
+      "end": 1797871803.9636595,
+      "watts": 61.88365
+    },
+    {
+      "start": 1797871803.9636595,
+      "end": 1797871804.0850604,
+      "watts": 35.535239999999995
+    },
+    {
+      "start": 1797871804.0850601,
+      "end": 1797871804.2080514,
+      "watts": 26.97757
+    },
+    {
+      "start": 1797871804.2080514,
+      "end": 1797871804.3311014,
+      "watts": 26.728939999999998
+    },
+    {
+      "start": 1797871804.3311017,
+      "end": 1797871804.4551623,
+      "watts": 29.00998
+    },
+    {
+      "start": 1797871804.4551623,
+      "end": 1797871804.5784929,
+      "watts": 29.14935
+    },
+    {
+      "start": 1797871804.5784929,
+      "end": 1797871804.7002683,
+      "watts": 27.59994
+    },
+    {
+      "start": 1797871804.700268,
+      "end": 1797871804.8219883,
+      "watts": 27.22635
+    },
+    {
+      "start": 1797871804.8219886,
+      "end": 1797871804.9434795,
+      "watts": 29.86228
+    },
+    {
+      "start": 1797871804.9434795,
+      "end": 1797871805.0646172,
+      "watts": 29.949360000000002
+    },
+    {
+      "start": 1797871805.0646172,
+      "end": 1797871805.1864536,
+      "watts": 27.413730000000005
+    },
+    {
+      "start": 1797871805.1864536,
+      "end": 1797871805.3076658,
+      "watts": 30.67345
+    },
+    {
+      "start": 1797871805.3076658,
+      "end": 1797871805.4304013,
+      "watts": 31.66973
+    },
+    {
+      "start": 1797871805.4304013,
+      "end": 1797871805.5519507,
+      "watts": 35.286060000000006
+    },
+    {
+      "start": 1797871805.5519505,
+      "end": 1797871805.6729698,
+      "watts": 34.721779999999995
+    },
+    {
+      "start": 1797871805.6729698,
+      "end": 1797871805.794253,
+      "watts": 35.04195
+    },
+    {
+      "start": 1797871805.794253,
+      "end": 1797871805.9152012,
+      "watts": 33.270480000000006
+    },
+    {
+      "start": 1797871805.9152012,
+      "end": 1797871806.0372684,
+      "watts": 27.18994
+    },
+    {
+      "start": 1797871806.0372684,
+      "end": 1797871806.1585088,
+      "watts": 27.27644
+    },
+    {
+      "start": 1797871806.1585088,
+      "end": 1797871806.2797177,
+      "watts": 27.25875
+    },
+    {
+      "start": 1797871806.2797177,
+      "end": 1797871806.4008722,
+      "watts": 27.32873
+    },
+    {
+      "start": 1797871806.4008725,
+      "end": 1797871806.5221074,
+      "watts": 27.40136
+    },
+    {
+      "start": 1797871806.5221074,
+      "end": 1797871806.6432698,
+      "watts": 27.46726
+    },
+    {
+      "start": 1797871806.6432698,
+      "end": 1797871806.7647762,
+      "watts": 27.29075
+    },
+    {
+      "start": 1797871806.764776,
+      "end": 1797871806.8860352,
+      "watts": 27.31345
+    },
+    {
+      "start": 1797871806.8860354,
+      "end": 1797871807.0071933,
+      "watts": 27.245369999999998
+    },
+    {
+      "start": 1797871807.0071933,
+      "end": 1797871807.1282737,
+      "watts": 27.31244
+    },
+    {
+      "start": 1797871807.1282735,
+      "end": 1797871807.247443,
+      "watts": 3.00413
+    },
+    {
+      "start": 1797871807.2474432,
+      "end": 1797871807.3686693,
+      "watts": 51.226519999999994
+    },
+    {
+      "start": 1797871807.3686693,
+      "end": 1797871807.4897878,
+      "watts": 27.41114
+    },
+    {
+      "start": 1797871807.4897878,
+      "end": 1797871807.6109521,
+      "watts": 27.46683
+    },
+    {
+      "start": 1797871807.6109521,
+      "end": 1797871807.7321434,
+      "watts": 27.328689999999998
+    },
+    {
+      "start": 1797871807.7321434,
+      "end": 1797871807.8533063,
+      "watts": 33.492090000000005
+    },
+    {
+      "start": 1797871807.8533063,
+      "end": 1797871807.974572,
+      "watts": 33.23281
+    },
+    {
+      "start": 1797871807.9745717,
+      "end": 1797871808.0958364,
+      "watts": 27.592560000000002
+    },
+    {
+      "start": 1797871808.0958364,
+      "end": 1797871808.2170258,
+      "watts": 27.4942
+    },
+    {
+      "start": 1797871808.2170258,
+      "end": 1797871808.3382363,
+      "watts": 27.175879999999996
+    },
+    {
+      "start": 1797871808.3382363,
+      "end": 1797871808.4584851,
+      "watts": 32.00029
+    },
+    {
+      "start": 1797871808.4584851,
+      "end": 1797871808.580077,
+      "watts": 27.36199
+    },
+    {
+      "start": 1797871808.580077,
+      "end": 1797871808.7013566,
+      "watts": 27.300549999999998
+    },
+    {
+      "start": 1797871808.7013566,
+      "end": 1797871808.8227932,
+      "watts": 30.68272
+    },
+    {
+      "start": 1797871808.8227932,
+      "end": 1797871808.9441435,
+      "watts": 27.35055
+    },
+    {
+      "start": 1797871808.9441435,
+      "end": 1797871809.065342,
+      "watts": 27.987129999999997
+    },
+    {
+      "start": 1797871809.065342,
+      "end": 1797871809.1870656,
+      "watts": 29.75591
+    },
+    {
+      "start": 1797871809.1870656,
+      "end": 1797871809.30849,
+      "watts": 31.3116
+    },
+    {
+      "start": 1797871809.30849,
+      "end": 1797871809.4299414,
+      "watts": 28.24999
+    },
+    {
+      "start": 1797871809.4299414,
+      "end": 1797871809.5516477,
+      "watts": 27.36916
+    },
+    {
+      "start": 1797871809.5516477,
+      "end": 1797871809.6731017,
+      "watts": 29.006839999999997
+    },
+    {
+      "start": 1797871809.6731017,
+      "end": 1797871809.794414,
+      "watts": 31.71149
+    },
+    {
+      "start": 1797871809.794414,
+      "end": 1797871809.9156559,
+      "watts": 27.1689
+    },
+    {
+      "start": 1797871809.9156559,
+      "end": 1797871810.036948,
+      "watts": 27.38014
+    },
+    {
+      "start": 1797871810.036948,
+      "end": 1797871810.156645,
+      "watts": 27.151839999999996
+    },
+    {
+      "start": 1797871810.156645,
+      "end": 1797871810.2779374,
+      "watts": 32.46703
+    },
+    {
+      "start": 1797871810.2779374,
+      "end": 1797871810.399122,
+      "watts": 28.04816
+    },
+    {
+      "start": 1797871810.399122,
+      "end": 1797871810.5205255,
+      "watts": 27.593899999999998
+    },
+    {
+      "start": 1797871810.5205255,
+      "end": 1797871810.6418614,
+      "watts": 26.83459
+    },
+    {
+      "start": 1797871810.6418614,
+      "end": 1797871810.7637033,
+      "watts": 33.6255
+    },
+    {
+      "start": 1797871810.7637036,
+      "end": 1797871810.8849263,
+      "watts": 27.84125
+    },
+    {
+      "start": 1797871810.884926,
+      "end": 1797871811.006215,
+      "watts": 28.25488
+    },
+    {
+      "start": 1797871811.0062153,
+      "end": 1797871811.1276116,
+      "watts": 29.951430000000002
+    },
+    {
+      "start": 1797871811.1276116,
+      "end": 1797871811.2488158,
+      "watts": 27.58978
+    },
+    {
+      "start": 1797871811.2488158,
+      "end": 1797871811.3700364,
+      "watts": 27.53656
+    },
+    {
+      "start": 1797871811.3700364,
+      "end": 1797871811.491199,
+      "watts": 29.893739999999998
+    },
+    {
+      "start": 1797871811.491199,
+      "end": 1797871811.6125445,
+      "watts": 30.40078
+    },
+    {
+      "start": 1797871811.6125445,
+      "end": 1797871811.7337587,
+      "watts": 27.48857
+    },
+    {
+      "start": 1797871811.7337587,
+      "end": 1797871811.854918,
+      "watts": 27.591759999999997
+    },
+    {
+      "start": 1797871811.854918,
+      "end": 1797871811.9761446,
+      "watts": 29.597450000000002
+    },
+    {
+      "start": 1797871811.9761446,
+      "end": 1797871812.0957844,
+      "watts": 32.73153
+    },
+    {
+      "start": 1797871812.0957844,
+      "end": 1797871812.219139,
+      "watts": 32.953770000000006
+    },
+    {
+      "start": 1797871812.219139,
+      "end": 1797871812.3406208,
+      "watts": 34.38379
+    },
+    {
+      "start": 1797871812.3406208,
+      "end": 1797871812.462168,
+      "watts": 37.54096
+    },
+    {
+      "start": 1797871812.462168,
+      "end": 1797871812.585069,
+      "watts": 36.54975
+    },
+    {
+      "start": 1797871812.5850692,
+      "end": 1797871812.7099218,
+      "watts": 34.256370000000004
+    },
+    {
+      "start": 1797871812.7099218,
+      "end": 1797871812.834213,
+      "watts": 35.360459999999996
+    },
+    {
+      "start": 1797871812.8342128,
+      "end": 1797871812.9565017,
+      "watts": 35.57972
+    },
+    {
+      "start": 1797871812.956502,
+      "end": 1797871813.0792415,
+      "watts": 28.401539999999997
+    },
+    {
+      "start": 1797871813.0792415,
+      "end": 1797871813.2016816,
+      "watts": 28.283260000000002
+    },
+    {
+      "start": 1797871813.2016816,
+      "end": 1797871813.3244596,
+      "watts": 28.237959999999998
+    },
+    {
+      "start": 1797871813.3244596,
+      "end": 1797871813.447802,
+      "watts": 27.816809999999997
+    },
+    {
+      "start": 1797871813.4478018,
+      "end": 1797871813.5711465,
+      "watts": 27.79207
+    },
+    {
+      "start": 1797871813.5711467,
+      "end": 1797871813.694447,
+      "watts": 27.980430000000002
+    },
+    {
+      "start": 1797871813.6944468,
+      "end": 1797871813.8211148,
+      "watts": 30.781299999999998
+    },
+    {
+      "start": 1797871813.8211148,
+      "end": 1797871813.9434862,
+      "watts": 34.7058
+    },
+    {
+      "start": 1797871813.9434862,
+      "end": 1797871814.0656326,
+      "watts": 34.4096
+    },
+    {
+      "start": 1797871814.0656326,
+      "end": 1797871814.1871195,
+      "watts": 29.86326
+    },
+    {
+      "start": 1797871814.1871195,
+      "end": 1797871814.308921,
+      "watts": 27.24101
+    },
+    {
+      "start": 1797871814.308921,
+      "end": 1797871814.4312708,
+      "watts": 27.08631
+    },
+    {
+      "start": 1797871814.4312706,
+      "end": 1797871814.55405,
+      "watts": 26.926389999999998
+    },
+    {
+      "start": 1797871814.55405,
+      "end": 1797871814.6767619,
+      "watts": 27.03895
+    },
+    {
+      "start": 1797871814.6767619,
+      "end": 1797871814.7995453,
+      "watts": 26.966169999999998
+    },
+    {
+      "start": 1797871814.7995453,
+      "end": 1797871814.9216764,
+      "watts": 27.03652
+    },
+    {
+      "start": 1797871814.9216764,
+      "end": 1797871815.0444212,
+      "watts": 27.365759999999998
+    },
+    {
+      "start": 1797871815.044421,
+      "end": 1797871815.16768,
+      "watts": 27.454379999999997
+    },
+    {
+      "start": 1797871815.1676803,
+      "end": 1797871815.2910955,
+      "watts": 27.330479999999998
+    },
+    {
+      "start": 1797871815.2910955,
+      "end": 1797871815.4147582,
+      "watts": 27.518369999999997
+    },
+    {
+      "start": 1797871815.414758,
+      "end": 1797871815.5378873,
+      "watts": 26.43562
+    },
+    {
+      "start": 1797871815.5378873,
+      "end": 1797871815.6595683,
+      "watts": 27.448809999999998
+    },
+    {
+      "start": 1797871815.6595685,
+      "end": 1797871815.7808156,
+      "watts": 27.637730000000005
+    },
+    {
+      "start": 1797871815.7808154,
+      "end": 1797871815.901937,
+      "watts": 27.79025
+    },
+    {
+      "start": 1797871815.9019372,
+      "end": 1797871816.0231168,
+      "watts": 27.71922
+    },
+    {
+      "start": 1797871816.0231168,
+      "end": 1797871816.1442738,
+      "watts": 27.65832
+    },
+    {
+      "start": 1797871816.1442735,
+      "end": 1797871816.2654495,
+      "watts": 33.141940000000005
+    },
+    {
+      "start": 1797871816.2654495,
+      "end": 1797871816.386795,
+      "watts": 36.128310000000006
+    },
+    {
+      "start": 1797871816.386795,
+      "end": 1797871816.5079193,
+      "watts": 30.95168
+    },
+    {
+      "start": 1797871816.5079193,
+      "end": 1797871816.6292107,
+      "watts": 27.833779999999997
+    },
+    {
+      "start": 1797871816.6292107,
+      "end": 1797871816.7504733,
+      "watts": 27.8404
+    },
+    {
+      "start": 1797871816.7504733,
+      "end": 1797871816.8716528,
+      "watts": 30.6487
+    },
+    {
+      "start": 1797871816.8716528,
+      "end": 1797871816.9932787,
+      "watts": 29.46743
+    },
+    {
+      "start": 1797871816.9932787,
+      "end": 1797871817.1146355,
+      "watts": 27.818849999999998
+    },
+    {
+      "start": 1797871817.1146355,
+      "end": 1797871817.2359579,
+      "watts": 28.700380000000003
+    },
+    {
+      "start": 1797871817.2359579,
+      "end": 1797871817.3573165,
+      "watts": 30.348029999999998
+    },
+    {
+      "start": 1797871817.3573165,
+      "end": 1797871817.4786842,
+      "watts": 27.89864
+    },
+    {
+      "start": 1797871817.4786842,
+      "end": 1797871817.5999377,
+      "watts": 27.91673
+    },
+    {
+      "start": 1797871817.5999377,
+      "end": 1797871817.7215421,
+      "watts": 30.821199999999997
+    },
+    {
+      "start": 1797871817.7215421,
+      "end": 1797871817.8429794,
+      "watts": 30.081379999999996
+    },
+    {
+      "start": 1797871817.8429794,
+      "end": 1797871817.9642117,
+      "watts": 27.88039
+    },
+    {
+      "start": 1797871817.9642117,
+      "end": 1797871818.0844367,
+      "watts": 27.797939999999997
+    },
+    {
+      "start": 1797871818.0844367,
+      "end": 1797871818.205649,
+      "watts": 30.33525
+    },
+    {
+      "start": 1797871818.205649,
+      "end": 1797871818.3271017,
+      "watts": 30.69505
+    },
+    {
+      "start": 1797871818.3271015,
+      "end": 1797871818.448403,
+      "watts": 27.7903
+    },
+    {
+      "start": 1797871818.448403,
+      "end": 1797871818.5696144,
+      "watts": 27.72836
+    },
+    {
+      "start": 1797871818.5696144,
+      "end": 1797871818.6908185,
+      "watts": 29.95775
+    },
+    {
+      "start": 1797871818.6908188,
+      "end": 1797871818.8124788,
+      "watts": 30.83185
+    },
+    {
+      "start": 1797871818.8124785,
+      "end": 1797871818.9337149,
+      "watts": 27.77219
+    },
+    {
+      "start": 1797871818.933715,
+      "end": 1797871819.0549068,
+      "watts": 27.85671
+    },
+    {
+      "start": 1797871819.0549068,
+      "end": 1797871819.1760547,
+      "watts": 29.550629999999998
+    },
+    {
+      "start": 1797871819.1760547,
+      "end": 1797871819.297399,
+      "watts": 29.494539999999997
+    },
+    {
+      "start": 1797871819.297399,
+      "end": 1797871819.4176168,
+      "watts": 27.74966
+    },
+    {
+      "start": 1797871819.417617,
+      "end": 1797871819.5388439,
+      "watts": 27.840349999999997
+    },
+    {
+      "start": 1797871819.5388436,
+      "end": 1797871819.6600819,
+      "watts": 31.739210000000003
+    },
+    {
+      "start": 1797871819.6600819,
+      "end": 1797871819.7814417,
+      "watts": 29.07879
+    },
+    {
+      "start": 1797871819.7814417,
+      "end": 1797871819.9027119,
+      "watts": 27.888180000000002
+    },
+    {
+      "start": 1797871819.9027119,
+      "end": 1797871820.0240746,
+      "watts": 27.8339
+    },
+    {
+      "start": 1797871820.0240746,
+      "end": 1797871820.1452522,
+      "watts": 31.60649
+    },
+    {
+      "start": 1797871820.145252,
+      "end": 1797871820.2665846,
+      "watts": 29.29138
+    },
+    {
+      "start": 1797871820.2665846,
+      "end": 1797871820.386953,
+      "watts": 27.89768
+    },
+    {
+      "start": 1797871820.386953,
+      "end": 1797871820.5082223,
+      "watts": 27.805919999999997
+    },
+    {
+      "start": 1797871820.5082223,
+      "end": 1797871820.6294312,
+      "watts": 30.451510000000003
+    },
+    {
+      "start": 1797871820.6294315,
+      "end": 1797871820.7508557,
+      "watts": 29.01394
+    },
+    {
+      "start": 1797871820.7508557,
+      "end": 1797871820.8724546,
+      "watts": 27.952540000000003
+    },
+    {
+      "start": 1797871820.8724546,
+      "end": 1797871820.9937847,
+      "watts": 27.96507
+    },
+    {
+      "start": 1797871820.9937847,
+      "end": 1797871821.1159267,
+      "watts": 38.34062
+    },
+    {
+      "start": 1797871821.1159267,
+      "end": 1797871821.2374513,
+      "watts": 36.75805
+    },
+    {
+      "start": 1797871821.2374513,
+      "end": 1797871821.358139,
+      "watts": 36.49083
+    },
+    {
+      "start": 1797871821.358139,
+      "end": 1797871821.4795473,
+      "watts": 35.730740000000004
+    },
+    {
+      "start": 1797871821.4795473,
+      "end": 1797871821.6006308,
+      "watts": 29.203010000000003
+    },
+    {
+      "start": 1797871821.6006305,
+      "end": 1797871821.7222812,
+      "watts": 27.92428
+    },
+    {
+      "start": 1797871821.7222815,
+      "end": 1797871821.843597,
+      "watts": 28.149699999999996
+    },
+    {
+      "start": 1797871821.843597,
+      "end": 1797871821.9651177,
+      "watts": 27.789510000000003
+    },
+    {
+      "start": 1797871821.9651177,
+      "end": 1797871822.0850925,
+      "watts": 28.44764
+    },
+    {
+      "start": 1797871822.0850925,
+      "end": 1797871822.2069867,
+      "watts": 33.356809999999996
+    },
+    {
+      "start": 1797871822.2069867,
+      "end": 1797871822.3285465,
+      "watts": 34.96223
+    },
+    {
+      "start": 1797871822.3285465,
+      "end": 1797871822.450151,
+      "watts": 35.122099999999996
+    },
+    {
+      "start": 1797871822.450151,
+      "end": 1797871822.572073,
+      "watts": 27.87846
+    },
+    {
+      "start": 1797871822.5720727,
+      "end": 1797871822.6955917,
+      "watts": 27.356129999999997
+    },
+    {
+      "start": 1797871822.6955917,
+      "end": 1797871822.8193884,
+      "watts": 27.14932
+    },
+    {
+      "start": 1797871822.8193884,
+      "end": 1797871822.9424803,
+      "watts": 27.55662
+    },
+    {
+      "start": 1797871822.9424803,
+      "end": 1797871823.0644681,
+      "watts": 28.33068
+    },
+    {
+      "start": 1797871823.0644681,
+      "end": 1797871823.1867058,
+      "watts": 28.370910000000002
+    },
+    {
+      "start": 1797871823.1867058,
+      "end": 1797871823.3094726,
+      "watts": 28.3464
+    },
+    {
+      "start": 1797871823.3094726,
+      "end": 1797871823.4329736,
+      "watts": 28.46132
+    },
+    {
+      "start": 1797871823.4329736,
+      "end": 1797871823.5563433,
+      "watts": 28.34566
+    },
+    {
+      "start": 1797871823.5563433,
+      "end": 1797871823.679331,
+      "watts": 28.18981
+    },
+    {
+      "start": 1797871823.679331,
+      "end": 1797871823.8019502,
+      "watts": 32.64579
+    },
+    {
+      "start": 1797871823.8019502,
+      "end": 1797871823.9233716,
+      "watts": 35.488009999999996
+    },
+    {
+      "start": 1797871823.9233716,
+      "end": 1797871824.0466464,
+      "watts": 34.678619999999995
+    },
+    {
+      "start": 1797871824.0466464,
+      "end": 1797871824.1680136,
+      "watts": 29.769129999999997
+    },
+    {
+      "start": 1797871824.1680136,
+      "end": 1797871824.2907145,
+      "watts": 27.579280000000004
+    },
+    {
+      "start": 1797871824.2907143,
+      "end": 1797871824.4135048,
+      "watts": 27.38808
+    },
+    {
+      "start": 1797871824.4135048,
+      "end": 1797871824.5365677,
+      "watts": 27.32748
+    },
+    {
+      "start": 1797871824.5365677,
+      "end": 1797871824.6596804,
+      "watts": 27.275789999999997
+    },
+    {
+      "start": 1797871824.6596804,
+      "end": 1797871824.7826815,
+      "watts": 27.38996
+    },
+    {
+      "start": 1797871824.7826815,
+      "end": 1797871824.905794,
+      "watts": 27.43024
+    },
+    {
+      "start": 1797871824.9057937,
+      "end": 1797871825.0288017,
+      "watts": 27.26652
+    },
+    {
+      "start": 1797871825.0288017,
+      "end": 1797871825.1517324,
+      "watts": 27.210469999999997
+    },
+    {
+      "start": 1797871825.1517324,
+      "end": 1797871825.2746673,
+      "watts": 27.25026
+    },
+    {
+      "start": 1797871825.2746673,
+      "end": 1797871825.3976934,
+      "watts": 27.4495
+    },
+    {
+      "start": 1797871825.3976934,
+      "end": 1797871825.520741,
+      "watts": 26.875760000000003
+    },
+    {
+      "start": 1797871825.520741,
+      "end": 1797871825.6420174,
+      "watts": 27.98561
+    },
+    {
+      "start": 1797871825.6420174,
+      "end": 1797871825.7631063,
+      "watts": 28.39239
+    },
+    {
+      "start": 1797871825.7631063,
+      "end": 1797871825.8844924,
+      "watts": 30.8273
+    },
+    {
+      "start": 1797871825.8844924,
+      "end": 1797871826.0065272,
+      "watts": 31.44182
+    },
+    {
+      "start": 1797871826.0065272,
+      "end": 1797871826.1283662,
+      "watts": 27.462449999999997
+    },
+    {
+      "start": 1797871826.128366,
+      "end": 1797871826.2500856,
+      "watts": 36.378730000000004
+    },
+    {
+      "start": 1797871826.2500858,
+      "end": 1797871826.3711758,
+      "watts": 36.733
+    },
+    {
+      "start": 1797871826.3711758,
+      "end": 1797871826.4922152,
+      "watts": 32.105290000000004
+    },
+    {
+      "start": 1797871826.4922152,
+      "end": 1797871826.613512,
+      "watts": 28.244760000000003
+    },
+    {
+      "start": 1797871826.613512,
+      "end": 1797871826.7350495,
+      "watts": 27.99134
+    },
+    {
+      "start": 1797871826.7350497,
+      "end": 1797871826.8561795,
+      "watts": 28.69647
+    },
+    {
+      "start": 1797871826.8561795,
+      "end": 1797871826.9775639,
+      "watts": 30.91827
+    },
+    {
+      "start": 1797871826.9775639,
+      "end": 1797871827.0989203,
+      "watts": 28.22264
+    },
+    {
+      "start": 1797871827.09892,
+      "end": 1797871827.2202733,
+      "watts": 29.92923
+    },
+    {
+      "start": 1797871827.2202733,
+      "end": 1797871827.3416,
+      "watts": 30.10056
+    },
+    {
+      "start": 1797871827.3416002,
+      "end": 1797871827.4628055,
+      "watts": 28.08453
+    },
+    {
+      "start": 1797871827.4628055,
+      "end": 1797871827.5840123,
+      "watts": 28.06775
+    },
+    {
+      "start": 1797871827.5840123,
+      "end": 1797871827.7052662,
+      "watts": 31.47934
+    },
+    {
+      "start": 1797871827.7052662,
+      "end": 1797871827.8265946,
+      "watts": 3.73367
+    },
+    {
+      "start": 1797871827.8265946,
+      "end": 1797871827.9459982,
+      "watts": 55.827510000000004
+    },
+    {
+      "start": 1797871827.9459982,
+      "end": 1797871828.0675533,
+      "watts": 28.1189
+    },
+    {
+      "start": 1797871828.0675533,
+      "end": 1797871828.1888232,
+      "watts": 30.10638
+    },
+    {
+      "start": 1797871828.1888232,
+      "end": 1797871828.3101304,
+      "watts": 31.45736
+    },
+    {
+      "start": 1797871828.3101304,
+      "end": 1797871828.4313555,
+      "watts": 28.11297
+    },
+    {
+      "start": 1797871828.4313555,
+      "end": 1797871828.5526066,
+      "watts": 3.10925
+    },
+    {
+      "start": 1797871828.5526066,
+      "end": 1797871828.673704,
+      "watts": 54.37777
+    },
+    {
+      "start": 1797871828.673704,
+      "end": 1797871828.7950685,
+      "watts": 29.53079
+    },
+    {
+      "start": 1797871828.7950685,
+      "end": 1797871828.9165065,
+      "watts": 31.596359999999997
+    },
+    {
+      "start": 1797871828.9165065,
+      "end": 1797871829.0378659,
+      "watts": 28.156019999999998
+    },
+    {
+      "start": 1797871829.0378659,
+      "end": 1797871829.1590261,
+      "watts": 28.09507
+    },
+    {
+      "start": 1797871829.1590261,
+      "end": 1797871829.280256,
+      "watts": 29.76986
+    },
+    {
+      "start": 1797871829.280256,
+      "end": 1797871829.401565,
+      "watts": 31.92678
+    },
+    {
+      "start": 1797871829.401565,
+      "end": 1797871829.5229318,
+      "watts": 28.195529999999998
+    },
+    {
+      "start": 1797871829.5229318,
+      "end": 1797871829.6441262,
+      "watts": 28.13665
+    },
+    {
+      "start": 1797871829.6441262,
+      "end": 1797871829.7653644,
+      "watts": 29.52045
+    },
+    {
+      "start": 1797871829.7653644,
+      "end": 1797871829.8866377,
+      "watts": 32.15052
+    },
+    {
+      "start": 1797871829.8866377,
+      "end": 1797871830.0079327,
+      "watts": 28.162730000000003
+    },
+    {
+      "start": 1797871830.0079327,
+      "end": 1797871830.12918,
+      "watts": 28.066580000000002
+    },
+    {
+      "start": 1797871830.12918,
+      "end": 1797871830.2503557,
+      "watts": 29.20552
+    },
+    {
+      "start": 1797871830.250356,
+      "end": 1797871830.3716123,
+      "watts": 31.759089999999997
+    },
+    {
+      "start": 1797871830.371612,
+      "end": 1797871830.493026,
+      "watts": 9.21641
+    },
+    {
+      "start": 1797871830.493026,
+      "end": 1797871830.6148736,
+      "watts": 8.797870000000001
+    },
+    {
+      "start": 1797871830.6148736,
+      "end": 1797871830.7365103,
+      "watts": 8.5254
+    },
+    {
+      "start": 1797871830.7365103,
+      "end": 1797871830.8596888,
+      "watts": 0.95796
+    },
+    {
+      "start": 1797871830.8596885,
+      "end": 1797871830.9854763,
+      "watts": 0.6121420000000001
+    },
+    {
+      "start": 1797871830.9854763,
+      "end": 1797871831.1133306,
+      "watts": 0.5396770000000001
+    },
+    {
+      "start": 1797871831.1133308,
+      "end": 1797871831.241887,
+      "watts": 0.497836
+    },
+    {
+      "start": 1797871831.2418869,
+      "end": 1797871831.3706207,
+      "watts": 0.53599
+    },
+    {
+      "start": 1797871831.3706207,
+      "end": 1797871831.5029185,
+      "watts": 0.461081
+    },
+    {
+      "start": 1797871831.5029185,
+      "end": 1797871831.6311302,
+      "watts": 0.49137400000000003
+    },
+    {
+      "start": 1797871831.6311302,
+      "end": 1797871831.7605507,
+      "watts": 0.502239
+    },
+    {
+      "start": 1797871831.760551,
+      "end": 1797871831.8893359,
+      "watts": 0.597896
+    },
+    {
+      "start": 1797871831.8893359,
+      "end": 1797871832.0197537,
+      "watts": 0.536736
+    },
+    {
+      "start": 1797871832.0197537,
+      "end": 1797871832.1492383,
+      "watts": 5.11257
+    },
+    {
+      "start": 1797871832.1492383,
+      "end": 1797871832.2709453,
+      "watts": 8.783389999999999
+    },
+    {
+      "start": 1797871832.2709453,
+      "end": 1797871832.3936288,
+      "watts": 8.8928
+    },
+    {
+      "start": 1797871832.3936288,
+      "end": 1797871832.5153527,
+      "watts": 1.81558
+    },
+    {
+      "start": 1797871832.515353,
+      "end": 1797871832.6391702,
+      "watts": 0.8561
+    },
+    {
+      "start": 1797871832.6391702,
+      "end": 1797871832.764651,
+      "watts": 0.765057
+    },
+    {
+      "start": 1797871832.7646508,
+      "end": 1797871832.8906271,
+      "watts": 0.833491
+    },
+    {
+      "start": 1797871832.8906271,
+      "end": 1797871833.0173914,
+      "watts": 1.475175
+    },
+    {
+      "start": 1797871833.0173917,
+      "end": 1797871833.1432014,
+      "watts": 1.64534
+    },
+    {
+      "start": 1797871833.1432014,
+      "end": 1797871833.2699022,
+      "watts": 1.57063
+    },
+    {
+      "start": 1797871833.2699022,
+      "end": 1797871833.3977711,
+      "watts": 1.4233310000000001
+    },
+    {
+      "start": 1797871833.3977711,
+      "end": 1797871833.5252616,
+      "watts": 1.411865
+    },
+    {
+      "start": 1797871833.5252616,
+      "end": 1797871833.6536317,
+      "watts": 1.4255689999999999
+    },
+    {
+      "start": 1797871833.6536317,
+      "end": 1797871833.783701,
+      "watts": 1.353122
+    },
+    {
+      "start": 1797871833.7837007,
+      "end": 1797871833.9127417,
+      "watts": 0.9764349999999999
+    },
+    {
+      "start": 1797871833.912742,
+      "end": 1797871834.0422974,
+      "watts": 0.39365300000000003
+    },
+    {
+      "start": 1797871834.0422974,
+      "end": 1797871834.17342,
+      "watts": 0.305058
+    },
+    {
+      "start": 1797871834.1734202,
+      "end": 1797871834.3049376,
+      "watts": 0.281331
+    },
+    {
+      "start": 1797871834.3049374,
+      "end": 1797871834.436648,
+      "watts": 0.334066
+    },
+    {
+      "start": 1797871834.4366481,
+      "end": 1797871834.568579,
+      "watts": 0.28802999999999995
+    },
+    {
+      "start": 1797871834.5685787,
+      "end": 1797871834.6987045,
+      "watts": 0.29971
+    },
+    {
+      "start": 1797871834.6987045,
+      "end": 1797871834.8302865,
+      "watts": 0.311593
+    }
+  ]
+}

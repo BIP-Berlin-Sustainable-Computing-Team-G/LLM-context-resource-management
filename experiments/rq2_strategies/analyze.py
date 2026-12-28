@@ -8,7 +8,7 @@ import argparse
 from pathlib import Path
 
 from experiments.harness.analysis import plot_axes, save_plot, write_csv
-from experiments.pipeline.dataset import arm_row, arms, length, load_replays, mean_range, replay_groups
+from experiments.pipeline.dataset import arm_row, arms, idle_unstable, length, load_replays, mean_range, replay_groups
 
 RESULTS = Path("experiments/rq2_strategies/results")
 
@@ -25,16 +25,23 @@ def summary_rows(groups):
     rows = []
     for strategy, cache in arms(groups[0][1]):
         own = [table[strategy, cache] for table in tables]
+        runs = [group[strategy, cache][1] for _, group in groups]
         energy = [row["energy_j"] for row in own]
         versus = [100 * (row["energy_j"] / table["full", cache]["energy_j"] - 1) for row, table in zip(own, tables)]
+        disturbed = [run["metadata"].get("disturbed", False) for run in runs]
+        used = [n for n, bad in enumerate(disturbed) if not bad]
         rows.append({
             "strategy": strategy, "cache": cache, "replays": len(own),
             **{f"energy_j_{n}": value for n, value in enumerate(energy, 1)},
-            **{f"energy_j_{name}": value for name, value in mean_range(energy).items()},
+            **{f"energy_j_{name}": value for name, value in mean_range([energy[n] for n in used]).items()},
             **{f"vs_full_pct_{n}": value for n, value in enumerate(versus, 1)},
-            "same_sign": None if strategy == "full" else len({value > 0 for value in versus}) == 1,
+            "same_sign": None if strategy == "full" else len({versus[n] > 0 for n in used}) == 1,
             **{f"codecarbon_over_powermetrics_{n}": row["codecarbon_energy_j"] / row["energy_j"]
                for n, row in enumerate(own, 1) if row["codecarbon_energy_j"]},
+            **{f"raw_energy_j_{n}": row["raw_energy_j"] for n, row in enumerate(own, 1)},
+            **{f"idle_watts_{n}": run["metadata"]["idle"]["raw_watts"] for n, run in enumerate(runs, 1)},
+            **{f"idle_flag_{n}": idle_unstable(run) for n, run in enumerate(runs, 1)},
+            **{f"disturbed_{n}": bad for n, bad in enumerate(disturbed, 1)},
             **{f"correct_{n}": row["correct"] for n, row in enumerate(own, 1)}, "probes": own[0]["probes"]})
     return rows
 

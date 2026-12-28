@@ -57,7 +57,8 @@ def breakeven(runs):
                 continue
             reference = curves["full", ref_cache]
             rows.append({
-                "strategy": strategy, "cache": cache, "reference": label,
+                "strategy": strategy, "cache": cache, "disturbed": run["metadata"].get("disturbed", False),
+                "reference": label,
                 "final_delta_j": candidate[-1] - reference[-1],
                 "final_delta_pct": (100 * (candidate[-1] - reference[-1]) / reference[-1]
                                     if reference[-1] else None),
@@ -81,10 +82,10 @@ def _mean(values):
 
 
 def plot(rounds, output, title):
-    """rounds: the curves of every replay. Lines: mean; bands: range."""
+    """rounds: the curves of every replay, without disturbed ones. Lines: mean; bands: range."""
     fig, ax = plot_axes()
     for strategy, cache in sorted(rounds[0]):
-        points = list(zip(*(curves[strategy, cache] for curves in rounds)))
+        points = list(zip(*(curves[strategy, cache] for curves in rounds if (strategy, cache) in curves)))
         turns = range(1, len(points) + 1)
         line, = ax.plot(turns, [_mean(p) for p in points], linestyle="-" if cache else "--",
                         label=f"{strategy} / cache {'on' if cache else 'off'}")
@@ -103,7 +104,8 @@ def analyse(workload_id, groups, output):
         {"replay": replay, "strategy": s, "cache": c, "turn": t, "cumulative_j": v}
         for replay, _, curves in results for (s, c), curve in sorted(curves.items()) for t, v in enumerate(curve, 1)
     ], ["replay", "strategy", "cache", "turn", "cumulative_j"])
-    rounds = [curves for *_, curves in results]
+    rounds = [{arm: curve for arm, curve in curves.items() if not runs[arm][1]["metadata"].get("disturbed")}
+              for (_, runs), (*_, curves) in zip(groups, results)]
     plot(rounds, output, f"{workload_id}, {len(rounds[0]['full', True])} turns, {len(rounds)} replay(s)")
 
 

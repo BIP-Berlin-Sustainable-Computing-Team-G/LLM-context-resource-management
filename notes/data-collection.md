@@ -168,6 +168,22 @@ conversation of RQ1. Model, server build, flags and measurement settings stay as
   first turns of round 1.
 - **RQ3 and the RQ1 control on LoCoMo** keep using replay 1 until their authors decide otherwise.
 
+### Outcome of the repeats (2026-12-21, written after the measurement)
+
+- **Runs:** round 2 `1c8dd849…`, round 3 `050b6cbb…` (LoCoMo, 20 of 20 each), RQ1 repeats `583bed22…` (4 of 4). All
+  checks passed, no arm was measured twice. The third round was started before any energy of round 2 was tabulated.
+- **Answers:** all are identical to graded ones, so there are no new grades.
+- **Idle flag:** 4 of 60 LoCoMo replays (medium batch and periodic summary, cache off, round 2; long full history,
+  cache on, round 2; long rolling summary, round 3) and the RQ1 repeat 1 without the cache.
+- **Disturbed replay:** long rolling summary, round 3. Something else used the machine from about 18:03:35 to 18:07.
+  The idle sample fell into this time (8.8 W instead of 0.3–1.8 W), so the subtraction removes far too much: 5843 J
+  adjusted, but 8192 J before subtraction (rounds 1 and 2: 7731 and 7776 J). CodeCarbon reads 1.30 times the adjusted
+  value, in all other replays 0.83–1.01. The replay stays in the tables, marked
+  `disturbed`, but is left out of means, ranges, plots and payback turns: this arm has two usable replays.
+  This decision was made after seeing the value.
+- **Same disturbance, not flagged:** long chunked window, cache off, round 3. Its idle sample was clean, but its
+  second half used 10–49% more than in the other rounds (3202 J in total instead of 2811 and 2853 J). Kept as measured.
+
 **RQ1, long replies:** 2 new rounds of both cache settings (4 replays) with CodeCarbon on, every 10 s as on LoCoMo,
 and a server restart with warm-up before every replay; the cache order is reversed in the second round. Output in
 `data/raw/rq1_cache_repeats/`. The two replays of 2026-12-15 stay in `data/raw/rq1_cache/` and are not pooled with

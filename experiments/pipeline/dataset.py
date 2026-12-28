@@ -12,6 +12,9 @@ TEMPORAL = 2  # LoCoMo category of date questions
 # Pilot coefficient of variation of whole-conversation energy (notes/design.md, "Scope (fixed)").
 # Measured on the earlier scripted workload, not on LoCoMo.
 PILOT_CV = {True: 0.052, False: 0.104}
+MAX_IDLE_DRIFT_WATTS = 0.5  # notes/data-collection.md, "Repeated measurements"
+# Wrong idle baseline (notes/data-collection.md, "Outcome of the repeats"): shown in the tables, left out of means and plots.
+DISTURBED = {("locomo-conv-48", "rolling_summary", False, 3)}
 STRATEGIES = ("full", "chunked_window", "sliding_window", "periodic_summary", "batch_summary", "rolling_summary")
 CACHE_OFF_ONLY = ("sliding_window", "rolling_summary")  # prompt changes every turn; no cache-on replay
 LENGTH = {50: "medium", 100: "long"}
@@ -49,7 +52,10 @@ def load_replays(tables=TABLES):
         key = row["workload"], row["strategy"], flag(row["cache"]), int(row["replay"])
         runs[key] = {
             "metadata": {"turns": int(row["turns"]), "invocation_id": row["invocation"], "replay": key[3],
-                         "idle": {"raw_watts": float(row["idle_watts"])}},
+                         "disturbed": key in DISTURBED,
+                         "idle": {"raw_watts": float(row["idle_watts"]),
+                                  "first_half_watts": number(row["idle_first_half_watts"]),
+                                  "second_half_watts": number(row["idle_second_half_watts"])}},
             "codecarbon": ({"energy_j": number(row["codecarbon_energy_j"]),
                             "emissions_kg": number(row["codecarbon_emissions_kg"])}
                            if row["codecarbon_energy_j"] else None),
@@ -86,11 +92,22 @@ def replay_groups(arms):
     return [(n, {arm: replays[n - 1] for arm, replays in arms.items()}) for n in range(1, counts.pop() + 1)]
 
 
+def undisturbed(replays):
+    """[(raw_path, run)] without the replays whose energy is not usable."""
+    return [(path, run) for path, run in replays if not run["metadata"].get("disturbed")]
+
+
 def mean_range(values):
     """Mean and range. No standard deviation: two or three replays do not give a usable one."""
     mean = sum(values) / len(values)
     return {"mean": mean, "min": min(values), "max": max(values),
             "range_pct": 100 * (max(values) - min(values)) / mean if mean else None}
+
+
+def idle_unstable(run):
+    """The idle sample drifted: flagged, not dropped. The subtracted baseline may then be wrong."""
+    first, second = (run["metadata"]["idle"].get(half) for half in ("first_half_watts", "second_half_watts"))
+    return first is not None and second is not None and abs(first - second) > MAX_IDLE_DRIFT_WATTS
 
 
 def arms(runs):
