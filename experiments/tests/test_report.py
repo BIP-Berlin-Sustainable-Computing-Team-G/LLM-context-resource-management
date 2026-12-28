@@ -5,7 +5,7 @@ import tempfile
 import unittest
 
 from experiments.pipeline.dataset import arm_row, length, load, load_replays
-from report.build_assets import cumulative_band, dialogue_turn_energy, rq2_table, usable_rows
+from report.build_assets import cumulative_band, rq2_table, usable_rows
 from report.md_to_tex import block, convert, inline, write
 
 
@@ -76,14 +76,11 @@ class TablesTest(unittest.TestCase):
         self.assertEqual([len(medium["rolling_summary", False]), len(long["rolling_summary", False])], [3, 2])
         self.assertIn(r"& 7\,646 &", line(rq2_table(medium, long), "Rolling summary"))
 
-    def test_figures_average_the_replays_and_show_the_range(self):
+    def test_figure_averages_the_replays_and_shows_the_range(self):
         run = self.runs["medium"]["full", True][1]
-        doubled = {**run, "metadata": {**run["metadata"], "idle": {"raw_watts": 0.0}},
+        zero = {**run, "metadata": {**run["metadata"], "idle": {"raw_watts": 0.0}},
                    "records": [{**r, "energy_j": 0.0} for r in run["records"]]}
-        single, both = dialogue_turn_energy([run]), dialogue_turn_energy([run, doubled])
-        self.assertEqual(len(single), 40)
-        self.assertAlmostEqual(both[0], single[0] / 2)
-        mean, low, high = cumulative_band([run, doubled])
+        mean, low, high = cumulative_band([run, zero])
         self.assertEqual((len(mean), low[-1]), (50, 0.0))
         self.assertAlmostEqual(mean[-1], high[-1] / 2)
 
